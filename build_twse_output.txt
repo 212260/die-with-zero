@@ -1,0 +1,2 @@
+months ok: 287 first: ('2003-01', '2003-01-28') last: ('2026-11', '2026-11-25')
+months without data: ['twrr_200201', 'twrr_200202', 'twrr_200203', 'twrr_200204', 'twrr_200205', 'twrr_200206', 'twrr_200207', 'twrr_200208', 'twrr_200209', 'twrr_200210', 'twrr_200211', 'twrr_200212']

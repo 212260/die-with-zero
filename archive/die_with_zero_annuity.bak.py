@@ -1,0 +1,210 @@
+"""
+Die with Zero 模型 —— 加入「年金化」選項（教育／研究用途，不構成投資建議）
+
+在 65 歲時，可把一部分財富（比例 alpha）一次買成終身實質年金：
+  年金年領額 g = alpha * W65 / (F * (1 + load))
+  F    = 以模型死亡率與債券報酬計算的年金現值因子（公平價格）
+  load = 保險公司的附加成本（0 = 精算公平；0.15 = 貴 15%）
+買了年金的錢，死後不留遺產，但活多久領多久，用來對沖長壽風險。
+
+做法：對一組年金收入水準 g 各自解退休期（65–99 歲）動態規劃，
+      在 65 歲選擇最佳 alpha，再把結果當作 64 歲的終端價值往前解工作期。
+先決條件：die_with_zero_model.py 與本檔案放在同一資料夾。
+"""
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import numpy as np
+from die_with_zero_model import (Params, income, enjoyment, surv, util, bequest,
+                                 draw_returns, DPPolicy, simulate)
+
+G_GRID = np.array([0.0, 0.05, 0.1, 0.2, 0.35, 0.55, 0.8, 1.2, 2.0])
+ALPHAS = np.linspace(0, 1, 11)
+
+
+def backstep(p, a, V, Wg, Re, Rb, extra=0.0):
+    fr = np.linspace(0, 1, p.nC)
+    X = Wg + income(p, a) + extra
+    avail = np.maximum(X - p.cmin, 0.0)
+    c = p.cmin + fr[None, :] * avail[:, None]
+    S = np.maximum(X[:, None] - c, 0.0)
+    flow = enjoyment(p, a) * util(p, c)
+    s = surv(p, a)
+    Bg = bequest(p, Wg)
+    best = np.full(c.shape, -np.inf); beste = np.zeros(c.shape)
+    for e in p.e_grid:
+        R = e * Re + (1 - e) * Rb
+        Wn = np.minimum(S[:, :, None] * R[None, None, :], p.wmax)
+        Vn = np.interp(Wn.ravel(), Wg, V).reshape(Wn.shape).mean(-1)
+        Bn = np.interp(Wn.ravel(), Wg, Bg).reshape(Wn.shape).mean(-1)
+        q = flow + p.beta * (s * Vn + (1 - s) * Bn)
+        upd = q > best
+        best = np.where(upd, q, best); beste = np.where(upd, e, beste)
+    k = best.argmax(1); idx = np.arange(len(Wg))
+    return best[idx, k], c[idx, k], beste[idx, k]
+
+
+def annuity_factor(p, load):
+    F, surv_cum = 0.0, 1.0
+    for k, a in enumerate(range(p.retire, p.end)):
+        F += surv_cum / (1 + p.mu_b) ** k
+        surv_cum *= surv(p, a)
+    return F * (1 + load)
+
+
+class AnnuityPolicy:
+    def __init__(self, p, load, name):
+        self.p, self.load, self.name = p, load, name
+        rng = np.random.default_rng(p.solve_seed)
+        if p.hist is not None and p.exact_hist:
+            Re, Rb = p.hist[:, 0].copy(), p.hist[:, 1].copy()
+        else:
+            Re, Rb = draw_returns(p, p.nS, rng)
+        Wg = p.wmax * np.linspace(0, 1, p.nW) ** 2.5
+        self.Wg = Wg
+        nR = p.end - p.retire
+        # 退休期：每個 g 各解一次
+        self.Vr, self.cr, self.er = [], [], []
+        for g in G_GRID:
+            V = bequest(p, Wg)
+            cp = np.zeros((nR, p.nW)); ep = np.zeros((nR, p.nW))
+            for a in range(p.end - 1, p.retire - 1, -1):
+                V, cp[a - p.retire], ep[a - p.retire] = backstep(p, a, V, Wg, Re, Rb, extra=g)
+            self.Vr.append(V); self.cr.append(cp); self.er.append(ep)
+        self.Vr = np.array(self.Vr)
+        # 65 歲選 alpha
+        self.F = annuity_factor(p, load)
+        best = np.full(p.nW, -np.inf); self.alpha = np.zeros(p.nW)
+        for al in ALPHAS:
+            g = al * Wg / self.F
+            Wr = (1 - al) * Wg
+            Vg = np.array([np.interp(Wr, Wg, self.Vr[i]) for i in range(len(G_GRID))])
+            j = np.clip(np.searchsorted(G_GRID, g) - 1, 0, len(G_GRID) - 2)
+            t = np.clip((g - G_GRID[j]) / (G_GRID[j + 1] - G_GRID[j]), 0, 1)
+            n = np.arange(p.nW)
+            v = (1 - t) * Vg[j, n] + t * Vg[j + 1, n]
+            upd = v > best + 1e-12
+            best = np.where(upd, v, best); self.alpha = np.where(upd, al, self.alpha)
+        self.Vann = best
+        # 工作期
+        nA = p.retire - p.start
+        self.cw = np.zeros((nA, p.nW)); self.ew = np.zeros((nA, p.nW))
+        V = self.Vann
+        for a in range(p.retire - 1, p.start - 1, -1):
+            V, self.cw[a - p.start], self.ew[a - p.start] = backstep(p, a, V, Wg, Re, Rb)
+
+    def act_work(self, a, W):
+        i = a - self.p.start
+        return np.interp(W, self.Wg, self.cw[i]), np.interp(W, self.Wg, self.ew[i])
+
+    def act_retired(self, a, W, g):
+        i = a - self.p.retire
+        j = np.clip(np.searchsorted(G_GRID, g) - 1, 0, len(G_GRID) - 2)
+        t = np.clip((g - G_GRID[j]) / (G_GRID[j + 1] - G_GRID[j]), 0, 1)
+        c = np.zeros_like(W); e = np.zeros_like(W)
+        for jj in range(len(G_GRID) - 1):
+            m = j == jj
+            if not m.any():
+                continue
+            c_lo = np.interp(W[m], self.Wg, self.cr[jj][i]); c_hi = np.interp(W[m], self.Wg, self.cr[jj + 1][i])
+            e_lo = np.interp(W[m], self.Wg, self.er[jj][i]); e_hi = np.interp(W[m], self.Wg, self.er[jj + 1][i])
+            c[m] = (1 - t[m]) * c_lo + t[m] * c_hi
+            e[m] = (1 - t[m]) * e_lo + t[m] * e_hi
+        return c, e
+
+
+def simulate_ann(p, pol, n=20000, seed=1, shift=0.0):
+    """與 simulate 相同的隨機數；65 歲時依 pol 買年金"""
+    rng = np.random.default_rng(seed)
+    W = np.full(n, p.w0); alive = np.ones(n, bool)
+    g = np.zeros(n); alpha = np.zeros(n)
+    welfare = np.zeros(n); bq = np.zeros(n); exhausted = np.zeros(n, bool)
+    C = np.full((p.end - p.start, n), np.nan)
+    for a in range(p.start, p.end):
+        Re, Rb = draw_returns(p, n, rng)
+        u_death = rng.random(n)
+        if a == p.retire:
+            alpha = np.interp(W, pol.Wg, pol.alpha)
+            g = alpha * W / pol.F
+            W = (1 - alpha) * W
+        if a < p.retire:
+            c, e = pol.act_work(a, W)
+        else:
+            c, e = pol.act_retired(a, W, g)
+        X = W + income(p, a) + (g if a >= p.retire else 0)
+        c = np.where(alive, np.minimum(np.maximum(c, p.cmin), np.maximum(X, p.cmin)), np.nan)
+        S = np.maximum(X - np.nan_to_num(c), 0)
+        Wn = S * (e * Re + (1 - e) * Rb)
+        i = a - p.start
+        C[i] = c
+        welfare += np.where(alive, p.beta ** i * enjoyment(p, a) * util(p, np.nan_to_num(c, nan=1.0)), 0)
+        if a >= p.retire:
+            exhausted |= alive & (W < 0.05)
+        dies = alive & ((u_death > surv(p, a, shift)) | (a == p.end - 1))
+        bq[dies] = Wn[dies]
+        alive = alive & ~dies
+        W = np.where(alive, Wn, 0.0)
+    return dict(C=C, welfare=welfare, bq=bq, exhausted=exhausted, alpha=alpha, g=g)
+
+
+def stats(name, r, p):
+    Cl = r["C"][p.retire - p.start:]
+    ok = ~np.isnan(Cl)
+    low = (Cl[ok] < 0.5).mean()
+    print(f"{name:<22} 福利={r['welfare'].mean():7.2f}  遺產中位數={np.median(r['bq']):5.2f}  "
+          f"財富耗盡率={r['exhausted'].mean():5.1%}  退休後「低消費(<0.5)」占存活年數={low:5.1%}  "
+          f"晚年(85歲)消費P10={np.nanpercentile(r['C'][85 - p.start], 10):4.2f}")
+
+
+def main():
+    base = Params()
+    sims, pols = {}, {}
+    pols["無年金"] = DPPolicy(base, "no-ann")
+    r0 = simulate(base, pols["無年金"])
+    r0s = simulate(base, pols["無年金"], shift=5.0)
+    print("== 基準（壽命依模型）==")
+    stats("無年金", r0, base)
+    stress = {"無年金": r0s}
+    sims["無年金"] = r0
+    for load in (0.0, 0.15, 0.30):
+        nm = f"可買年金 load={load:.0%}"
+        pol = AnnuityPolicy(base, load, nm)
+        pols[nm] = pol
+        sims[nm] = simulate_ann(base, pol)
+        stress[nm] = simulate_ann(base, pol, shift=5.0)
+        stats(nm, sims[nm], base)
+        al = sims[nm]["alpha"]
+        print(f"    -> 65 歲平均年金化比例={al.mean():.0%}（中位數 {np.median(al):.0%}），"
+              f"年金年領額中位數={np.median(sims[nm]['g']):.2f}，年金價格因子 F={pol.F:.1f}")
+    print("\n== 壓力：實際多活 5 年（定價仍用原死亡率）==")
+    for k, r in stress.items():
+        stats(k, r, base)
+    # 分年齡中位數消費
+    print("\n== 分年齡中位數消費 ==")
+    ages = [45, 55, 65, 75, 85, 95]
+    print("年齡                " + "  ".join(f"{a:>5}" for a in ages))
+    for k, r in sims.items():
+        print(f"{k:<20}" + "  ".join(f"{np.nanmedian(r['C'][a - base.start]):5.2f}" for a in ages))
+    # 圖
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    plt.rcParams["font.sans-serif"] = ["Microsoft JhengHei", "Noto Sans CJK TC", "DejaVu Sans"]
+    plt.rcParams["axes.unicode_minus"] = False
+    fig, ax = plt.subplots(1, 3, figsize=(16, 4.8))
+    x = np.arange(base.start, base.end)
+    cols = ("tab:red", "tab:blue", "tab:green", "tab:purple")
+    for (k, r), col in zip(sims.items(), cols):
+        ax[0].plot(x, np.nanmedian(r["C"], axis=1), label=k, color=col)
+        ax[1].plot(x, np.nanpercentile(r["C"], 10, axis=1), label=k, color=col)
+    ax[0].set_title("中位數消費"); ax[1].set_title("較差情境(P10)的消費"); ax[0].legend(fontsize=8)
+    for a_ in ax[:2]:
+        a_.set_xlabel("年齡")
+    al = sims["可買年金 load=15%"]["alpha"]
+    ax[2].hist(al, bins=np.linspace(-0.05, 1.05, 12), color="tab:blue")
+    ax[2].set_title("65 歲年金化比例分布（load=15%）"); ax[2].set_xlabel("財富中買年金的比例")
+    plt.tight_layout(); plt.savefig("die_with_zero_annuity_results.png", dpi=130)
+    print("\n圖已存：die_with_zero_annuity_results.png")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,1336 @@
+﻿章節,表,列標籤,數字,綁定,狀態
+摘要,1,剩零的一生效用是否高於同一效用下最佳化的基準？,5.2%,run_baseline_check_output.txt:13,視窗內
+摘要,1,剩零的一生效用是否高於同一效用下最佳化的基準？,4%,run_baseline_check_output.txt:5,視窗內
+摘要,1,剩零退休後耗盡財富的機率是否高於 4% 法則？,5%,run_ltc_output.txt:105,視窗內
+摘要,1,剩零退休後耗盡財富的機率是否高於 4% 法則？,61.9%,run_ltc_output.txt:116,視窗內
+摘要,1,剩零退休後耗盡財富的機率是否高於 4% 法則？,36.6%,run_ltc_output.txt:116,視窗內
+摘要,1,剩零退休後耗盡財富的機率是否高於 4% 法則？,22%,run_ltc_output.txt:114,視窗內
+摘要,1,剩零退休後耗盡財富的機率是否高於 4% 法則？,25.3%,,未綁定
+摘要,1,公平價年金下 65 歲年金化比例,2%,run_annuity_stress.txt:2,視窗內
+摘要,1,公平價年金下 65 歲年金化比例,31%,run_annuity_stress.txt:3,視窗內
+摘要,1,公平價年金下 65 歲年金化比例,68%,run_annuity_stress.txt:4,視窗內
+摘要,1,公平價年金下 65 歲年金化比例,31%,run_annuity_stress.txt:3,視窗內
+摘要,1,公平價年金下 65 歲年金化比例,72%,run_annuity_stress.txt:6,視窗內
+摘要,1,公平價年金下 65 歲年金化比例,85%,run_annuity_stress.txt:7,視窗內
+摘要,1,公平價年金下 65 歲年金化比例,20%,run_annuity_stress.txt:2,視窗內
+摘要,1,公平價年金下 65 歲年金化比例,7%,run_annuity_stress.txt:3,視窗內
+摘要,1,公平價年金下 65 歲年金化比例,37%,run_annuity_stress.txt:6,視窗內
+摘要,1,公平價年金下 65 歲年金化比例,3.3,,未綁定
+摘要,1,「股票 5%」是不是中性設定？,5%,run_geo_block.txt:1,視窗內
+摘要,1,「股票 5%」是不是中性設定？,1.99%,run_geo_block.txt:8,視窗內
+摘要,1,「股票 5%」是不是中性設定？,3.35%,run_geo_block.txt:9,視窗內
+摘要,1,「股票 5%」是不是中性設定？,5%,run_geo_block.txt:1,視窗內
+摘要,1,「股票 5%」是不是中性設定？,22.8%,run_geo_block.txt:3,視窗內
+摘要,1,「股票 5%」是不是中性設定？,17.0%,run_geo_block.txt:5,視窗內
+摘要,1,長照失能如何影響年金化？,3.8,run_early_giving_fixltcF.txt:83,視窗內
+摘要,1,長照失能如何影響年金化？,3.9,run_early_giving_fixltcF.txt:94,視窗內
+摘要,1,淨資產高峰在 45–60 歲,15%,run_early_giving_fixltcF.txt:72,視窗內
+摘要,1,淨資產高峰在 45–60 歲,3.6,run_early_giving_fixltcF.txt:67,視窗內
+摘要,1,提早給子女,31%,run_diag_ushape_output.txt:20,視窗內
+摘要,1,提早給子女,3.5,run_diag_ushape_output.txt:16,視窗內
+1.1 本書的主張與本研究如何檢驗,2,3 死前財產歸零為目標（第 3 章）；4 用工具達成（第 4,4%,run_annuity_load_output.txt:11,視窗內
+1.1 本書的主張與本研究如何檢驗,2,3 死前財產歸零為目標（第 3 章）；4 用工具達成（第 4,4%,run_annuity_load_output.txt:11,視窗內
+1.1 本書的主張與本研究如何檢驗,2,8 知道何時停止累積財富（第 8 章）,0.7,run_annuity_load_output.txt:8,視窗內
+2.1 模型,3,目標是一生體驗，不是財富,0.98,run_early_giving_fixltcF.txt:39,視窗內
+2.1 模型,3,體驗有時效,0.30,run_annuity_load_output.txt:1,視窗內
+2.1 模型,3,記憶紅利,30%,run_annuity_load_output.txt:1,視窗內
+2.1 模型,3,剩零、提早給予,2.5,run_diag_ushape_output.txt:7,視窗內
+2.1 模型,3,剩零、提早給予,3.5,run_diag_ushape_output.txt:16,視窗內
+2.1 模型,3,年金、社會保險,0.30,run_diag_cmin_output.txt:1,視窗內
+2.1 模型,3,年金、社會保險,0.25,run_diag_cmin_output.txt:1,視窗內
+2.2 官方資料與校準,4,死亡率,20.41,run_real_output.txt:1,視窗內
+2.2 官方資料與校準,4,退休年金,0.30,run_annuity_load_output.txt:1,視窗內
+2.2 官方資料與校準,4,醫療自付,2.54,run_ltc_rerun_fixalpha.txt:134,視窗內
+2.2 官方資料與校準,4,長照失能,2.1,run_baseline_check_output.txt:7,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,股票實質報酬,4%,run_annuity_load_output.txt:11,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,股票實質報酬,4%,run_annuity_load_output.txt:11,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,3%,68.0%,run_multiseed_exact_fixalpha.txt:3,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,3%,0.3%,run_multiseed_exact_fixalpha.txt:3,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,3%,27.4%,run_multiseed_exact_fixalpha.txt:3,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,3%,0.4%,run_multiseed_exact_fixalpha.txt:3,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,3%,68.9%,run_multiseed_exact_fixalpha.txt:3,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,3%,0.2%,run_multiseed_exact_fixalpha.txt:3,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,3%,35.5%,run_multiseed_exact_fixalpha.txt:3,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,3%,0.3%,run_multiseed_exact_fixalpha.txt:3,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,3%,2.95,run_multiseed_exact_fixalpha.txt:3,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,3%,0.01,run_multiseed_exact_fixalpha.txt:3,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,5%,51.3%,run_multiseed_exact_fixalpha.txt:4,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,5%,0.3%,run_multiseed_exact_fixalpha.txt:3,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,5%,19.8%,run_multiseed_exact_fixalpha.txt:4,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,5%,0.3%,run_multiseed_exact_fixalpha.txt:3,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,5%,47.5%,run_multiseed_exact_fixalpha.txt:4,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,5%,0.2%,run_multiseed_exact_fixalpha.txt:3,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,5%,21.5%,run_multiseed_exact_fixalpha.txt:4,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,5%,0.3%,run_multiseed_exact_fixalpha.txt:3,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,5%,3.50,run_multiseed_exact_fixalpha.txt:4,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,5%,0.02,run_multiseed_exact_fixalpha.txt:4,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,7%,31.0%,run_multiseed_exact_fixalpha.txt:5,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,7%,0.6%,run_multiseed_exact_fixalpha.txt:5,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,7%,13.2%,run_multiseed_exact_fixalpha.txt:5,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,7%,0.4%,run_multiseed_exact_fixalpha.txt:3,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,7%,26.6%,run_multiseed_exact_fixalpha.txt:5,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,7%,0.3%,run_multiseed_exact_fixalpha.txt:3,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,7%,11.7%,run_multiseed_exact_fixalpha.txt:5,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,7%,0.3%,run_multiseed_exact_fixalpha.txt:3,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,7%,5.15,run_multiseed_exact_fixalpha.txt:5,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,7%,0.03,run_multiseed_exact_fixalpha.txt:5,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,9%,14.4%,run_multiseed_exact_fixalpha.txt:6,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,9%,0.2%,run_multiseed_exact_fixalpha.txt:3,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,9%,8.1%,run_multiseed_exact_fixalpha.txt:6,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,9%,0.2%,run_multiseed_exact_fixalpha.txt:3,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,9%,11.7%,run_multiseed_exact_fixalpha.txt:5,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,9%,0.1%,run_multiseed_exact_fixalpha.txt:6,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,9%,5.7%,run_multiseed_exact_fixalpha.txt:6,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,9%,0.1%,run_multiseed_exact_fixalpha.txt:6,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,9%,7.84,run_multiseed_exact_fixalpha.txt:6,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,9%,0.03,run_multiseed_exact_fixalpha.txt:5,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,12.77%（官方樣本原始平均）,2.6%,run_long_sample_fixalpha.txt:68,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,12.77%（官方樣本原始平均）,1.3%,run_long_sample_fixalpha.txt:68,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,5,12.77%（官方樣本原始平均）,14.73,run_long_sample_fixalpha.txt:68,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,6,美國資料,0.85,run_book_data_check_output.txt:1,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,6,美國資料,0.65,run_book_data_check_output.txt:1,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,6,美國資料,11.8%,run_book_data_check_output.txt:1,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,6,股票 5%、gamma=1（無醫療／含醫療）,0.75,run_book_data_check_output.txt:2,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,6,股票 5%、gamma=1（無醫療／含醫療）,0.73,run_book_data_check_output.txt:3,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,6,股票 5%、gamma=1（無醫療／含醫療）,0.43,run_book_data_check_output.txt:2,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,6,股票 5%、gamma=1（無醫療／含醫療）,0.27,run_book_data_check_output.txt:3,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,6,股票 5%、gamma=1（無醫療／含醫療）,100%,run_book_data_check_output.txt:2,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,6,股票 5%、gamma=1（無醫療／含醫療）,100%,run_book_data_check_output.txt:2,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,6,股票 5%、gamma=4,0.90,run_book_data_check_output.txt:4,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,6,股票 5%、gamma=4,0.87,run_book_data_check_output.txt:5,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,6,股票 5%、gamma=4,0.77,run_book_data_check_output.txt:4,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,6,股票 5%、gamma=4,0.76,run_book_data_check_output.txt:5,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,6,股票 5%、gamma=4,73%,run_book_data_check_output.txt:3,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,6,股票 5%、gamma=4,66%,run_book_data_check_output.txt:5,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,6,原始 12.77%、gamma=1,1.27,run_book_data_check_output.txt:6,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,6,原始 12.77%、gamma=1,1.29,run_book_data_check_output.txt:7,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,6,原始 12.77%、gamma=1,1.30,run_book_data_check_output.txt:6,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,6,原始 12.77%、gamma=1,1.16,run_book_data_check_output.txt:7,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,6,原始 12.77%、gamma=1,44%,run_book_data_check_output.txt:6,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,6,原始 12.77%、gamma=1,42%,run_book_data_check_output.txt:7,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,6,原始 12.77%、gamma=4,1.25,run_book_data_check_output.txt:8,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,6,原始 12.77%、gamma=4,1.27,run_book_data_check_output.txt:6,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,6,原始 12.77%、gamma=4,1.39,run_book_data_check_output.txt:8,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,6,原始 12.77%、gamma=4,1.46,run_book_data_check_output.txt:9,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,6,原始 12.77%、gamma=4,17%,run_book_data_check_output.txt:8,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,6,原始 12.77%、gamma=4,16%,run_book_data_check_output.txt:9,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,7,總平均,2.69,run_tw_age_table_output.txt:4,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,7,總平均,24.0%,run_tw_age_table_output.txt:10,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,7,總平均,14.1%,run_tw_age_table_output.txt:13,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,7,未滿 30 歲,2.74,run_tw_age_table_output.txt:4,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,7,未滿 30 歲,21.9%,run_tw_age_table_output.txt:10,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,7,未滿 30 歲,12.1%,run_tw_age_table_output.txt:13,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,7,30–34 歲,3.06,run_tw_age_table_output.txt:4,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,7,30–34 歲,24.8%,run_tw_age_table_output.txt:10,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,7,30–34 歲,12.7%,run_tw_age_table_output.txt:13,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,7,35–39 歲,21.4%,run_tw_age_table_output.txt:10,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,7,35–39 歲,12.2%,run_tw_age_table_output.txt:13,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,7,40–44 歲,3.30,run_tw_age_table_output.txt:4,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,7,40–44 歲,25.0%,run_tw_age_table_output.txt:10,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,7,40–44 歲,12.0%,run_tw_age_table_output.txt:13,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,7,45–54 歲,24.0%,run_sens_global_fixalpha.txt:43,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,7,45–54 歲,12.0%,run_sens_global_fixalpha.txt:32,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,7,55–64 歲,2.60,run_tw_age_table_output.txt:4,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,7,55–64 歲,30.7%,run_tw_age_table_output.txt:10,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,7,55–64 歲,13.6%,run_tw_age_table_output.txt:13,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,7,65 歲及以上,1.90,run_tw_age_table_output.txt:4,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,7,65 歲及以上,14.4%,run_tw_age_table_output.txt:10,視窗內
+3.1 規則 3、4：剩零對 4% 法則與股票報酬水準,7,65 歲及以上,20.4%,run_tw_age_table_output.txt:13,視窗內
+3.2 規則 2：記憶紅利,8,1,0.86,run_memory_dividend_output.txt:1,視窗內
+3.2 規則 2：記憶紅利,8,1,0.99,run_memory_dividend_output.txt:1,視窗內
+3.2 規則 2：記憶紅利,8,1,1.03,run_memory_dividend_output.txt:1,視窗內
+3.2 規則 2：記憶紅利,8,1,0.93,run_memory_dividend_output.txt:1,視窗內
+3.2 規則 2：記憶紅利,8,1,0.33,run_memory_dividend_output.txt:1,視窗內
+3.2 規則 2：記憶紅利,8,1,5.68,run_memory_dividend_output.txt:1,視窗內
+3.2 規則 2：記憶紅利,8,1,47.8%,run_memory_dividend_output.txt:1,視窗內
+3.2 規則 2：記憶紅利,8,1,0.15,run_memory_dividend_output.txt:2,視窗內
+3.2 規則 2：記憶紅利,8,1,0.87,run_memory_dividend_output.txt:2,視窗內
+3.2 規則 2：記憶紅利,8,1,1.00,run_memory_dividend_output.txt:1,視窗內
+3.2 規則 2：記憶紅利,8,1,1.02,run_memory_dividend_output.txt:2,視窗內
+3.2 規則 2：記憶紅利,8,1,0.89,run_memory_dividend_output.txt:2,視窗內
+3.2 規則 2：記憶紅利,8,1,0.32,run_memory_dividend_output.txt:2,視窗內
+3.2 規則 2：記憶紅利,8,1,5.34,run_memory_dividend_output.txt:2,視窗內
+3.2 規則 2：記憶紅利,8,1,49.7%,run_memory_dividend_output.txt:2,視窗內
+3.2 規則 2：記憶紅利,8,1,0.30,run_memory_dividend_output.txt:3,視窗內
+3.2 規則 2：記憶紅利,8,1,0.89,run_memory_dividend_output.txt:2,視窗內
+3.2 規則 2：記憶紅利,8,1,1.00,run_memory_dividend_output.txt:1,視窗內
+3.2 規則 2：記憶紅利,8,1,1.03,run_memory_dividend_output.txt:1,視窗內
+3.2 規則 2：記憶紅利,8,1,0.86,run_memory_dividend_output.txt:1,視窗內
+3.2 規則 2：記憶紅利,8,1,0.31,run_memory_dividend_output.txt:3,視窗內
+3.2 規則 2：記憶紅利,8,1,5.06,run_memory_dividend_output.txt:3,視窗內
+3.2 規則 2：記憶紅利,8,1,51.3%,run_memory_dividend_output.txt:3,視窗內
+3.2 規則 2：記憶紅利,8,1,0.60,run_memory_dividend_output.txt:4,視窗內
+3.2 規則 2：記憶紅利,8,1,0.90,run_memory_dividend_output.txt:4,視窗內
+3.2 規則 2：記憶紅利,8,1,1.01,run_memory_dividend_output.txt:4,視窗內
+3.2 規則 2：記憶紅利,8,1,1.01,run_memory_dividend_output.txt:4,視窗內
+3.2 規則 2：記憶紅利,8,1,0.88,run_memory_dividend_output.txt:4,視窗內
+3.2 規則 2：記憶紅利,8,1,0.30,run_memory_dividend_output.txt:3,視窗內
+3.2 規則 2：記憶紅利,8,1,4.63,run_memory_dividend_output.txt:4,視窗內
+3.2 規則 2：記憶紅利,8,1,54.1%,run_memory_dividend_output.txt:4,視窗內
+3.2 規則 2：記憶紅利,8,1,1.00,run_memory_dividend_output.txt:1,視窗內
+3.2 規則 2：記憶紅利,8,1,0.92,run_memory_dividend_output.txt:5,視窗內
+3.2 規則 2：記憶紅利,8,1,1.01,run_memory_dividend_output.txt:4,視窗內
+3.2 規則 2：記憶紅利,8,1,1.02,run_memory_dividend_output.txt:2,視窗內
+3.2 規則 2：記憶紅利,8,1,0.83,run_memory_dividend_output.txt:5,視窗內
+3.2 規則 2：記憶紅利,8,1,0.30,run_memory_dividend_output.txt:3,視窗內
+3.2 規則 2：記憶紅利,8,1,4.22,run_memory_dividend_output.txt:5,視窗內
+3.2 規則 2：記憶紅利,8,1,56.7%,run_memory_dividend_output.txt:5,視窗內
+3.2 規則 2：記憶紅利,8,4,0.89,run_memory_dividend_output.txt:2,視窗內
+3.2 規則 2：記憶紅利,8,4,0.89,run_memory_dividend_output.txt:2,視窗內
+3.2 規則 2：記憶紅利,8,4,0.87,run_memory_dividend_output.txt:2,視窗內
+3.2 規則 2：記憶紅利,8,4,0.86,run_memory_dividend_output.txt:1,視窗內
+3.2 規則 2：記憶紅利,8,4,0.64,run_memory_dividend_output.txt:6,視窗內
+3.2 規則 2：記憶紅利,8,4,9.29,run_memory_dividend_output.txt:6,視窗內
+3.2 規則 2：記憶紅利,8,4,8.1%,run_memory_dividend_output.txt:6,視窗內
+3.2 規則 2：記憶紅利,8,4,0.15,run_memory_dividend_output.txt:2,視窗內
+3.2 規則 2：記憶紅利,8,4,0.89,run_memory_dividend_output.txt:2,視窗內
+3.2 規則 2：記憶紅利,8,4,0.89,run_memory_dividend_output.txt:2,視窗內
+3.2 規則 2：記憶紅利,8,4,0.86,run_memory_dividend_output.txt:1,視窗內
+3.2 規則 2：記憶紅利,8,4,0.86,run_memory_dividend_output.txt:1,視窗內
+3.2 規則 2：記憶紅利,8,4,0.62,run_memory_dividend_output.txt:7,視窗內
+3.2 規則 2：記憶紅利,8,4,9.09,run_memory_dividend_output.txt:7,視窗內
+3.2 規則 2：記憶紅利,8,4,8.7%,run_memory_dividend_output.txt:7,視窗內
+3.2 規則 2：記憶紅利,8,4,0.30,run_memory_dividend_output.txt:3,視窗內
+3.2 規則 2：記憶紅利,8,4,0.89,run_memory_dividend_output.txt:2,視窗內
+3.2 規則 2：記憶紅利,8,4,0.90,run_memory_dividend_output.txt:4,視窗內
+3.2 規則 2：記憶紅利,8,4,0.87,run_memory_dividend_output.txt:2,視窗內
+3.2 規則 2：記憶紅利,8,4,0.86,run_memory_dividend_output.txt:1,視窗內
+3.2 規則 2：記憶紅利,8,4,0.60,run_memory_dividend_output.txt:4,視窗內
+3.2 規則 2：記憶紅利,8,4,8.92,run_memory_dividend_output.txt:8,視窗內
+3.2 規則 2：記憶紅利,8,4,9.3%,run_memory_dividend_output.txt:6,視窗內
+3.2 規則 2：記憶紅利,8,4,0.60,run_memory_dividend_output.txt:4,視窗內
+3.2 規則 2：記憶紅利,8,4,0.90,run_memory_dividend_output.txt:4,視窗內
+3.2 規則 2：記憶紅利,8,4,0.91,run_memory_dividend_output.txt:9,視窗內
+3.2 規則 2：記憶紅利,8,4,0.87,run_memory_dividend_output.txt:2,視窗內
+3.2 規則 2：記憶紅利,8,4,0.84,run_memory_dividend_output.txt:9,視窗內
+3.2 規則 2：記憶紅利,8,4,0.59,run_memory_dividend_output.txt:9,視窗內
+3.2 規則 2：記憶紅利,8,4,8.65,run_memory_dividend_output.txt:9,視窗內
+3.2 規則 2：記憶紅利,8,4,10.4%,run_memory_dividend_output.txt:9,視窗內
+3.2 規則 2：記憶紅利,8,4,1.00,run_memory_dividend_output.txt:1,視窗內
+3.2 規則 2：記憶紅利,8,4,0.92,run_memory_dividend_output.txt:5,視窗內
+3.2 規則 2：記憶紅利,8,4,0.90,run_memory_dividend_output.txt:4,視窗內
+3.2 規則 2：記憶紅利,8,4,0.88,run_memory_dividend_output.txt:4,視窗內
+3.2 規則 2：記憶紅利,8,4,0.82,run_memory_dividend_output.txt:10,視窗內
+3.2 規則 2：記憶紅利,8,4,0.58,run_memory_dividend_output.txt:10,視窗內
+3.2 規則 2：記憶紅利,8,4,8.39,run_memory_dividend_output.txt:10,視窗內
+3.2 規則 2：記憶紅利,8,4,11.7%,run_memory_dividend_output.txt:10,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,1,0.3,run_multiseed_exact_fixalpha.txt:11,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,1,2%,run_multiseed_exact_fixalpha.txt:14,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,1,0.1%,run_multiseed_exact_fixalpha.txt:14,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,1,0.003,run_multiseed_exact_fixalpha.txt:19,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,1,0.002,run_multiseed_exact_fixalpha.txt:19,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,1,47.5%,run_multiseed_exact_fixalpha.txt:11,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,1,47.1%,run_multiseed_exact_fixalpha.txt:19,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,1,1.0,run_multiseed_exact_fixalpha.txt:19,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,1,17%,run_multiseed_exact_fixalpha.txt:20,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,1,0.1%,run_multiseed_exact_fixalpha.txt:14,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,1,0.094,run_multiseed_exact_fixalpha.txt:20,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,1,0.011,run_multiseed_exact_fixalpha.txt:20,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,1,28.3%,run_multiseed_exact_fixalpha.txt:20,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,1,23.1%,run_multiseed_exact_fixalpha.txt:20,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,2,0.3,run_multiseed_exact_fixalpha.txt:11,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,2,31%,run_multiseed_exact_fixalpha.txt:21,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,2,0.2%,run_multiseed_exact_fixalpha.txt:10,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,2,0.140,run_multiseed_exact_fixalpha.txt:21,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,2,0.007,run_multiseed_exact_fixalpha.txt:21,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,2,35.4%,run_multiseed_exact_fixalpha.txt:21,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,2,29.9%,run_multiseed_exact_fixalpha.txt:21,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,2,1.0,run_multiseed_exact_fixalpha.txt:19,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,2,57%,run_multiseed_exact_fixalpha.txt:22,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,2,0.0%,run_multiseed_exact_fixalpha.txt:12,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,2,0.598,run_multiseed_exact_fixalpha.txt:22,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,2,0.024,run_multiseed_exact_fixalpha.txt:22,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,2,22.2%,run_multiseed_exact_fixalpha.txt:22,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,2,12.2%,run_multiseed_exact_fixalpha.txt:22,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,4,0.3,run_multiseed_exact_fixalpha.txt:12,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,4,68%,run_multiseed_exact_fixalpha.txt:23,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,4,0.1%,run_multiseed_exact_fixalpha.txt:14,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,4,1.331,run_multiseed_exact_fixalpha.txt:23,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,4,0.024,run_multiseed_exact_fixalpha.txt:22,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,4,15.9%,run_multiseed_exact_fixalpha.txt:23,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,4,6.8%,run_multiseed_exact_fixalpha.txt:23,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,4,1.0,run_multiseed_exact_fixalpha.txt:19,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,4,78%,run_multiseed_exact_fixalpha.txt:24,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,4,0.0%,run_multiseed_exact_fixalpha.txt:14,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,4,2.816,run_multiseed_exact_fixalpha.txt:24,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,4,0.026,run_multiseed_exact_fixalpha.txt:24,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,4,8.8%,run_multiseed_exact_fixalpha.txt:24,視窗內
+3.3 規則 4、6：風險趨避、晚年享受能力與年金需求,9,4,2.2%,run_multiseed_exact_fixalpha.txt:14,視窗內
+3.4 規則 4：年金價格,10,0%（公平）,2%,run_annuity_stress.txt:2,視窗內
+3.4 規則 4：年金價格,10,0%（公平）,31%,run_annuity_stress.txt:3,視窗內
+3.4 規則 4：年金價格,10,0%（公平）,68%,run_annuity_stress.txt:4,視窗內
+3.4 規則 4：年金價格,10,15%,12%,run_book_data_check_output.txt:1,視窗內
+3.4 規則 4：年金價格,10,15%,56%,run_book_data_check_output.txt:6,視窗內
+3.4 規則 4：年金價格,10,30%,2%,run_annuity_stress.txt:2,視窗內
+3.4 規則 4：年金價格,10,30%,36%,run_annuity_stress.txt:4,視窗內
+3.5 規則 5：提早給子女,11,22 年,5%,run_baseline_check_output.txt:7,視窗內
+3.5 規則 5：提早給子女,11,22 年,0.3,run_baseline_check_output.txt:11,視窗內
+3.5 規則 5：提早給子女,11,22 年,0.00,run_baseline_check_output.txt:9,視窗內
+3.5 規則 5：提早給子女,11,22 年,0.0000,run_baseline_check_output.txt:9,視窗內
+3.5 規則 5：提早給子女,11,22 年,47.7%,run_baseline_check_output.txt:18,視窗內
+3.5 規則 5：提早給子女,11,22 年,47.7%,run_baseline_check_output.txt:18,視窗內
+3.5 規則 5：提早給子女,11,22 年,5%,run_early_giving_fixltcF.txt:2,視窗內
+3.5 規則 5：提早給子女,11,22 年,0.3,run_early_giving_fixltcF.txt:2,視窗內
+3.5 規則 5：提早給子女,11,22 年,0.07,run_early_giving_fixltcF.txt:3,視窗內
+3.5 規則 5：提早給子女,11,22 年,0.0018,run_early_giving_fixltcF.txt:7,視窗內
+3.5 規則 5：提早給子女,11,22 年,47.7%,run_early_giving_fixltcF.txt:3,視窗內
+3.5 規則 5：提早給子女,11,22 年,47.6%,run_early_giving_fixltcF.txt:6,視窗內
+3.5 規則 5：提早給子女,11,22 年,5%,run_early_giving_fixltcF.txt:2,視窗內
+3.5 規則 5：提早給子女,11,22 年,0.3,run_early_giving_fixltcF.txt:2,視窗內
+3.5 規則 5：提早給子女,11,22 年,12%,run_early_giving_fixltcF.txt:8,視窗內
+3.5 規則 5：提早給子女,11,22 年,0.42,run_early_giving_fixltcF.txt:8,視窗內
+3.5 規則 5：提早給子女,11,22 年,0.0200,run_early_giving_fixltcF.txt:6,視窗內
+3.5 規則 5：提早給子女,11,22 年,47.7%,run_early_giving_fixltcF.txt:3,視窗內
+3.5 規則 5：提早給子女,11,22 年,47.6%,run_early_giving_fixltcF.txt:6,視窗內
+3.5 規則 5：提早給子女,11,22 年,5%,run_early_giving_fixltcF.txt:2,視窗內
+3.5 規則 5：提早給子女,11,22 年,1.0,run_early_giving_fixltcF.txt:5,視窗內
+3.5 規則 5：提早給子女,11,22 年,43%,run_early_giving_fixltcF.txt:12,視窗內
+3.5 規則 5：提早給子女,11,22 年,1.36,run_early_giving_fixltcF.txt:12,視窗內
+3.5 規則 5：提早給子女,11,22 年,0.0992,run_early_giving_fixltcF.txt:12,視窗內
+3.5 規則 5：提早給子女,11,22 年,30.2%,run_early_giving_fixltcF.txt:11,視窗內
+3.5 規則 5：提早給子女,11,22 年,29.9%,run_early_giving_fixltcF.txt:12,視窗內
+3.5 規則 5：提早給子女,11,22 年,5%,run_early_giving_fixltcF.txt:4,視窗內
+3.5 規則 5：提早給子女,11,22 年,1.0,run_early_giving_fixltcF.txt:5,視窗內
+3.5 規則 5：提早給子女,11,22 年,93%,run_early_giving_fixltcF.txt:13,視窗內
+3.5 規則 5：提早給子女,11,22 年,6.72,run_early_giving_fixltcF.txt:15,視窗內
+3.5 規則 5：提早給子女,11,22 年,1.2370,run_early_giving_fixltcF.txt:15,視窗內
+3.5 規則 5：提早給子女,11,22 年,30.2%,run_early_giving_fixltcF.txt:11,視窗內
+3.5 規則 5：提早給子女,11,22 年,34.6%,run_early_giving_fixltcF.txt:15,視窗內
+3.5 規則 5：提早給子女,11,22 年,5%,run_early_giving_fixltcF.txt:5,視窗內
+3.5 規則 5：提早給子女,11,22 年,1.0,run_early_giving_fixltcF.txt:5,視窗內
+3.5 規則 5：提早給子女,11,22 年,93%,run_early_giving_fixltcF.txt:13,視窗內
+3.5 規則 5：提早給子女,11,22 年,10.87,run_early_giving_fixltcF.txt:16,視窗內
+3.5 規則 5：提早給子女,11,22 年,3.5207,run_early_giving_fixltcF.txt:16,視窗內
+3.5 規則 5：提早給子女,11,22 年,30.2%,run_early_giving_fixltcF.txt:11,視窗內
+3.5 規則 5：提早給子女,11,22 年,39.0%,run_early_giving_fixltcF.txt:16,視窗內
+3.5 規則 5：提早給子女,11,22 年,0.3,run_early_giving_fixltcF.txt:27,視窗內
+3.5 規則 5：提早給子女,11,22 年,33%,run_early_giving_fixltcF.txt:36,視窗內
+3.5 規則 5：提早給子女,11,22 年,4.96,run_early_giving_fixltcF.txt:36,視窗內
+3.5 規則 5：提早給子女,11,22 年,0.0567,run_early_giving_fixltcF.txt:36,視窗內
+3.5 規則 5：提早給子女,11,22 年,0.4%,run_early_giving_fixltcF.txt:28,視窗內
+3.5 規則 5：提早給子女,11,22 年,0.4%,run_early_giving_fixltcF.txt:28,視窗內
+3.5 規則 5：提早給子女,11,22 年,0.3,run_early_giving_fixltcF.txt:34,視窗內
+3.5 規則 5：提早給子女,11,22 年,65%,run_early_giving_fixltcF.txt:28,視窗內
+3.5 規則 5：提早給子女,11,22 年,11.83,run_early_giving_fixltcF.txt:39,視窗內
+3.5 規則 5：提早給子女,11,22 年,0.5002,run_early_giving_fixltcF.txt:39,視窗內
+3.5 規則 5：提早給子女,11,22 年,0.4%,run_early_giving_fixltcF.txt:28,視窗內
+3.5 規則 5：提早給子女,11,22 年,0.4%,run_early_giving_fixltcF.txt:28,視窗內
+3.5 規則 5：提早給子女,11,22 年,0.3,run_early_giving_fixltcF.txt:34,視窗內
+3.5 規則 5：提早給子女,11,22 年,85%,run_early_giving_fixltcF.txt:40,視窗內
+3.5 規則 5：提早給子女,11,22 年,17.78,run_early_giving_fixltcF.txt:40,視窗內
+3.5 規則 5：提早給子女,11,22 年,1.3076,run_early_giving_fixltcF.txt:40,視窗內
+3.5 規則 5：提早給子女,11,22 年,0.4%,run_early_giving_fixltcF.txt:30,視窗內
+3.5 規則 5：提早給子女,11,22 年,0.4%,run_early_giving_fixltcF.txt:30,視窗內
+3.5 規則 5：提早給子女,11,22 年,1.0,run_early_giving_fixltcF.txt:39,視窗內
+3.5 規則 5：提早給子女,11,22 年,91%,run_early_giving_fixltcF.txt:44,視窗內
+3.5 規則 5：提早給子女,11,22 年,22.45,run_early_giving_fixltcF.txt:44,視窗內
+3.5 規則 5：提早給子女,11,22 年,2.3745,run_early_giving_fixltcF.txt:44,視窗內
+3.5 規則 5：提早給子女,11,22 年,0.0%,run_early_giving_fixltcF.txt:36,視窗內
+3.5 規則 5：提早給子女,11,22 年,0.0%,run_early_giving_fixltcF.txt:36,視窗內
+3.5 規則 5：提早給子女,11,22 年,1.0,run_early_giving_fixltcF.txt:39,視窗內
+3.5 規則 5：提早給子女,11,22 年,93%,run_early_giving_fixltcF.txt:45,視窗內
+3.5 規則 5：提早給子女,11,22 年,35.53,run_early_giving_fixltcF.txt:47,視窗內
+3.5 規則 5：提早給子女,11,22 年,6.9912,run_early_giving_fixltcF.txt:47,視窗內
+3.5 規則 5：提早給子女,11,22 年,0.0%,run_early_giving_fixltcF.txt:36,視窗內
+3.5 規則 5：提早給子女,11,22 年,0.0%,run_early_giving_fixltcF.txt:36,視窗內
+3.5 規則 5：提早給子女,11,22 年,1.0,run_early_giving_fixltcF.txt:39,視窗內
+3.5 規則 5：提早給子女,11,22 年,93%,run_early_giving_fixltcF.txt:45,視窗內
+3.5 規則 5：提早給子女,11,22 年,45.00,run_early_giving_fixltcF.txt:48,視窗內
+3.5 規則 5：提早給子女,11,22 年,12.7389,run_early_giving_fixltcF.txt:48,視窗內
+3.5 規則 5：提早給子女,11,22 年,0.0%,run_early_giving_fixltcF.txt:43,視窗內
+3.5 規則 5：提早給子女,11,22 年,0.0%,run_early_giving_fixltcF.txt:43,視窗內
+3.5 規則 5：提早給子女,11,54 年,5%,run_early_giving_fixltcF.txt:63,視窗內
+3.5 規則 5：提早給子女,11,54 年,0.3,run_early_giving_fixltcF.txt:66,視窗內
+3.5 規則 5：提早給子女,11,54 年,0.00,run_early_giving_fixltcF.txt:60,視窗內
+3.5 規則 5：提早給子女,11,54 年,0.0000,run_early_giving_fixltcF.txt:60,視窗內
+3.5 規則 5：提早給子女,11,54 年,60.3%,run_early_giving_fixltcF.txt:67,視窗內
+3.5 規則 5：提早給子女,11,54 年,60.3%,run_early_giving_fixltcF.txt:67,視窗內
+3.5 規則 5：提早給子女,11,54 年,5%,run_early_giving_fixltcF.txt:63,視窗內
+3.5 規則 5：提早給子女,11,54 年,0.3,run_early_giving_fixltcF.txt:66,視窗內
+3.5 規則 5：提早給子女,11,54 年,6%,run_early_giving_fixltcF.txt:72,視窗內
+3.5 規則 5：提早給子女,11,54 年,0.15,run_early_giving_fixltcF.txt:72,視窗內
+3.5 規則 5：提早給子女,11,54 年,0.0067,run_early_giving_fixltcF.txt:72,視窗內
+3.5 規則 5：提早給子女,11,54 年,60.3%,run_early_giving_fixltcF.txt:67,視窗內
+3.5 規則 5：提早給子女,11,54 年,60.4%,run_early_giving_fixltcF.txt:72,視窗內
+3.5 規則 5：提早給子女,11,54 年,5%,run_early_giving_fixltcF.txt:66,視窗內
+3.5 規則 5：提早給子女,11,54 年,1.0,run_early_giving_fixltcF.txt:71,視窗內
+3.5 規則 5：提早給子女,11,54 年,22%,run_early_giving_fixltcF.txt:76,視窗內
+3.5 規則 5：提早給子女,11,54 年,0.62,run_early_giving_fixltcF.txt:76,視窗內
+3.5 規則 5：提早給子女,11,54 年,0.0379,run_early_giving_fixltcF.txt:76,視窗內
+3.5 規則 5：提早給子女,11,54 年,50.8%,run_early_giving_fixltcF.txt:75,視窗內
+3.5 規則 5：提早給子女,11,54 年,51.2%,run_early_giving_fixltcF.txt:76,視窗內
+3.5 規則 5：提早給子女,11,54 年,5%,run_early_giving_fixltcF.txt:74,視窗內
+3.5 規則 5：提早給子女,11,54 年,1.0,run_early_giving_fixltcF.txt:71,視窗內
+3.5 規則 5：提早給子女,11,54 年,93%,run_early_giving_fixltcF.txt:78,視窗內
+3.5 規則 5：提早給子女,11,54 年,4.48,run_early_giving_fixltcF.txt:79,視窗內
+3.5 規則 5：提早給子女,11,54 年,0.8166,run_early_giving_fixltcF.txt:79,視窗內
+3.5 規則 5：提早給子女,11,54 年,50.8%,run_early_giving_fixltcF.txt:75,視窗內
+3.5 規則 5：提早給子女,11,54 年,55.2%,run_early_giving_fixltcF.txt:79,視窗內
+3.5 規則 5：提早給子女,11,54 年,5%,run_early_giving_fixltcF.txt:74,視窗內
+3.5 規則 5：提早給子女,11,54 年,1.0,run_early_giving_fixltcF.txt:71,視窗內
+3.5 規則 5：提早給子女,11,54 年,93%,run_early_giving_fixltcF.txt:78,視窗內
+3.5 規則 5：提早給子女,11,54 年,8.18,run_early_giving_fixltcF.txt:80,視窗內
+3.5 規則 5：提早給子女,11,54 年,2.6610,run_early_giving_fixltcF.txt:80,視窗內
+3.5 規則 5：提早給子女,11,54 年,50.8%,run_early_giving_fixltcF.txt:75,視窗內
+3.5 規則 5：提早給子女,11,54 年,59.9%,run_early_giving_fixltcF.txt:80,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、5%,0.5,run_time_buckets_output.txt:3,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、5%,4.95,run_time_buckets_output.txt:3,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、5%,62.0%,run_time_buckets_output.txt:2,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、5%,65.1%,run_time_buckets_output.txt:3,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、5%,5.37,run_time_buckets_output.txt:2,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、5%,5.25,run_time_buckets_output.txt:3,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、5%,10.89,run_time_buckets_output.txt:5,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、5%,62.0%,run_time_buckets_output.txt:2,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、5%,67.9%,run_time_buckets_output.txt:5,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、5%,5.37,run_time_buckets_output.txt:2,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、5%,4.98,run_time_buckets_output.txt:5,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、5%,0.5,run_time_buckets_output.txt:3,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、5%,3.01,run_time_buckets_output.txt:9,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、5%,62.0%,run_time_buckets_output.txt:2,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、5%,65.7%,run_time_buckets_output.txt:9,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、5%,5.37,run_time_buckets_output.txt:2,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、5%,5.23,run_time_buckets_output.txt:9,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、5%,5.62,run_time_buckets_output.txt:11,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、5%,62.0%,run_time_buckets_output.txt:2,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、5%,67.6%,run_time_buckets_output.txt:11,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、5%,5.37,run_time_buckets_output.txt:2,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、5%,4.69,run_time_buckets_output.txt:11,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、5%,5.68,run_time_buckets_output.txt:13,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、5%,62.0%,run_time_buckets_output.txt:2,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、5%,68.1%,run_time_buckets_output.txt:13,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、5%,5.37,run_time_buckets_output.txt:2,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、5%,4.73,run_time_buckets_output.txt:13,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、5%,0.5,run_time_buckets_output.txt:4,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、5%,2.03,run_time_buckets_output.txt:15,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、5%,62.0%,run_time_buckets_output.txt:2,同檔他處
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、5%,66.8%,run_time_buckets_output.txt:15,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、5%,5.37,run_time_buckets_output.txt:2,同檔他處
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、5%,5.11,run_time_buckets_output.txt:15,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、5%,3.08,run_time_buckets_output.txt:17,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、5%,62.0%,run_time_buckets_output.txt:2,同檔他處
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、5%,68.6%,run_time_buckets_output.txt:17,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、5%,5.37,run_time_buckets_output.txt:2,同檔他處
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、5%,4.68,run_time_buckets_output.txt:17,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、原始 12.77%,5.66,run_time_buckets_output.txt:31,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、原始 12.77%,5.7%,run_time_buckets_output.txt:22,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、原始 12.77%,7.2%,run_time_buckets_output.txt:27,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、原始 12.77%,33.86,run_time_buckets_output.txt:22,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,22 年、原始 12.77%,33.17,run_time_buckets_output.txt:31,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,54 年、5%,5.63,run_time_buckets_output.txt:51,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,54 年、5%,70.0%,run_time_buckets_output.txt:42,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,54 年、5%,75.3%,run_time_buckets_output.txt:51,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,54 年、5%,3.70,run_time_buckets_output.txt:42,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,12,54 年、5%,3.12,run_time_buckets_output.txt:51,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,14,60,0.3,run_annuity_load_output.txt:1,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,14,65,0.3,run_annuity_load_output.txt:1,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,14,70,0.3,run_annuity_load_output.txt:1,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,14,65,0.5,run_annuity_load_output.txt:3,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,14,65,0.7,run_annuity_load_output.txt:8,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,14,70,0.7,run_annuity_load_output.txt:8,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,14,65,0.3,run_annuity_load_output.txt:1,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,14,65,2%,run_annuity_load_output.txt:1,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,14,65,3%,run_annuity_load_output.txt:4,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,5%,57.1%,run_labor_output.txt:3,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,5%,2.05,run_labor_output.txt:3,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,5%,0.2,run_labor_output.txt:4,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,5%,52.5%,run_labor_output.txt:4,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,5%,1.08,run_labor_output.txt:4,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,5%,0.4,run_labor_output.txt:5,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,5%,15%,run_labor_output.txt:5,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,5%,36%,run_labor_output.txt:5,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,5%,52.8%,run_labor_output.txt:5,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,5%,1.10,run_labor_output.txt:5,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,5%,0.6,run_labor_output.txt:6,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,5%,63%,run_labor_output.txt:6,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,5%,31%,run_labor_output.txt:6,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,5%,61.6%,run_labor_output.txt:6,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,5%,5.14,run_labor_output.txt:6,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,5%,10.1%,run_labor_output.txt:9,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,5%,6.32,run_labor_output.txt:9,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,5%,0.4,run_labor_output.txt:5,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,5%,2%,run_labor_output.txt:3,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,5%,2%,run_labor_output.txt:3,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,5%,7.6%,run_labor_output.txt:11,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,5%,3.79,run_labor_output.txt:11,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,5%,0.6,run_labor_output.txt:6,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,5%,8%,run_labor_output.txt:11,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,5%,7%,run_labor_output.txt:12,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,5%,6.4%,run_labor_output.txt:12,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,12.77%,5.0%,run_annuity_load_output.txt:4,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,12.77%,0.63,run_annuity_load_output.txt:14,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,12.77%,0.2,run_labor_output.txt:10,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,12.77%,62%,run_labor_output.txt:6,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,12.77%,8%,run_labor_output.txt:11,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,12.77%,5.4%,run_labor_output.txt:16,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,12.77%,2.39,run_labor_output.txt:16,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,12.77%,0.4,run_labor_output.txt:11,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,12.77%,93%,run_labor_output.txt:17,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,12.77%,3%,run_labor_output.txt:11,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,12.77%,6.7%,run_labor_output.txt:17,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,12.77%,8.98,run_labor_output.txt:17,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,12.77%,0.6,run_labor_output.txt:12,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,12.77%,99%,run_labor_output.txt:18,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,12.77%,7.5%,run_labor_output.txt:18,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,12.77%,17.97,run_labor_output.txt:18,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,12.77%,0.2,run_labor_output.txt:16,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,12.77%,21%,run_labor_output.txt:21,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,12.77%,19%,run_labor_output.txt:22,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,12.77%,0.8%,run_labor_output.txt:22,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,12.77%,1.51,run_labor_output.txt:22,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,12.77%,0.4,run_labor_output.txt:17,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,12.77%,48%,run_labor_output.txt:18,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,12.77%,36%,run_labor_output.txt:16,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,12.77%,1.1%,run_labor_output.txt:23,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,12.77%,4.11,run_labor_output.txt:23,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,12.77%,0.6,run_labor_output.txt:15,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,12.77%,66%,run_labor_output.txt:24,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,12.77%,30%,run_labor_output.txt:24,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,12.77%,1.4%,run_labor_output.txt:21,視窗內
+3.6 規則 7、8、9：時間桶、淨資產高峰、冒險,15,12.77%,8.89,run_labor_output.txt:24,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,16,樣本,4%,run_annuity_load_output.txt:11,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,16,22 年,51.4%,run_geo_block.txt:8,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,16,22 年,19.9%,run_geo_block.txt:8,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,16,22 年,3.50,run_geo_block.txt:8,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,16,22 年,61.9%,run_med_output.txt:44,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,16,22 年,36.6%,run_med_output.txt:44,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,16,22 年,2.63,run_med_output.txt:44,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,16,22 年,62.9%,run_med_output.txt:45,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,16,22 年,36.5%,run_med_output.txt:45,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,16,22 年,2.66,run_med_output.txt:45,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,16,22 年,70.4%,run_med_output.txt:46,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,16,22 年,52.9%,run_med_output.txt:46,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,16,22 年,2.13,run_med_output.txt:46,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,16,54 年,62.4%,run_early_giving_fixltcF.txt:47,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,16,54 年,31.6%,run_early_giving_fixltcF.txt:56,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,16,54 年,3.12,run_early_giving_fixltcF.txt:45,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,16,54 年,69.6%,run_med_long_fixalpha.txt:80,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,16,54 年,46.4%,run_med_long_fixalpha.txt:80,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,16,54 年,2.20,run_med_long_fixalpha.txt:80,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,16,54 年,70.9%,run_med_long_fixalpha.txt:81,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,16,54 年,46.1%,run_med_long_fixalpha.txt:81,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,16,54 年,2.24,run_med_long_fixalpha.txt:81,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,16,54 年,77.0%,run_med_long_fixalpha.txt:82,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,16,54 年,57.8%,run_med_long_fixalpha.txt:82,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,16,54 年,1.67,run_med_long_fixalpha.txt:82,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,17,樣本,1.0,run_annuity_load_output.txt:6,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,17,22 年,2%,run_long_sample_fixalpha.txt:76,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,17,22 年,31%,run_long_sample_fixalpha.txt:78,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,17,22 年,68%,run_long_sample_fixalpha.txt:85,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,17,22 年,57%,run_long_sample_fixalpha.txt:85,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,17,22 年,31%,run_ltc_rerun_fixalpha.txt:134,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,17,22 年,79%,run_ltc_rerun_fixalpha.txt:134,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,17,22 年,59%,run_ltc_rerun_fixalpha.txt:134,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,17,22 年,29%,run_long_sample_fixalpha.txt:84,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,17,22 年,73%,run_long_sample_fixalpha.txt:81,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,17,22 年,57%,run_long_sample_fixalpha.txt:85,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,17,22 年,17%,run_early_giving_fixltcF.txt:91,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,17,22 年,67%,run_early_giving_fixltcF.txt:91,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,17,22 年,46%,run_early_giving_fixltcF.txt:93,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,17,54 年,31%,run_diag_ushape_output.txt:20,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,17,54 年,72%,run_diag_ushape_output.txt:10,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,17,54 年,85%,run_diag_ushape_output.txt:13,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,17,54 年,90%,run_diag_ushape_output.txt:13,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,17,54 年,13%,run_gamma_health_output.txt:26,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,17,54 年,76%,run_gamma_health_output.txt:36,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,17,54 年,90%,run_gamma_health_output.txt:25,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,17,54 年,93%,run_gamma_health_output.txt:25,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,17,54 年,12%,run_gamma_health_output.txt:45,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,17,54 年,69%,run_gamma_health_output.txt:40,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,17,54 年,83%,run_gamma_health_output.txt:36,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,17,54 年,91%,run_gamma_health_output.txt:36,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,17,54 年,3%,run_med_long_fixalpha.txt:102,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,17,54 年,51%,run_med_long_fixalpha.txt:102,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,17,54 年,86%,run_med_long_fixalpha.txt:102,視窗內
+3.7 書中沒討論的風險（一）：醫療自付支出,17,54 年,89%,run_med_long_fixalpha.txt:102,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,樣本,4%,run_annuity_load_output.txt:11,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,22 年,5%,run_ltc_output.txt:105,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,22 年,61.9%,run_ltc_output.txt:116,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,22 年,36.6%,run_ltc_output.txt:116,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,22 年,2.62,run_ltc_output.txt:116,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,22 年,5%,run_ltc_mort_output.txt:55,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,22 年,63.6%,run_ltc_mort_output.txt:65,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,22 年,35.8%,run_ltc_mort_output.txt:65,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,22 年,2.66,run_ltc_mort_output.txt:65,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,22 年,79.3%,run_ltc_mort_output.txt:65,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,22 年,5%,run_ltc_mort_output.txt:58,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,22 年,64.9%,run_ltc_mort_output.txt:68,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,22 年,38.1%,run_ltc_mort_output.txt:68,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,22 年,2.67,run_ltc_mort_output.txt:68,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,22 年,84.6%,run_ltc_mort_output.txt:68,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,22 年,5%,run_ltc_output.txt:116,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,22 年,66.9%,run_ltc_output.txt:119,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,22 年,38.1%,run_ltc_output.txt:118,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,22 年,2.74,run_ltc_output.txt:119,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,22 年,86.5%,run_ltc_output.txt:119,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,22 年,5.6%,run_ltc_output.txt:120,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,22 年,4.6%,run_ltc_output.txt:120,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,22 年,14.26,run_ltc_output.txt:120,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,22 年,9.2%,run_ltc_mort_output.txt:71,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,22 年,4.4%,run_ltc_mort_output.txt:71,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,22 年,14.14,run_ltc_mort_output.txt:71,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,22 年,9.6%,run_ltc_mort_output.txt:71,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,22 年,11.0%,run_ltc_mort_output.txt:74,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,22 年,5.1%,run_ltc_mort_output.txt:74,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,22 年,14.11,run_ltc_mort_output.txt:74,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,22 年,13.2%,run_ltc_mort_output.txt:74,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,22 年,13.8%,run_ltc_output.txt:123,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,22 年,5.1%,run_ltc_output.txt:122,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,22 年,13.90,run_ltc_output.txt:123,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,22 年,15.8%,run_ltc_output.txt:123,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,54 年,5%,run_ltc_output.txt:133,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,54 年,70.2%,run_ltc_output.txt:141,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,54 年,46.4%,run_ltc_output.txt:141,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,54 年,2.21,run_ltc_output.txt:141,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,54 年,5%,run_ltc_mort_output.txt:76,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,54 年,71.3%,run_ltc_mort_output.txt:87,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,54 年,45.7%,run_ltc_mort_output.txt:87,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,54 年,2.26,run_ltc_mort_output.txt:87,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,54 年,88.1%,run_ltc_mort_output.txt:87,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,54 年,5%,run_ltc_mort_output.txt:86,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,54 年,72.1%,run_ltc_mort_output.txt:90,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,54 年,47.1%,run_ltc_mort_output.txt:90,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,54 年,2.26,run_ltc_mort_output.txt:87,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,54 年,91.7%,run_ltc_mort_output.txt:90,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,54 年,5%,run_ltc_output.txt:133,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,54 年,73.1%,run_ltc_output.txt:144,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,54 年,47.1%,run_ltc_output.txt:143,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,54 年,2.35,run_ltc_output.txt:144,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,54 年,92.6%,run_ltc_output.txt:144,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,54 年,9.1%,run_ltc_output.txt:145,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,54 年,6.7%,run_ltc_output.txt:145,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,54 年,15.94,run_ltc_output.txt:145,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,54 年,12.3%,run_ltc_mort_output.txt:93,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,54 年,6.4%,run_ltc_mort_output.txt:93,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,54 年,15.89,run_ltc_mort_output.txt:93,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,54 年,14.2%,run_ltc_mort_output.txt:93,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,54 年,14.2%,run_ltc_mort_output.txt:93,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,54 年,6.8%,run_ltc_mort_output.txt:96,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,54 年,15.86,run_ltc_mort_output.txt:96,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,54 年,18.4%,run_ltc_mort_output.txt:96,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,54 年,17.0%,run_ltc_output.txt:148,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,54 年,6.8%,run_ltc_output.txt:147,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,54 年,15.79,run_ltc_output.txt:148,視窗內
+3.8 書中沒討論的風險（二）：長照失能,18,54 年,21.2%,run_ltc_output.txt:148,視窗內
+3.8 書中沒討論的風險（二）：長照失能,19,樣本,1.0,run_annuity_load_output.txt:6,視窗內
+3.8 書中沒討論的風險（二）：長照失能,19,22 年,31%,run_ltc_rerun_fixalpha.txt:134,視窗內
+3.8 書中沒討論的風險（二）：長照失能,19,22 年,79%,run_ltc_rerun_fixalpha.txt:134,視窗內
+3.8 書中沒討論的風險（二）：長照失能,19,22 年,59%,run_ltc_rerun_fixalpha.txt:134,視窗內
+3.8 書中沒討論的風險（二）：長照失能,19,22 年,26%,run_early_giving_fixltcF.txt:45,視窗內
+3.8 書中沒討論的風險（二）：長照失能,19,22 年,80%,run_early_giving_fixltcF.txt:43,視窗內
+3.8 書中沒討論的風險（二）：長照失能,19,22 年,56%,run_early_giving_fixltcF.txt:54,視窗內
+3.8 書中沒討論的風險（二）：長照失能,19,22 年,17%,run_gamma_health_output.txt:30,視窗內
+3.8 書中沒討論的風險（二）：長照失能,19,22 年,73%,run_gamma_health_output.txt:35,視窗內
+3.8 書中沒討論的風險（二）：長照失能,19,22 年,46%,run_gamma_health_output.txt:41,視窗內
+3.8 書中沒討論的風險（二）：長照失能,19,22 年,16%,run_gamma_health_output.txt:16,視窗內
+3.8 書中沒討論的風險（二）：長照失能,19,22 年,72%,run_gamma_health_output.txt:25,視窗內
+3.8 書中沒討論的風險（二）：長照失能,19,22 年,47%,run_gamma_health_output.txt:21,視窗內
+3.8 書中沒討論的風險（二）：長照失能,19,54 年,13%,run_gamma_health_output.txt:26,視窗內
+3.8 書中沒討論的風險（二）：長照失能,19,54 年,76%,run_gamma_health_output.txt:36,視窗內
+3.8 書中沒討論的風險（二）：長照失能,19,54 年,90%,run_gamma_health_output.txt:25,視窗內
+3.8 書中沒討論的風險（二）：長照失能,19,54 年,93%,run_gamma_health_output.txt:25,視窗內
+3.8 書中沒討論的風險（二）：長照失能,19,54 年,9%,run_early_giving_fixltcF.txt:93,視窗內
+3.8 書中沒討論的風險（二）：長照失能,19,54 年,71%,run_early_giving_fixltcF.txt:96,視窗內
+3.8 書中沒討論的風險（二）：長照失能,19,54 年,94%,run_early_giving_fixltcF.txt:95,視窗內
+3.8 書中沒討論的風險（二）：長照失能,19,54 年,94%,run_early_giving_fixltcF.txt:95,視窗內
+3.8 書中沒討論的風險（二）：長照失能,19,54 年,4%,run_ltc_mort_sens_fixalpha.txt:75,視窗內
+3.8 書中沒討論的風險（二）：長照失能,19,54 年,52%,run_ltc_mort_sens_fixalpha.txt:77,視窗內
+3.8 書中沒討論的風險（二）：長照失能,19,54 年,92%,run_ltc_mort_sens_fixalpha.txt:81,視窗內
+3.8 書中沒討論的風險（二）：長照失能,19,54 年,91%,run_ltc_mort_sens_fixalpha.txt:86,視窗內
+3.8 書中沒討論的風險（二）：長照失能,19,54 年,3%,run_diag_ushape_output.txt:4,視窗內
+3.8 書中沒討論的風險（二）：長照失能,19,54 年,56%,run_diag_ushape_output.txt:8,視窗內
+3.8 書中沒討論的風險（二）：長照失能,19,54 年,90%,run_diag_ushape_output.txt:3,視窗內
+3.8 書中沒討論的風險（二）：長照失能,19,54 年,90%,run_diag_ushape_output.txt:3,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,樣本,1.0,run_annuity_load_output.txt:6,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,22 年,31%,run_ltc_rerun_fixalpha.txt:134,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,22 年,79%,run_ltc_rerun_fixalpha.txt:134,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,22 年,59%,run_ltc_rerun_fixalpha.txt:134,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,22 年,22%,run_ltc_mort_sens_fixalpha.txt:77,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,22 年,79%,run_ltc_mort_sens_fixalpha.txt:77,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,22 年,52%,run_ltc_mort_sens_fixalpha.txt:77,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,22 年,26%,run_early_giving_fixltcF.txt:45,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,22 年,80%,run_early_giving_fixltcF.txt:43,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,22 年,56%,run_early_giving_fixltcF.txt:54,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,22 年,29%,run_gamma_health_output.txt:25,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,22 年,82%,run_gamma_health_output.txt:30,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,22 年,61%,run_gamma_health_output.txt:27,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,22 年,14%,run_labor_output.txt:9,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,22 年,70%,run_labor_output.txt:3,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,22 年,44%,run_labor_output.txt:6,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,22 年,17%,run_gamma_health_output.txt:30,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,22 年,73%,run_gamma_health_output.txt:35,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,22 年,46%,run_gamma_health_output.txt:41,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,22 年,20%,run_diag_ushape_output.txt:5,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,22 年,73%,run_diag_ushape_output.txt:5,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,22 年,49%,run_diag_ushape_output.txt:8,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,54 年,76%,run_gamma_health_output.txt:36,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,54 年,90%,run_gamma_health_output.txt:25,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,54 年,93%,run_gamma_health_output.txt:25,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,54 年,65%,run_early_giving_fixltcF.txt:52,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,54 年,94%,run_early_giving_fixltcF.txt:63,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,54 年,95%,run_early_giving_fixltcF.txt:55,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,54 年,71%,run_early_giving_fixltcF.txt:96,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,54 年,94%,run_early_giving_fixltcF.txt:95,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,54 年,94%,run_early_giving_fixltcF.txt:95,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,54 年,73%,run_gamma_health_output.txt:35,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,54 年,93%,run_gamma_health_output.txt:25,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,54 年,95%,run_gamma_health_output.txt:25,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,54 年,47%,run_gamma_health_output.txt:21,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,54 年,92%,run_gamma_health_output.txt:26,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,54 年,91%,run_gamma_health_output.txt:15,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,54 年,52%,run_ltc_mort_sens_fixalpha.txt:77,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,54 年,92%,run_ltc_mort_sens_fixalpha.txt:81,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,54 年,91%,run_ltc_mort_sens_fixalpha.txt:86,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,54 年,54%,run_early_giving_fixltcF.txt:90,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,54 年,92%,run_early_giving_fixltcF.txt:94,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,20,54 年,92%,run_early_giving_fixltcF.txt:94,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,21,樣本,4%,run_annuity_load_output.txt:11,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,21,22 年,61.9%,run_ltc_output.txt:116,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,21,22 年,36.6%,run_ltc_output.txt:116,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,21,22 年,2.62,run_ltc_output.txt:116,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,21,22 年,63.8%,run_ltc_mort_output.txt:64,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,21,22 年,39.0%,run_ltc_mort_output.txt:64,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,21,22 年,2.62,run_ltc_mort_output.txt:64,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,21,22 年,63.6%,run_ltc_mort_output.txt:65,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,21,22 年,35.8%,run_ltc_mort_output.txt:65,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,21,22 年,2.66,run_ltc_mort_output.txt:65,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,21,22 年,63.3%,run_ltc_mort_output.txt:66,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,21,22 年,32.9%,run_ltc_mort_output.txt:66,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,21,22 年,2.71,run_ltc_mort_output.txt:66,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,21,54 年,70.2%,run_ltc_output.txt:141,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,21,54 年,46.4%,run_ltc_output.txt:141,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,21,54 年,2.21,run_ltc_output.txt:141,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,21,54 年,71.4%,run_ltc_mort_output.txt:86,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,21,54 年,47.8%,run_ltc_mort_output.txt:86,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,21,54 年,2.21,run_ltc_mort_output.txt:86,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,21,54 年,71.3%,run_ltc_mort_output.txt:87,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,21,54 年,45.7%,run_ltc_mort_output.txt:87,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,21,54 年,2.26,run_ltc_mort_output.txt:87,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,21,54 年,71.0%,run_ltc_mort_output.txt:79,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,21,54 年,43.5%,run_ltc_mort_output.txt:88,視窗內
+3.9 長照假設的敏感度：失能者死亡危險率,21,54 年,2.30,run_ltc_mort_output.txt:88,視窗內
+3.10 補充：年金替代率與耗盡率的 U 形,22,0.10,70.0%,run_diag_ushape_output.txt:4,視窗內
+3.10 補充：年金替代率與耗盡率的 U 形,22,0.10,41.6%,run_diag_ushape_output.txt:4,視窗內
+3.10 補充：年金替代率與耗盡率的 U 形,22,0.10,67.1%,run_diag_ushape_output.txt:4,視窗內
+3.10 補充：年金替代率與耗盡率的 U 形,22,0.10,5.79,run_diag_ushape_output.txt:4,視窗內
+3.10 補充：年金替代率與耗盡率的 U 形,22,0.10,100%,run_diag_ushape_output.txt:4,視窗內
+3.10 補充：年金替代率與耗盡率的 U 形,22,0.20,60.8%,run_diag_ushape_output.txt:5,視窗內
+3.10 補充：年金替代率與耗盡率的 U 形,22,0.20,16.4%,run_diag_ushape_output.txt:5,視窗內
+3.10 補充：年金替代率與耗盡率的 U 形,22,0.20,53.9%,run_diag_ushape_output.txt:5,視窗內
+3.10 補充：年金替代率與耗盡率的 U 形,22,0.20,5.76,run_diag_ushape_output.txt:5,視窗內
+3.10 補充：年金替代率與耗盡率的 U 形,22,0.20,100%,run_diag_ushape_output.txt:4,視窗內
+3.10 補充：年金替代率與耗盡率的 U 形,22,0.25,47.6%,run_diag_ushape_output.txt:6,視窗內
+3.10 補充：年金替代率與耗盡率的 U 形,22,0.25,1.1%,run_diag_ushape_output.txt:6,視窗內
+3.10 補充：年金替代率與耗盡率的 U 形,22,0.25,30.4%,run_diag_ushape_output.txt:6,視窗內
+3.10 補充：年金替代率與耗盡率的 U 形,22,0.25,5.61,run_diag_ushape_output.txt:6,視窗內
+3.10 補充：年金替代率與耗盡率的 U 形,22,0.30,51.3%,run_diag_ushape_output.txt:7,視窗內
+3.10 補充：年金替代率與耗盡率的 U 形,22,0.30,2.0%,run_diag_ushape_output.txt:7,視窗內
+3.10 補充：年金替代率與耗盡率的 U 形,22,0.30,36.9%,run_diag_ushape_output.txt:7,視窗內
+3.10 補充：年金替代率與耗盡率的 U 形,22,0.30,5.06,run_diag_ushape_output.txt:7,視窗內
+3.10 補充：年金替代率與耗盡率的 U 形,22,0.40,57.6%,run_diag_ushape_output.txt:8,視窗內
+3.10 補充：年金替代率與耗盡率的 U 形,22,0.40,5.0%,run_diag_ushape_output.txt:2,視窗內
+3.10 補充：年金替代率與耗盡率的 U 形,22,0.40,49.2%,run_diag_ushape_output.txt:8,視窗內
+3.10 補充：年金替代率與耗盡率的 U 形,22,0.40,4.12,run_diag_ushape_output.txt:8,視窗內
+3.10 補充：年金替代率與耗盡率的 U 形,22,0.50,62.9%,run_diag_ushape_output.txt:9,視窗內
+3.10 補充：年金替代率與耗盡率的 U 形,22,0.50,11.2%,run_diag_ushape_output.txt:9,視窗內
+3.10 補充：年金替代率與耗盡率的 U 形,22,0.50,58.5%,run_diag_ushape_output.txt:9,視窗內
+3.10 補充：年金替代率與耗盡率的 U 形,22,0.50,3.27,run_diag_ushape_output.txt:9,視窗內
+3.10 補充：年金替代率與耗盡率的 U 形,22,0.70,71.6%,run_diag_ushape_output.txt:10,視窗內
+3.10 補充：年金替代率與耗盡率的 U 形,22,0.70,37.7%,run_diag_ushape_output.txt:10,視窗內
+3.10 補充：年金替代率與耗盡率的 U 形,22,0.70,70.5%,run_diag_ushape_output.txt:10,視窗內
+3.10 補充：年金替代率與耗盡率的 U 形,22,0.70,1.85,run_diag_ushape_output.txt:10,視窗內
+3.11 穩健性：求解方式,23,求解方式,5%,run_annuity_load_output.txt:4,視窗內
+3.11 穩健性：求解方式,23,求解方式,0.3,run_annuity_load_output.txt:1,視窗內
+3.11 穩健性：求解方式,23,求解方式,0.3,run_annuity_load_output.txt:1,視窗內
+3.11 穩健性：求解方式,23,求解方式,1.0,run_annuity_load_output.txt:6,視窗內
+3.11 穩健性：求解方式,23,120 個情境,58.1%,run_multiseed_fixalpha.txt:11,視窗內
+3.11 穩健性：求解方式,23,120 個情境,9.9%,run_multiseed_fixalpha.txt:11,視窗內
+3.11 穩健性：求解方式,23,120 個情境,41%,run_multiseed_fixalpha.txt:21,視窗內
+3.11 穩健性：求解方式,23,120 個情境,34%,run_multiseed_fixalpha.txt:20,視窗內
+3.11 穩健性：求解方式,23,500 個情境,46.6%,run_multiseed_nS500_fixalpha.txt:11,視窗內
+3.11 穩健性：求解方式,23,500 個情境,4.2%,run_multiseed_nS500_fixalpha.txt:11,視窗內
+3.11 穩健性：求解方式,23,500 個情境,21%,run_multiseed_nS500_fixalpha.txt:21,視窗內
+3.11 穩健性：求解方式,23,500 個情境,6%,run_multiseed_nS500_fixalpha.txt:20,視窗內
+3.11 穩健性：求解方式,23,1500 個情境,50.8%,run_convergence_output.txt:30,視窗內
+3.11 穩健性：求解方式,23,1500 個情境,1.4%,run_convergence_output.txt:30,視窗內
+3.11 穩健性：求解方式,23,1500 個情境,30%,run_convergence_output.txt:30,視窗內
+3.11 穩健性：求解方式,23,1500 個情境,17%,run_convergence_output.txt:35,視窗內
+3.11 穩健性：求解方式,23,精確求解,51.3%,run_multiseed_exact_fixalpha.txt:11,視窗內
+3.11 穩健性：求解方式,23,精確求解,0.3%,run_multiseed_exact_fixalpha.txt:11,視窗內
+3.11 穩健性：求解方式,23,精確求解,31%,run_multiseed_exact_fixalpha.txt:21,視窗內
+3.11 穩健性：求解方式,23,精確求解,17%,run_multiseed_exact_fixalpha.txt:20,視窗內
+3.12 穩健性：歷史樣本長度,24,22 年（2004–2025）,10.00%,run_build_long_returns_output.txt:4,視窗內
+3.12 穩健性：歷史樣本長度,24,22 年（2004–2025）,24.87%,run_build_long_returns_output.txt:4,視窗內
+3.12 穩健性：歷史樣本長度,24,31 年（1995–2025）,10.57%,run_long_sample_fixalpha.txt:64,視窗內
+3.12 穩健性：歷史樣本長度,24,31 年（1995–2025）,7.29%,run_long_sample_fixalpha.txt:64,視窗內
+3.12 穩健性：歷史樣本長度,24,31 年（1995–2025）,26.27%,run_long_sample_fixalpha.txt:64,視窗內
+3.12 穩健性：歷史樣本長度,24,31 年（1995–2025）,1.37%,run_long_sample_fixalpha.txt:64,視窗內
+3.12 穩健性：歷史樣本長度,24,54 年（1972–2025）,17.93%,run_build_long_returns_output.txt:2,視窗內
+3.12 穩健性：歷史樣本長度,24,54 年（1972–2025）,10.87%,run_build_long_returns_output.txt:2,視窗內
+3.12 穩健性：歷史樣本長度,24,54 年（1972–2025）,40.48%,run_build_long_returns_output.txt:2,視窗內
+3.12 穩健性：歷史樣本長度,24,54 年（1972–2025）,1.62%,run_build_long_returns_output.txt:2,視窗內
+3.12 穩健性：歷史樣本長度,25,平移到 5%：剩零耗盡率,51.4%,run_long_sample_fixalpha.txt:69,視窗內
+3.12 穩健性：歷史樣本長度,25,平移到 5%：剩零耗盡率,53.3%,run_long_sample_fixalpha.txt:71,視窗內
+3.12 穩健性：歷史樣本長度,25,平移到 5%：剩零耗盡率,62.4%,run_long_sample_fixalpha.txt:73,視窗內
+3.12 穩健性：歷史樣本長度,25,平移到 5%：4% 法則耗盡率,19.9%,run_long_sample_fixalpha.txt:69,視窗內
+3.12 穩健性：歷史樣本長度,25,平移到 5%：4% 法則耗盡率,18.4%,run_long_sample_fixalpha.txt:71,視窗內
+3.12 穩健性：歷史樣本長度,25,平移到 5%：4% 法則耗盡率,31.6%,run_long_sample_fixalpha.txt:73,視窗內
+3.12 穩健性：歷史樣本長度,25,原始報酬：剩零耗盡率,8.5%,run_early_giving_fixltcF.txt:54,視窗內
+3.12 穩健性：歷史樣本長度,25,原始報酬：剩零耗盡率,2.4%,run_early_giving_fixltcF.txt:44,視窗內
+3.12 穩健性：歷史樣本長度,25,原始報酬：4% 法則耗盡率,2.6%,run_long_sample_fixalpha.txt:68,視窗內
+3.12 穩健性：歷史樣本長度,25,原始報酬：4% 法則耗盡率,4.9%,run_long_sample_fixalpha.txt:70,視窗內
+3.12 穩健性：歷史樣本長度,25,原始報酬：4% 法則耗盡率,5.5%,run_long_sample_fixalpha.txt:72,視窗內
+3.12 穩健性：歷史樣本長度,25,年金替代率 0.2／0.3／0.5 耗盡率（5%）,61.0,run_long_sample_fixalpha.txt:77,視窗內
+3.12 穩健性：歷史樣本長度,25,年金替代率 0.2／0.3／0.5 耗盡率（5%）,51.4,run_long_sample_fixalpha.txt:77,視窗內
+3.12 穩健性：歷史樣本長度,25,年金替代率 0.2／0.3／0.5 耗盡率（5%）,63.2%,run_long_sample_fixalpha.txt:77,視窗內
+3.12 穩健性：歷史樣本長度,25,年金替代率 0.2／0.3／0.5 耗盡率（5%）,62.5,run_long_sample_fixalpha.txt:79,視窗內
+3.12 穩健性：歷史樣本長度,25,年金替代率 0.2／0.3／0.5 耗盡率（5%）,53.3,run_long_sample_fixalpha.txt:71,視窗內
+3.12 穩健性：歷史樣本長度,25,年金替代率 0.2／0.3／0.5 耗盡率（5%）,64.9%,run_long_sample_fixalpha.txt:79,視窗內
+3.12 穩健性：歷史樣本長度,25,年金替代率 0.2／0.3／0.5 耗盡率（5%）,69.9,run_long_sample_fixalpha.txt:81,視窗內
+3.12 穩健性：歷史樣本長度,25,年金替代率 0.2／0.3／0.5 耗盡率（5%）,62.4,run_long_sample_fixalpha.txt:73,視窗內
+3.12 穩健性：歷史樣本長度,25,年金替代率 0.2／0.3／0.5 耗盡率（5%）,72.9%,run_long_sample_fixalpha.txt:81,視窗內
+3.12 穩健性：歷史樣本長度,25,年金替代率 0.2／0.3／0.5 耗盡率（原始）,3.6,run_long_sample_fixalpha.txt:76,視窗內
+3.12 穩健性：歷史樣本長度,25,年金替代率 0.2／0.3／0.5 耗盡率（原始）,2.4%,run_long_sample_fixalpha.txt:72,視窗內
+3.12 穩健性：歷史樣本長度,25,年金替代率 0.2／0.3／0.5 耗盡率（原始）,14.8,run_long_sample_fixalpha.txt:78,視窗內
+3.12 穩健性：歷史樣本長度,25,年金替代率 0.2／0.3／0.5 耗盡率（原始）,8.5,run_long_sample_fixalpha.txt:70,視窗內
+3.12 穩健性：歷史樣本長度,25,年金替代率 0.2／0.3／0.5 耗盡率（原始）,12.4%,run_long_sample_fixalpha.txt:78,視窗內
+3.12 穩健性：歷史樣本長度,25,年金替代率 0.2／0.3／0.5 耗盡率（原始）,7.1,run_long_sample_fixalpha.txt:80,視窗內
+3.12 穩健性：歷史樣本長度,25,年金替代率 0.2／0.3／0.5 耗盡率（原始）,2.4,run_long_sample_fixalpha.txt:72,視窗內
+3.12 穩健性：歷史樣本長度,25,年金替代率 0.2／0.3／0.5 耗盡率（原始）,2.8%,run_long_sample_fixalpha.txt:80,視窗內
+3.12 穩健性：歷史樣本長度,25,年金化比例（5%，gamma 1／2／4，下限 0.3）,68%,run_long_sample_fixalpha.txt:85,視窗內
+3.12 穩健性：歷史樣本長度,25,年金化比例（5%，gamma 1／2／4，下限 0.3）,81%,run_long_sample_fixalpha.txt:87,視窗內
+3.12 穩健性：歷史樣本長度,25,年金化比例（5%，gamma 1／2／4，下限 0.3）,85%,run_long_sample_fixalpha.txt:89,視窗內
+3.12 穩健性：歷史樣本長度,25,年金化比例（原始，gamma 1／2／4，下限 0.3）,29%,run_early_giving_fixltcF.txt:109,視窗內
+3.12 穩健性：歷史樣本長度,25,年金化比例（原始，gamma 1／2／4，下限 0.3）,54%,run_early_giving_fixltcF.txt:106,視窗內
+3.12 穩健性：歷史樣本長度,25,年金化比例（原始，gamma 1／2／4，下限 0.3）,56%,run_early_giving_fixltcF.txt:117,視窗內
+3.13 數值驗證,26,指標,95%,run_annuity_output.txt:17,視窗內
+3.13 數值驗證,26,剩零耗盡率,61.74%,run_num_validation_output.txt:17,視窗內
+3.13 數值驗證,26,剩零耗盡率,61.60%,run_num_validation_output.txt:17,視窗內
+3.13 數值驗證,26,剩零耗盡率,61.89%,run_num_validation_output.txt:17,視窗內
+3.13 數值驗證,26,4% 法則耗盡率,36.68%,run_num_validation_output.txt:18,視窗內
+3.13 數值驗證,26,4% 法則耗盡率,36.56%,run_num_validation_output.txt:18,視窗內
+3.13 數值驗證,26,4% 法則耗盡率,36.80%,run_num_validation_output.txt:18,視窗內
+3.13 數值驗證,26,耗盡率差（剩零減 4% 法則）,25.06個百分點,run_num_validation_output.txt:19,視窗內
+3.13 數值驗證,26,耗盡率差（剩零減 4% 法則）,24.94,run_num_validation_output.txt:19,視窗內
+3.13 數值驗證,26,耗盡率差（剩零減 4% 法則）,25.19,run_num_validation_output.txt:19,視窗內
+3.13 數值驗證,26,福利差（剩零減 4% 法則）,2.618,run_num_validation_output.txt:20,視窗內
+3.13 數值驗證,26,福利差（剩零減 4% 法則）,2.610,run_num_validation_output.txt:20,視窗內
+3.13 數值驗證,26,福利差（剩零減 4% 法則）,2.626,run_num_validation_output.txt:20,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,27,C1 剩零一生福利高於 4% 法則（模型內一致性）,100%,run_annuity_load_output.txt:6,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,27,C3 公平價年金下 65 歲年金化比例超過 30%,63%,run_sens_global_fixalpha.txt:6,同檔他處
+3.14 全域敏感度：結論在多大的參數範圍內成立,27,C3 公平價年金下 65 歲年金化比例超過 30%,16%,run_sens_global_fixalpha.txt:32,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,27,C3 公平價年金下 65 歲年金化比例超過 30%,78%,run_sens_global_fixalpha.txt:34,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,27,C3 公平價年金下 65 歲年金化比例超過 30%,96%,run_sens_global_fixalpha.txt:34,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,27,C3 公平價年金下 65 歲年金化比例超過 30%,76%,run_sens_global_fixalpha.txt:35,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,27,C3 公平價年金下 65 歲年金化比例超過 30%,64%,run_sens_global_fixalpha.txt:35,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,27,C3 公平價年金下 65 歲年金化比例超過 30%,50%,run_sens_global_fixalpha.txt:35,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,27,C2 剩零耗盡率高於 4% 法則,22%,run_ltc_mort_sens_fixalpha.txt:77,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,27,C2 剩零耗盡率高於 4% 法則,54%,run_ltc_mort_sens_fixalpha.txt:84,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,27,C2 剩零耗盡率高於 4% 法則,8%,run_ltc_mort_sens_fixalpha.txt:81,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,27,C2 剩零耗盡率高於 4% 法則,4%,run_ltc_mort_sens_fixalpha.txt:73,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,27,C2 剩零耗盡率高於 4% 法則,16%,run_ltc_mort_sens_fixalpha.txt:78,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,27,C2 剩零耗盡率高於 4% 法則,12%,run_ltc_mort_sens_fixalpha.txt:73,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,27,C2 剩零耗盡率高於 4% 法則,38%,run_ltc_mort_sens_fixalpha.txt:74,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,27,C5 提早贈與者超過 50%,31%,run_annuity_load_output.txt:3,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,27,C4 彈性退休下財富中位數高峰在 45–60 歲,15%,run_labor_output.txt:5,同檔他處
+3.14 全域敏感度：結論在多大的參數範圍內成立,27,C4 彈性退休下財富中位數高峰在 45–60 歲,4%,run_labor_output.txt:8,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,27,C4 彈性退休下財富中位數高峰在 45–60 歲,42%,run_labor_output.txt:17,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,27,C4 彈性退休下財富中位數高峰在 45–60 歲,34%,run_labor_output.txt:18,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,27,C4 彈性退休下財富中位數高峰在 45–60 歲,12%,run_labor_output.txt:11,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,28,基準,3%,run_annuity_load_output.txt:4,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,28,基準,5%,run_annuity_load_output.txt:4,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,28,4% 法則,8.3%,run_sens_global_ce.txt:4,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,28,4% 法則,2.9%,run_sens_global_ce.txt:4,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,28,4% 法則,35.6%,run_sens_global_ce.txt:4,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,28,4% 法則,100%,run_sens_global_ce.txt:3,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,28,4% 法則,99%,run_sens_global_ce.txt:4,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,28,4% 法則,87%,run_sens_global_ce.txt:4,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,28,最佳固定規則,6.9%,run_sens_global_ce.txt:5,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,28,最佳固定規則,2.9%,run_sens_global_ce.txt:4,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,28,最佳固定規則,29.5%,run_sens_global_ce.txt:5,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,28,最佳固定規則,100%,run_sens_global_ce.txt:3,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,28,最佳固定規則,99%,run_sens_global_ce.txt:4,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,28,最佳固定規則,75%,run_sens_global_ce.txt:5,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,28,最佳攤提式,5.2%,run_sens_global_ce.txt:6,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,28,最佳攤提式,2.1%,run_sens_global_ce.txt:6,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,28,最佳攤提式,24.6%,run_sens_global_ce.txt:6,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,28,最佳攤提式,100%,run_sens_global_ce.txt:3,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,28,最佳攤提式,94%,run_sens_global_ce.txt:6,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,28,最佳攤提式,54%,run_sens_global_ce.txt:6,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,28,兩種最佳化基準中較強者,5.2%,run_sens_global_ce.txt:6,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,28,兩種最佳化基準中較強者,100%,run_sens_global_ce.txt:3,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,28,兩種最佳化基準中較強者,94%,run_sens_global_ce.txt:6,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,28,兩種最佳化基準中較強者,52%,run_sens_global_ce.txt:7,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,29,穩健,4%,run_annuity_load_output.txt:11,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,29,有條件,63%,run_code_issues.prev.txt:3,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,29,有條件,22%,run_code_issues.prev.txt:14,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,29,有條件，需要較極端的參數,15%,run_annuity_load_output.txt:3,視窗內
+3.14 全域敏感度：結論在多大的參數範圍內成立,29,有條件，需要較極端的參數,31%,run_annuity_load_output.txt:3,視窗內
+3.15 缺口指標：付完醫療後連最低生活都付不起,30,無醫療,0.0%,run_annuity_load_output.txt:4,視窗內
+3.15 缺口指標：付完醫療後連最低生活都付不起,30,無醫療,0.00,run_annuity_load_output.txt:4,視窗內
+3.15 缺口指標：付完醫療後連最低生活都付不起,30,無醫療,0.00,run_annuity_load_output.txt:4,視窗內
+3.15 缺口指標：付完醫療後連最低生活都付不起,30,無醫療,0.0%,run_annuity_load_output.txt:4,視窗內
+3.15 缺口指標：付完醫療後連最低生活都付不起,30,無醫療,0.00,run_annuity_load_output.txt:4,視窗內
+3.15 缺口指標：付完醫療後連最低生活都付不起,30,無醫療,0.00,run_annuity_load_output.txt:4,視窗內
+3.15 缺口指標：付完醫療後連最低生活都付不起,30,官方平均醫療,62.0%,run_gap_metric_output.txt:4,視窗內
+3.15 缺口指標：付完醫療後連最低生活都付不起,30,官方平均醫療,0.56,run_gap_metric_output.txt:4,視窗內
+3.15 缺口指標：付完醫療後連最低生活都付不起,30,官方平均醫療,1.63,run_gap_metric_output.txt:4,視窗內
+3.15 缺口指標：付完醫療後連最低生活都付不起,30,官方平均醫療,69.9%,run_gap_metric_output.txt:18,同檔他處
+3.15 缺口指標：付完醫療後連最低生活都付不起,30,官方平均醫療,0.68,run_gap_metric_output.txt:18,同檔他處
+3.15 缺口指標：付完醫療後連最低生活都付不起,30,官方平均醫療,1.79,run_gap_metric_output.txt:18,同檔他處
+3.15 缺口指標：付完醫療後連最低生活都付不起,30,官方醫療＋sigma 1,61.9%,run_gap_metric_output.txt:5,視窗內
+3.15 缺口指標：付完醫療後連最低生活都付不起,30,官方醫療＋sigma 1,0.65,run_gap_metric_output.txt:5,視窗內
+3.15 缺口指標：付完醫療後連最低生活都付不起,30,官方醫療＋sigma 1,1.86,run_gap_metric_output.txt:5,視窗內
+3.15 缺口指標：付完醫療後連最低生活都付不起,30,官方醫療＋sigma 1,69.9%,run_gap_metric_output.txt:18,同檔他處
+3.15 缺口指標：付完醫療後連最低生活都付不起,30,官方醫療＋sigma 1,0.79,run_gap_metric_output.txt:19,同檔他處
+3.15 缺口指標：付完醫療後連最低生活都付不起,30,官方醫療＋sigma 1,2.08,run_gap_metric_output.txt:19,同檔他處
+3.15 缺口指標：付完醫療後連最低生活都付不起,30,長照（官方自付）,63.6%,run_gap_metric_output.txt:6,視窗內
+3.15 缺口指標：付完醫療後連最低生活都付不起,30,長照（官方自付）,0.87,run_gap_metric_output.txt:6,視窗內
+3.15 缺口指標：付完醫療後連最低生活都付不起,30,長照（官方自付）,2.44,run_gap_metric_output.txt:6,視窗內
+3.15 缺口指標：付完醫療後連最低生活都付不起,30,長照（官方自付）,71.2%,run_gap_metric_output.txt:20,同檔他處
+3.15 缺口指標：付完醫療後連最低生活都付不起,30,長照（官方自付）,1.01,run_gap_metric_output.txt:20,同檔他處
+3.15 缺口指標：付完醫療後連最低生活都付不起,30,長照（官方自付）,2.66,run_gap_metric_output.txt:20,同檔他處
+3.15 缺口指標：付完醫療後連最低生活都付不起,30,長照（外看全額）,64.9%,run_gap_metric_output.txt:7,視窗內
+3.15 缺口指標：付完醫療後連最低生活都付不起,30,長照（外看全額）,1.34,run_gap_metric_output.txt:7,視窗內
+3.15 缺口指標：付完醫療後連最低生活都付不起,30,長照（外看全額）,4.08,run_gap_metric_output.txt:7,視窗內
+3.15 缺口指標：付完醫療後連最低生活都付不起,30,長照（外看全額）,72.1%,run_gap_metric_output.txt:21,同檔他處
+3.15 缺口指標：付完醫療後連最低生活都付不起,30,長照（外看全額）,1.50,run_gap_metric_output.txt:10,視窗內
+3.15 缺口指標：付完醫療後連最低生活都付不起,30,長照（外看全額）,4.40,run_gap_metric_output.txt:21,同檔他處
+3.16 跨國長期報酬與失能年齡結構,31,樣本,4%,run_annuity_load_output.txt:11,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,樣本,5%,run_annuity_load_output.txt:4,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,樣本,4%,run_annuity_load_output.txt:11,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,樣本,5%,run_annuity_load_output.txt:4,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,美國 1900–2020,8.5%,run_jst_returns_fixalpha.txt:3,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,美國 1900–2020,6.7%,run_jst_returns_fixalpha.txt:3,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,美國 1900–2020,10.7%,run_jst_returns_fixalpha.txt:4,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,美國 1900–2020,4.3%,run_jst_returns_fixalpha.txt:4,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,美國 1900–2020,7.27,run_jst_returns_fixalpha.txt:4,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,美國 1900–2020,44.6%,run_jst_returns_fixalpha.txt:3,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,美國 1900–2020,12.2%,run_jst_returns_fixalpha.txt:3,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,美國 1900–2020,20%,run_jst_returns_fixalpha.txt:4,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,美國 1900–2020,65%,run_jst_returns_fixalpha.txt:3,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,英國 1900–2020,6.6%,run_jst_returns_fixalpha.txt:1,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,英國 1900–2020,4.9%,run_jst_returns_fixalpha.txt:1,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,英國 1900–2020,25.7%,run_jst_returns_fixalpha.txt:2,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,英國 1900–2020,10.1%,run_jst_returns_fixalpha.txt:2,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,英國 1900–2020,4.90,run_jst_returns_fixalpha.txt:1,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,英國 1900–2020,44.3%,run_jst_returns_fixalpha.txt:1,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,英國 1900–2020,14.7%,run_jst_returns_fixalpha.txt:1,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,英國 1900–2020,3.35,run_jst_returns_fixalpha.txt:1,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,英國 1900–2020,41%,run_jst_returns_fixalpha.txt:2,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,英國 1900–2020,61%,run_jst_returns_fixalpha.txt:1,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,日本 1900–2020,7.7%,run_jst_returns_fixalpha.txt:7,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,日本 1900–2020,4.0%,run_jst_returns_fixalpha.txt:1,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,日本 1900–2020,27.9%,run_jst_returns_fixalpha.txt:7,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,日本 1900–2020,16.3%,run_jst_returns_fixalpha.txt:7,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,日本 1900–2020,5.82,run_jst_returns_fixalpha.txt:7,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,日本 1900–2020,53.2%,run_jst_returns_fixalpha.txt:8,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,日本 1900–2020,22.6%,run_jst_returns_fixalpha.txt:8,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,日本 1900–2020,3.47,run_jst_returns_fixalpha.txt:8,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,日本 1900–2020,36%,run_jst_returns_fixalpha.txt:7,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,日本 1900–2020,54%,run_jst_returns_fixalpha.txt:8,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,德國 1950–2020,11.4%,run_jst_returns_fixalpha.txt:5,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,德國 1950–2020,8.4%,run_jst_returns_fixalpha.txt:5,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,德國 1950–2020,4.5%,run_jst_returns_fixalpha.txt:5,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,德國 1950–2020,1.8%,run_jst_returns_fixalpha.txt:5,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,德國 1950–2020,10.29,run_jst_returns_fixalpha.txt:5,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,德國 1950–2020,46.7%,run_jst_returns_fixalpha.txt:6,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,德國 1950–2020,14.0%,run_jst_returns_fixalpha.txt:6,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,德國 1950–2020,2.70,run_jst_returns_fixalpha.txt:6,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,德國 1950–2020,35%,run_jst_returns_fixalpha.txt:5,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,德國 1950–2020,86%,run_jst_returns_fixalpha.txt:6,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,17 國 1950–2020（抽 300 個國家年）,8.7%,run_jst_returns_fixalpha.txt:9,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,17 國 1950–2020（抽 300 個國家年）,5.7%,run_jst_returns_fixalpha.txt:9,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,17 國 1950–2020（抽 300 個國家年）,17.5%,run_jst_returns_fixalpha.txt:9,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,17 國 1950–2020（抽 300 個國家年）,7.5%,run_jst_returns_fixalpha.txt:9,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,17 國 1950–2020（抽 300 個國家年）,6.36,run_jst_returns_fixalpha.txt:9,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,17 國 1950–2020（抽 300 個國家年）,50.0%,run_jst_returns_fixalpha.txt:10,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,17 國 1950–2020（抽 300 個國家年）,16.6%,run_jst_returns_fixalpha.txt:10,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,17 國 1950–2020（抽 300 個國家年）,2.82,run_jst_returns_fixalpha.txt:10,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,17 國 1950–2020（抽 300 個國家年）,54%,run_jst_returns_fixalpha.txt:8,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,17 國 1950–2020（抽 300 個國家年）,83%,run_jst_returns_fixalpha.txt:10,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,17 國 1900–2020（抽 300 個國家年）,6.2%,run_jst_returns_fixalpha.txt:11,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,17 國 1900–2020（抽 300 個國家年）,2.7%,run_jst_returns_fixalpha.txt:6,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,17 國 1900–2020（抽 300 個國家年）,41.0%,run_jst_returns_fixalpha.txt:2,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,17 國 1900–2020（抽 300 個國家年）,18.3%,run_jst_returns_fixalpha.txt:11,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,17 國 1900–2020（抽 300 個國家年）,4.18,run_jst_returns_fixalpha.txt:11,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,17 國 1900–2020（抽 300 個國家年）,52.7%,run_jst_returns_fixalpha.txt:12,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,17 國 1900–2020（抽 300 個國家年）,21.5%,run_jst_returns_fixalpha.txt:12,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,17 國 1900–2020（抽 300 個國家年）,3.35,run_jst_returns_fixalpha.txt:1,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,17 國 1900–2020（抽 300 個國家年）,53%,run_jst_returns_fixalpha.txt:8,視窗內
+3.16 跨國長期報酬與失能年齡結構,31,17 國 1900–2020（抽 300 個國家年）,60%,run_jst_returns_fixalpha.txt:12,視窗內
+3.17 房產作為晚年流動性（示範性）,32,0（基準）,61.9%,run_housing_output.txt:1,視窗內
+3.17 房產作為晚年流動性（示範性）,32,0（基準）,0.56,run_housing_output.txt:1,視窗內
+3.17 房產作為晚年流動性（示範性）,32,0（基準）,0.25,run_housing_output.txt:1,視窗內
+3.17 房產作為晚年流動性（示範性）,32,3,59.2%,run_housing_output.txt:2,視窗內
+3.17 房產作為晚年流動性（示範性）,32,3,56.1%,run_housing_output.txt:3,視窗內
+3.17 房產作為晚年流動性（示範性）,32,3,60.6%,run_housing_output.txt:4,視窗內
+3.17 房產作為晚年流動性（示範性）,32,3,0.52,run_housing_output.txt:2,視窗內
+3.17 房產作為晚年流動性（示範性）,32,3,0.43,run_housing_output.txt:3,視窗內
+3.17 房產作為晚年流動性（示範性）,32,3,0.37,run_housing_output.txt:4,視窗內
+3.17 房產作為晚年流動性（示範性）,32,3,0.25,run_housing_output.txt:1,視窗內
+3.17 房產作為晚年流動性（示範性）,32,3,0.25,run_housing_output.txt:1,視窗內
+3.17 房產作為晚年流動性（示範性）,32,3,0.85,run_housing_output.txt:4,視窗內
+3.17 房產作為晚年流動性（示範性）,32,6,56.5%,run_housing_output.txt:5,視窗內
+3.17 房產作為晚年流動性（示範性）,32,6,50.3%,run_housing_output.txt:6,視窗內
+3.17 房產作為晚年流動性（示範性）,32,6,59.5%,run_housing_output.txt:7,視窗內
+3.17 房產作為晚年流動性（示範性）,32,6,0.49,run_housing_output.txt:5,視窗內
+3.17 房產作為晚年流動性（示範性）,32,6,0.33,run_housing_output.txt:6,視窗內
+3.17 房產作為晚年流動性（示範性）,32,6,0.30,run_housing_output.txt:7,視窗內
+3.17 房產作為晚年流動性（示範性）,32,6,0.25,run_housing_output.txt:1,視窗內
+3.17 房產作為晚年流動性（示範性）,32,6,0.55,run_housing_output.txt:6,視窗內
+3.17 房產作為晚年流動性（示範性）,32,6,1.25,run_housing_output.txt:7,視窗內
+3.17 房產作為晚年流動性（示範性）,32,10,51.8%,run_housing_output.txt:8,視窗內
+3.17 房產作為晚年流動性（示範性）,32,10,44.4%,run_housing_output.txt:9,視窗內
+3.17 房產作為晚年流動性（示範性）,32,10,58.7%,run_housing_output.txt:10,視窗內
+3.17 房產作為晚年流動性（示範性）,32,10,0.43,run_housing_output.txt:3,視窗內
+3.17 房產作為晚年流動性（示範性）,32,10,0.25,run_housing_output.txt:1,視窗內
+3.17 房產作為晚年流動性（示範性）,32,10,0.26,run_housing_output.txt:10,視窗內
+3.17 房產作為晚年流動性（示範性）,32,10,0.25,run_housing_output.txt:1,視窗內
+3.17 房產作為晚年流動性（示範性）,32,10,0.71,run_housing_output.txt:9,視窗內
+3.17 房產作為晚年流動性（示範性）,32,10,1.93,run_housing_output.txt:10,視窗內
+3.18 用資料補假設：找到什麼、沒找到什麼,33,房產淨值 H（示範用 3、6、10 倍年收入）,30%,run_jst_returns_output.txt:7,視窗內
+3.18 用資料補假設：找到什麼、沒找到什麼,33,房產淨值 H（示範用 3、6、10 倍年收入）,30%,run_jst_returns_output.txt:7,視窗內
+3.18 用資料補假設：找到什麼、沒找到什麼,33,房產淨值 H（示範用 3、6、10 倍年收入）,6.4,run_jst_returns_output.txt:9,視窗內
+3.18 用資料補假設：找到什麼、沒找到什麼,33,外看照護費用（現行 0.331 倍年收入）,0.33,run_ltc_cost_check_fixalpha.txt:1,視窗內
+3.18 用資料補假設：找到什麼、沒找到什麼,33,外看照護費用（現行 0.331 倍年收入）,0.41,run_ltc_cost_check_fixalpha.txt:1,視窗內
+3.18 用資料補假設：找到什麼、沒找到什麼,33,外看照護費用（現行 0.331 倍年收入）,0.331,run_ltc_cost_check_fixalpha.txt:3,視窗內
+3.18 用資料補假設：找到什麼、沒找到什麼,33,外看照護費用（現行 0.331 倍年收入）,0.413,run_ltc_cost_check_fixalpha.txt:1,視窗內
+3.18 用資料補假設：找到什麼、沒找到什麼,33,即期年金價格,6.0%,run_geo_block.txt:2,視窗內
+3.18 用資料補假設：找到什麼、沒找到什麼,33,即期年金價格,3.4,run_geo_block.txt:9,視窗內
+3.18 用資料補假設：找到什麼、沒找到什麼,33,失能年齡結構,7.0%,run_early_giving_fixltcF.txt:47,視窗內
+3.18 用資料補假設：找到什麼、沒找到什麼,33,失能年齡結構,12.7%,run_early_giving_fixltcF.txt:48,視窗內
+3.18 用資料補假設：找到什麼、沒找到什麼,33,配偶,0.25,run_diag_cmin_output.txt:1,視窗內
+3.18 用資料補假設：找到什麼、沒找到什麼,34,0.160（官方自付）,26%,run_ltc_cost_check_fixltcF.txt:1,視窗內
+3.18 用資料補假設：找到什麼、沒找到什麼,34,0.160（官方自付）,47.0%,run_ltc_cost_check_fixltcF.txt:2,視窗內
+3.18 用資料補假設：找到什麼、沒找到什麼,34,0.160（官方自付）,32.8%,run_ltc_cost_check_fixltcF.txt:2,視窗內
+3.18 用資料補假設：找到什麼、沒找到什麼,34,0.160（官方自付）,0.42,run_ltc_cost_check_fixltcF.txt:2,視窗內
+3.18 用資料補假設：找到什麼、沒找到什麼,34,0.331（現行外看）,17%,run_ltc_cost_check_fixltcF.txt:3,視窗內
+3.18 用資料補假設：找到什麼、沒找到什麼,34,0.331（現行外看）,46.3%,run_ltc_cost_check_fixltcF.txt:3,視窗內
+3.18 用資料補假設：找到什麼、沒找到什麼,34,0.331（現行外看）,41.7%,run_ltc_cost_check_fixltcF.txt:3,視窗內
+3.18 用資料補假設：找到什麼、沒找到什麼,34,0.331（現行外看）,0.81,run_ltc_cost_check_fixltcF.txt:3,視窗內
+3.18 用資料補假設：找到什麼、沒找到什麼,34,"0.413（每月 26,152 元）",14%,run_ltc_cost_check_fixltcF.txt:4,視窗內
+3.18 用資料補假設：找到什麼、沒找到什麼,34,"0.413（每月 26,152 元）",47.4%,run_ltc_cost_check_fixltcF.txt:4,視窗內
+3.18 用資料補假設：找到什麼、沒找到什麼,34,"0.413（每月 26,152 元）",44.5%,run_ltc_cost_check_fixltcF.txt:4,視窗內
+3.18 用資料補假設：找到什麼、沒找到什麼,34,"0.413（每月 26,152 元）",1.01,run_ltc_cost_check_fixltcF.txt:4,視窗內
+3.19 委員會審查、補測與年金折現率修正,35,2026-11-30,21.52,run_code_issues.prev.txt:21,視窗內
+3.19 委員會審查、補測與年金折現率修正,35,2026-11-30,20.20,run_code_issues.prev.txt:12,視窗內
+3.19 委員會審查、補測與年金折現率修正,36,22 年,67%,run_annuity_load_output.txt:14,視窗內
+3.19 委員會審查、補測與年金折現率修正,36,22 年,60%,run_annuity_load_output.txt:13,視窗內
+3.19 委員會審查、補測與年金折現率修正,36,31 年,67%,run_early_giving_fixltcF.txt:91,視窗內
+3.19 委員會審查、補測與年金折現率修正,36,31 年,71%,run_early_giving_fixltcF.txt:96,視窗內
+3.19 委員會審查、補測與年金折現率修正,36,54 年,71%,run_early_giving_fixltcF.txt:96,視窗內
+3.19 委員會審查、補測與年金折現率修正,36,54 年,75%,run_early_giving_fixltcF.txt:102,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,A 基準（gamma=1，含享受權重與記憶紅利）,62.0%,run_baseline_check_output.txt:4,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,A 基準（gamma=1，含享受權重與記憶紅利）,70.3%,run_baseline_check_output.txt:4,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,A 基準（gamma=1，含享受權重與記憶紅利）,62.0%,run_baseline_check_output.txt:4,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,A 基準（gamma=1，含享受權重與記憶紅利）,1.45,run_baseline_check_output.txt:4,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,A,4%,run_baseline_check_output.txt:5,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,A,8.1%,run_baseline_check_output.txt:5,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,A,36.7%,run_baseline_check_output.txt:5,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,A,41.6%,run_baseline_check_output.txt:5,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,A,36.9%,run_baseline_check_output.txt:5,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,A,4.91,run_baseline_check_output.txt:5,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,A,8%,run_baseline_check_output.txt:5,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,A,100%,run_baseline_check_output.txt:2,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,A,4.6%,run_baseline_check_output.txt:6,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,A,61.6%,run_baseline_check_output.txt:6,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,A,69.8%,run_baseline_check_output.txt:6,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,A,61.6%,run_baseline_check_output.txt:6,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,A,7.13,run_baseline_check_output.txt:6,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,A,100%,run_baseline_check_output.txt:2,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,A,5.4%,run_baseline_check_output.txt:7,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,A,26.5%,run_baseline_check_output.txt:7,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,A,30.1%,run_baseline_check_output.txt:7,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,A,27.1%,run_baseline_check_output.txt:7,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,A,8.43,run_baseline_check_output.txt:7,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,B 中性效用（享受權重=1、記憶紅利=0）,40.1%,run_baseline_check_output.txt:11,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,B 中性效用（享受權重=1、記憶紅利=0）,45.5%,run_baseline_check_output.txt:11,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,B 中性效用（享受權重=1、記憶紅利=0）,40.2%,run_baseline_check_output.txt:11,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,B 中性效用（享受權重=1、記憶紅利=0）,4.54,run_baseline_check_output.txt:11,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,B,4%,run_baseline_check_output.txt:5,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,B,8.9%,run_baseline_check_output.txt:12,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,B,36.7%,run_baseline_check_output.txt:5,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,B,41.6%,run_baseline_check_output.txt:5,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,B,36.9%,run_baseline_check_output.txt:5,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,B,4.91,run_baseline_check_output.txt:5,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,B,6%,run_baseline_check_output.txt:13,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,B,100%,run_baseline_check_output.txt:2,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,B,5.2%,run_baseline_check_output.txt:13,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,B,51.1%,run_baseline_check_output.txt:13,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,B,58.0%,run_baseline_check_output.txt:6,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,B,51.2%,run_baseline_check_output.txt:13,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,B,11.28,run_baseline_check_output.txt:13,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,B,100%,run_baseline_check_output.txt:3,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,B,3.7%,run_baseline_check_output.txt:14,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,B,26.5%,run_baseline_check_output.txt:7,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,B,30.1%,run_baseline_check_output.txt:7,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,B,27.1%,run_baseline_check_output.txt:7,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,B,8.43,run_baseline_check_output.txt:7,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,C gamma=2,42.1%,run_baseline_check_output.txt:18,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,C gamma=2,47.7%,run_baseline_check_output.txt:18,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,C gamma=2,42.1%,run_baseline_check_output.txt:18,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,C gamma=2,2.43,run_baseline_check_output.txt:18,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,C,4%,run_baseline_check_output.txt:12,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,C,5.6%,run_baseline_check_output.txt:19,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,C,36.7%,run_baseline_check_output.txt:12,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,C,41.6%,run_baseline_check_output.txt:12,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,C,36.9%,run_baseline_check_output.txt:12,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,C,4.91,run_baseline_check_output.txt:12,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,C,5%,run_baseline_check_output.txt:11,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,C,80%,run_baseline_check_output.txt:20,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,C,4.8%,run_baseline_check_output.txt:20,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,C,44.4%,run_baseline_check_output.txt:20,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,C,50.3%,run_baseline_check_output.txt:20,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,C,44.5%,run_baseline_check_output.txt:20,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,C,7.33,run_baseline_check_output.txt:20,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,C,100%,run_baseline_check_output.txt:10,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,C,4.4%,run_baseline_check_output.txt:21,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,C,26.5%,run_baseline_check_output.txt:14,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,C,30.1%,run_baseline_check_output.txt:14,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,C,27.1%,run_baseline_check_output.txt:14,視窗內
+3.19 委員會審查、補測與年金折現率修正,37,C,8.43,run_baseline_check_output.txt:14,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,平移方式,4%,run_annuity_load_output.txt:11,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖算術 5%（原本）,5.00%,run_geo_block.txt:1,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖算術 5%（原本）,24.3%,run_geo_block.txt:2,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖算術 5%（原本）,1.99%,run_geo_block.txt:8,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖算術 5%（原本）,51.4%,run_geo_block.txt:8,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖算術 5%（原本）,19.9%,run_geo_block.txt:8,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖算術 5%（原本）,3.50,run_geo_block.txt:8,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖算術 5%（原本）,5.00%,run_geo_block.txt:1,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖算術 5%（原本）,40.1%,run_geo_block.txt:4,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖算術 5%（原本）,3.35%,run_geo_block.txt:9,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖算術 5%（原本）,62.4%,run_geo_block.txt:9,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖算術 5%（原本）,31.6%,run_geo_block.txt:9,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖算術 5%（原本）,3.12,run_geo_block.txt:9,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖幾何 3%,5.98%,run_geo_block.txt:2,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖幾何 3%,24.3%,run_geo_block.txt:2,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖幾何 3%,3.00%,run_geo_block.txt:2,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖幾何 3%,41.6%,run_geo_block.txt:2,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖幾何 3%,16.6%,run_geo_block.txt:2,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖幾何 3%,4.17,run_geo_block.txt:2,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖幾何 3%,26%,run_geo_block.txt:2,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖幾何 3%,63%,run_geo_block.txt:2,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖幾何 5%,7.92%,run_geo_block.txt:3,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖幾何 5%,24.3%,run_geo_block.txt:2,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖幾何 5%,5.00%,run_geo_block.txt:1,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖幾何 5%,22.8%,run_geo_block.txt:3,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖幾何 5%,10.9%,run_geo_block.txt:3,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖幾何 5%,6.25,run_geo_block.txt:3,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖幾何 5%,15%,run_geo_block.txt:3,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖幾何 5%,54%,run_geo_block.txt:3,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖幾何 3%,10.70%,run_geo_block.txt:4,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖幾何 3%,40.1%,run_geo_block.txt:4,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖幾何 3%,3.00%,run_geo_block.txt:2,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖幾何 3%,27.1%,run_geo_block.txt:4,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖幾何 3%,17.1%,run_geo_block.txt:4,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖幾何 3%,6.54,run_geo_block.txt:4,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖幾何 3%,16%,run_geo_block.txt:4,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖幾何 3%,49%,run_geo_block.txt:3,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖幾何 3%,74%,run_geo_block.txt:4,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖幾何 5%,12.52%,run_geo_block.txt:5,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖幾何 5%,40.1%,run_geo_block.txt:4,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖幾何 5%,5.00%,run_geo_block.txt:1,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖幾何 5%,17.0%,run_geo_block.txt:5,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖幾何 5%,13.3%,run_geo_block.txt:5,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖幾何 5%,8.65,run_geo_block.txt:5,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖幾何 5%,13%,run_geo_block.txt:5,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖幾何 5%,42%,run_geo_block.txt:2,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,38,鎖幾何 5%,69%,run_geo_block.txt:5,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,39,樣本,4%,run_annuity_load_output.txt:11,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,39,22 年,51.4%,run_geo_block.txt:8,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,39,22 年,19.9%,run_geo_block.txt:8,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,39,22 年,3.50,run_geo_block.txt:8,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,39,22 年,53.5%,run_geo_block.txt:13,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,39,22 年,2.65,run_geo_block.txt:13,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,39,22 年,54.2%,run_geo_block.txt:14,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,39,22 年,14.4%,run_geo_block.txt:14,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,39,22 年,2.48,run_geo_block.txt:14,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,39,54 年,62.4%,run_early_giving_fixltcF.txt:47,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,39,54 年,31.6%,run_early_giving_fixltcF.txt:56,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,39,54 年,3.12,run_early_giving_fixltcF.txt:45,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,39,54 年,63.0%,run_geo_block.txt:16,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,39,54 年,31.9%,run_geo_block.txt:16,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,39,54 年,2.92,run_geo_block.txt:16,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,39,54 年,63.6%,run_geo_block.txt:17,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,39,54 年,32.0%,run_geo_block.txt:17,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,39,54 年,2.85,run_geo_block.txt:17,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,40,"3,000",0.850,run_gamma_health_output.txt:2,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,40,"3,000",0.850,run_gamma_health_output.txt:2,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,40,"3,000",0.96,run_gamma_health_output.txt:10,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,40,"3,000",0.850,run_gamma_health_output.txt:2,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,40,"3,000",0.850,run_gamma_health_output.txt:2,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,40,"3,000",0.96,run_gamma_health_output.txt:10,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,40,"20,000",0.950,run_early_giving_fixltcF.txt:77,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,40,"20,000",0.950,run_early_giving_fixltcF.txt:77,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,40,"20,000",0.96,run_early_giving_fixltcF.txt:78,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,40,"20,000",0.970,run_merton_diag.txt:4,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,40,"20,000",0.970,run_merton_diag.txt:4,視窗內
+3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、,40,"20,000",0.96,run_merton_diag.txt:1,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,樣本,10%,run_annuity_stress.txt:2,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,樣本,20%,run_annuity_stress.txt:2,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,樣本,30%,run_annuity_stress.txt:2,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,樣本,40%,run_annuity_stress.txt:2,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,樣本,60%,run_annuity_stress.txt:2,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,樣本,80%,run_annuity_stress.txt:2,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,22 年,2%,run_annuity_stress.txt:2,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,22 年,0.003,run_annuity_stress.txt:2,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,22 年,0.001,run_annuity_stress.txt:2,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,22 年,0.000,run_annuity_stress.txt:2,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,22 年,0.000,run_annuity_stress.txt:2,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,22 年,0.000,run_annuity_stress.txt:2,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,22 年,0.000,run_annuity_stress.txt:2,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,22 年,0.000,run_annuity_stress.txt:2,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,22 年,31%,run_annuity_stress.txt:3,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,22 年,0.144,run_annuity_stress.txt:3,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,22 年,19%,run_annuity_stress.txt:3,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,22 年,0.057,run_annuity_stress.txt:3,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,22 年,7%,run_annuity_stress.txt:3,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,22 年,0.016,run_annuity_stress.txt:3,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,22 年,2%,run_annuity_stress.txt:2,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,22 年,0.004,run_annuity_stress.txt:3,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,22 年,0.000,run_annuity_stress.txt:2,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,22 年,0.000,run_annuity_stress.txt:2,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,22 年,0.000,run_annuity_stress.txt:2,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,22 年,68%,run_annuity_stress.txt:4,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,22 年,1.345,run_annuity_stress.txt:4,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,22 年,59%,run_annuity_stress.txt:4,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,22 年,0.883,run_annuity_stress.txt:4,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,22 年,49%,run_annuity_stress.txt:4,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,22 年,0.518,run_annuity_stress.txt:4,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,22 年,36%,run_annuity_stress.txt:4,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,22 年,0.259,run_annuity_stress.txt:4,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,22 年,25%,run_annuity_stress.txt:4,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,22 年,0.105,run_annuity_stress.txt:4,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,22 年,2%,run_annuity_stress.txt:2,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,22 年,0.003,run_annuity_stress.txt:2,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,22 年,0.000,run_annuity_stress.txt:2,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,54 年,31%,run_annuity_stress.txt:3,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,54 年,0.061,run_annuity_stress.txt:5,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,54 年,10%,run_annuity_stress.txt:2,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,54 年,0.012,run_annuity_stress.txt:5,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,54 年,0.002,run_annuity_stress.txt:5,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,54 年,0.000,run_annuity_stress.txt:2,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,54 年,0.000,run_annuity_stress.txt:2,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,54 年,0.000,run_annuity_stress.txt:2,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,54 年,0.000,run_annuity_stress.txt:2,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,54 年,72%,run_annuity_stress.txt:6,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,54 年,0.501,run_annuity_stress.txt:6,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,54 年,55%,run_annuity_stress.txt:6,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,54 年,0.265,run_annuity_stress.txt:6,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,54 年,37%,run_annuity_stress.txt:6,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,54 年,0.111,run_annuity_stress.txt:6,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,54 年,16%,run_annuity_stress.txt:6,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,54 年,0.031,run_annuity_stress.txt:6,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,54 年,2%,run_annuity_stress.txt:2,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,54 年,0.004,run_annuity_stress.txt:3,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,54 年,0.000,run_annuity_stress.txt:2,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,54 年,0.000,run_annuity_stress.txt:2,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,54 年,85%,run_annuity_stress.txt:7,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,54 年,2.368,run_annuity_stress.txt:7,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,54 年,78%,run_annuity_stress.txt:7,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,54 年,1.755,run_annuity_stress.txt:7,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,54 年,71%,run_annuity_stress.txt:7,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,54 年,1.216,run_annuity_stress.txt:7,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,54 年,59%,run_annuity_stress.txt:4,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,54 年,0.765,run_annuity_stress.txt:7,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,54 年,48%,run_annuity_stress.txt:7,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,54 年,0.417,run_annuity_stress.txt:7,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,54 年,20%,run_annuity_stress.txt:2,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,54 年,0.041,run_annuity_stress.txt:7,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,41,54 年,0.000,run_annuity_stress.txt:2,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,42,定價折現率低 1%,13.6%,run_annuity_stress.txt:12,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,42,定價折現率低 1%,12.1%,run_annuity_stress.txt:19,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,42,定價折現率低 2%,30.3%,run_annuity_stress.txt:13,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,42,定價折現率低 2%,26.8%,run_annuity_stress.txt:20,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,42,保險公司假設死亡改善（多活 2 年）,7.3%,run_annuity_stress.txt:14,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,42,保險公司假設死亡改善（多活 2 年）,6.2%,run_annuity_stress.txt:21,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,42,保險公司假設死亡改善（多活 5 年）,17.5%,run_annuity_stress.txt:15,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,42,保險公司假設死亡改善（多活 5 年）,14.9%,run_annuity_stress.txt:22,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,42,折現率低 1% 加多活 2 年,22.8%,run_annuity_stress.txt:16,視窗內
+3.21 年金定價壓力測試（annuity\_stress.py）,42,折現率低 1% 加多活 2 年,19.9%,run_annuity_stress.txt:23,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,gamma,4%,run_annuity_load_output.txt:11,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,gamma,4%,run_annuity_load_output.txt:11,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,1,61.9%,run_safety_net.txt:3,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,1,61.9%,run_safety_net.txt:3,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,1,1.46,run_safety_net.txt:3,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,1,61.9%,run_safety_net.txt:3,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,1,0.000,run_safety_net.txt:2,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,1,2.630,run_safety_net.txt:7,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,1,1.816,run_safety_net.txt:7,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,1,36.6%,run_safety_net.txt:5,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,1,41.6%,run_safety_net.txt:9,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,1,42.6%,run_safety_net.txt:9,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,1,1.82,run_safety_net.txt:7,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,1,61.9%,run_safety_net.txt:3,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,1,0.067,run_safety_net.txt:13,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,1,2.519,run_safety_net.txt:13,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,1,1.639,run_safety_net.txt:13,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,1,36.6%,run_safety_net.txt:5,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,1,25.3%,run_safety_net.txt:15,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,1,27.0%,run_safety_net.txt:15,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,1,2.11,run_safety_net.txt:15,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,1,61.9%,run_safety_net.txt:10,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,1,0.296,run_safety_net.txt:19,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,1,2.571,run_safety_net.txt:19,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,1,1.625,run_safety_net.txt:19,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,1,36.6%,run_safety_net.txt:11,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,1,15.0%,run_safety_net.txt:21,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,1,16.8%,run_safety_net.txt:21,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,1,2.41,run_safety_net.txt:21,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,1,61.9%,run_safety_net.txt:16,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,1,0.870,run_safety_net.txt:25,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,1,2.790,run_safety_net.txt:25,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,1,1.713,run_safety_net.txt:25,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,1,36.6%,run_safety_net.txt:17,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,2,42.2%,run_safety_net.txt:28,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,2,42.2%,run_safety_net.txt:28,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,2,2.42,run_safety_net.txt:28,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,2,42.2%,run_safety_net.txt:28,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,2,0.000,run_safety_net.txt:22,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,2,2.283,run_safety_net.txt:32,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,2,1.825,run_safety_net.txt:32,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,2,36.6%,run_safety_net.txt:23,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,2,36.8%,run_safety_net.txt:30,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,2,37.0%,run_safety_net.txt:34,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,2,2.60,run_safety_net.txt:34,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,2,42.2%,run_safety_net.txt:28,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,2,0.017,run_safety_net.txt:38,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,2,2.273,run_safety_net.txt:38,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,2,1.750,run_safety_net.txt:38,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,2,36.6%,run_safety_net.txt:30,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,2,30.9%,run_safety_net.txt:40,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,2,31.6%,run_safety_net.txt:40,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,2,2.75,run_safety_net.txt:40,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,2,42.2%,run_safety_net.txt:35,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,2,0.069,run_safety_net.txt:44,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,2,2.300,run_safety_net.txt:44,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,2,1.710,run_safety_net.txt:44,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,2,36.6%,run_safety_net.txt:36,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,2,20.3%,run_safety_net.txt:46,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,2,21.8%,run_safety_net.txt:46,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,2,2.96,run_safety_net.txt:46,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,2,42.2%,run_safety_net.txt:41,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,2,0.270,run_safety_net.txt:50,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,2,2.448,run_safety_net.txt:50,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,2,1.727,run_safety_net.txt:50,視窗內
+3.22 安全網納入決策的變體（safety\_net.py）,43,2,36.6%,run_safety_net.txt:42,視窗內
+4.2 書中規則逐項評估,44,2 記憶紅利,100%,run_annuity_stress.txt:2,視窗內
+4.2 書中規則逐項評估,44,2 記憶紅利,0.06,run_annuity_stress.txt:3,視窗內
+4.2 書中規則逐項評估,44,2 記憶紅利,26%,run_annuity_stress.txt:4,視窗內
+4.2 書中規則逐項評估,44,2 記憶紅利,9個百分點,run_annuity_stress.txt:10,視窗內
+4.2 書中規則逐項評估,44,3、4 剩零、少花也是浪費,5.2%,run_early_giving_fixltcF.txt:3,視窗內
+4.2 書中規則逐項評估,44,3、4 剩零、少花也是浪費,4%,run_early_giving_fixltcF.txt:14,視窗內
+4.2 書中規則逐項評估,44,3、4 剩零、少花也是浪費,22%,run_early_giving_fixltcF.txt:10,視窗內
+4.2 書中規則逐項評估,44,5 提早給子女,0.3,run_early_giving_fixltcF.txt:2,視窗內
+4.2 書中規則逐項評估,44,5 提早給子女,1.0,run_early_giving_fixltcF.txt:5,視窗內
+4.2 書中規則逐項評估,44,5 提早給子女,22%,run_early_giving_fixltcF.txt:2,視窗內
+4.2 書中規則逐項評估,44,5 提早給子女,93%,run_early_giving_fixltcF.txt:13,視窗內
+4.2 書中規則逐項評估,44,7 時間桶,5%,run_annuity_stress.txt:15,視窗內
+4.2 書中規則逐項評估,44,7 時間桶,7個百分點,run_annuity_stress.txt:14,視窗內
+4.2 書中規則逐項評估,44,8 淨資產高峰在 45–60 歲,15%,run_annuity_load_output.txt:3,視窗內
+4.2 書中規則逐項評估,44,8 淨資產高峰在 45–60 歲,0.7,run_annuity_load_output.txt:8,視窗內
+4.2 書中規則逐項評估,44,8 淨資產高峰在 45–60 歲,0.4,run_annuity_load_output.txt:2,視窗內
+4.6 校準問卷設計（提案，尚未實施）,45,貨幣賭局,50%,run_annuity_load_output.txt:8,視窗內
+名詞表,46,4% 法則,4%,run_annuity_load_output.txt:11,視窗內
+名詞表,46,4% 法則,60%,run_annuity_load_output.txt:13,視窗內
+名詞表,46,耗盡率,0.05,run_baseline_check_output.txt:4,視窗內

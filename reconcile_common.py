@@ -1,0 +1,51 @@
+"""對帳腳本共用：章節引用剝除、白名單、數字鍵索引。"""
+import re, glob
+
+REF = re.compile(r"第\s*[\d.,、–\- 與及到至]+\s*[節章]|\d+\.\d+\s*節|\d{4}\s*[–\-~至]\s*\d{4}")
+
+
+def strip_refs(s):
+    """去掉「第 3.15 節」「第 3.17、3.18 節」「2004–2025」這類非結果數字"""
+    return REF.sub("", s)
+
+
+def load_allow(path="reconcile_allow.txt"):
+    """白名單：每行 `數字  # 理由`（外部校準輸入、推導值）。回傳 {數字字串(去掉%): 理由}"""
+    d = {}
+    try:
+        for ln in open(path, encoding="utf8"):
+            ln = ln.strip()
+            if not ln or ln.startswith("#"): continue
+            tok, _, why = ln.partition("#")
+            d[tok.strip().rstrip("%")] = why.strip()
+    except FileNotFoundError:
+        pass
+    return d
+
+
+def keys_of(line):
+    ks = {}
+    for m in re.finditer(r"\d+(?:\.\d+)?", line):
+        c = float(m.group())
+        for sc in (1, 100):
+            for d in range(0, 6):
+                ks.setdefault((d, round(c * sc, d)), m.start())
+    return ks
+
+
+def load_files(pattern="run_*.txt"):
+    files = {}
+    for f in sorted(glob.glob(pattern)):
+        files[f] = [keys_of(l) for l in open(f, encoding="utf8", errors="ignore").read().split("\n")]
+    return files
+
+
+def numtokens(text):
+    """回傳 [(字串含單位, 值, 小數位)]；純整數且無單位、或 <2 的整數略過"""
+    out = []
+    for m in re.finditer(r"(?<![\d.])(\d+(?:\.\d+)?)\s*(%|個百分點)?", strip_refs(text)):
+        s, u = m.group(1), m.group(2)
+        d = len(s.split(".")[1]) if "." in s else 0
+        if d == 0 and (not u or float(s) < 2): continue
+        out.append((s + (u or ""), round(float(s), d), d))
+    return out

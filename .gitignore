@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+rerun_out/
+rerun_check*.log
+report_export.*
+run_real_done.flag
+
+# TWSE 資料不隨 repo 散布（轉載需證交所同意），請依 data/SOURCES.md 自行重建
+data/twse_taiex_tr_monthly.csv

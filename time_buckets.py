@@ -1,0 +1,67 @@
+"""
+書中規則 7「時間桶」的檢驗（精確求解，醫療自付為官方平均）。教育／研究用途，不構成投資建議。
+比較：沒有時間桶（mu=0）與每 L 年一個一次性體驗（L=5、10、20；K 與體驗效用隨 L 等比例縮放）。
+體驗價值倍數 mu：mu=1 約等於「體驗每一元的價值是年收入水準下一般消費的 2.5 倍」（log 效用下多花 0.5 倍年收入約多 0.405 效用，體驗 K=0.5 的效用為 mu×享受權重），
+這是假設，沒有資料可校準，所以測 0.5、1、2。
+"""
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from concurrent.futures import ProcessPoolExecutor
+import numpy as np
+from dataclasses import replace
+import calibrate_medical as cm
+import long_sample as ls
+import die_with_zero_buckets as B
+
+SAMPLES = {"22": "短22年(2004-2025)", "54": "長54年(1972-2025)"}
+
+
+def make(sample, level):
+    p = ls.make(SAMPLES[sample], level)
+    m = cm.med_params(p.surv_table)
+    return replace(p, med_scale=m["med_scale"], med_work=m["med_work"], med_k=m["med_k"], med_sigma=0.0)
+
+
+def job(a):
+    sample, level, L, mu = a
+    p = make(sample, level)
+    pol = B.BucketPolicy(p, L=L, mu=mu)
+    r = B.simulate_buckets(p, pol, seed=100)
+    nb = (p.end - p.start + L - 1) // L
+    rates = []; offs = []
+    for b in range(nb):
+        a0 = p.start + b * L; a1 = min(a0 + L, p.end)
+        idx = range(a0 - p.start, a1 - p.start)
+        buys = sum(r["buys_by_age"][i] for i in idx)
+        rates.append(buys / max(r["bucket_start_alive"].get(a0, 1), 1))
+        tot = buys
+        offs.append(sum(r["buys_by_age"][i] * (i - (a0 - p.start)) for i in idx) / max(tot, 1) / max(L - 1, 1))
+    C, W = r["C"], r["W"]; i65 = p.retire - p.start
+    return dict(key=a, rates=rates, offs=offs, bought=float(r["bought"].mean()), spent=float(r["spent"].mean()),
+                ex=float(r["exhausted"].mean()), w65=float(np.nanmedian(W[i65])),
+                c45=float(np.nanmedian(C[45 - p.start])), c65=float(np.nanmedian(C[i65])), c85=float(np.nanmedian(C[85 - p.start])),
+                welfare=float(r["welfare"].mean()), bq=float(np.median(r["bq"])))
+
+
+if __name__ == "__main__":
+    tasks = []
+    for sm in SAMPLES:
+        for lv in ("0.05", "原始"):
+            tasks.append((sm, lv, 10, 0.0))
+            for L in (5, 10, 20):
+                for mu in (0.5, 1.0, 2.0):
+                    tasks.append((sm, lv, L, mu))
+    with ProcessPoolExecutor(max_workers=5) as ex:
+        res = {r["key"]: r for r in ex.map(job, tasks)}
+    for sm in SAMPLES:
+        for lv in ("0.05", "原始"):
+            b0 = res[(sm, lv, 10, 0.0)]
+            print(f"\n== 樣本 {sm} 年 | 股票水準 {lv} | 基準（沒有時間桶）: 耗盡率 {b0['ex']:.1%} | 65歲財富中位 {b0['w65']:.2f} | "
+                  f"消費中位 45/65/85 歲 {b0['c45']:.2f}/{b0['c65']:.2f}/{b0['c85']:.2f} ==")
+            for L in (5, 10, 20):
+                for mu in (0.5, 1.0, 2.0):
+                    r = res[(sm, lv, L, mu)]
+                    print(f"  L={L:>2} mu={mu:<3}: 每人平均體驗 {r['bought']:.2f} 次（花 {r['spent']:.2f}）| 耗盡率 {r['ex']:.1%} ({r['ex']-b0['ex']:+.1%}) | "
+                          f"65歲財富中位 {r['w65']:.2f} | 消費中位 45/65/85 {r['c45']:.2f}/{r['c65']:.2f}/{r['c85']:.2f}")
+                    print("       各桶做體驗的人（占桶初存活者）: " + " ".join(f"{x:.0%}" for x in r["rates"]) +
+                          " | 窗口內做的時間點（0=第一年,1=最後一年）: " + " ".join(f"{x:.2f}" for x in r["offs"]))

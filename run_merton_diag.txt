@@ -1,0 +1,43 @@
+  e_grid  21 點、求解抽樣 nS= 3000、nW=160、nC=200: 同一抽樣的最佳比重 0.000｜DP 51 歲 0.850｜57 歲 0.850（解析 0.96）
+  e_grid 101 點、求解抽樣 nS= 3000、nW=160、nC=200: 同一抽樣的最佳比重 0.000｜DP 51 歲 0.850｜57 歲 0.850（解析 0.96）
+  e_grid  21 點、求解抽樣 nS=20000、nW=160、nC=200: 同一抽樣的最佳比重 0.000｜DP 51 歲 0.950｜57 歲 0.950（解析 0.96）
+  e_grid 101 點、求解抽樣 nS=20000、nW=160、nC=200: 同一抽樣的最佳比重 0.000｜DP 51 歲 0.970｜57 歲 0.970（解析 0.96）
+concurrent.futures.process._RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "C:\anaconda3\Lib\concurrent\futures\process.py", line 254, in _process_worker
+    r = call_item.fn(*call_item.args, **call_item.kwargs)
+  File "C:\anaconda3\Lib\concurrent\futures\process.py", line 203, in _process_chunk
+    return [fn(*args) for args in chunk]
+            ~~^^^^^^^
+  File "<project>\merton_diag.py", line 18, in run
+    pol = M.DPPolicy(p, "dp")
+  File "<project>\die_with_zero_model.py", line 193, in __init__
+    self.Wg, self.ages, self.cpol, self.epol = solve(p)
+                                               ~~~~~^^^
+  File "<project>\die_with_zero_model.py", line 163, in solve
+    Wn = np.minimum(S[:, :, None] * R[None, None, :], p.wmax)
+numpy._core._exceptions._ArrayMemoryError: Unable to allocate 19.1 GiB for an array with shape (320, 400, 20000) and data type float64
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<project>\merton_diag.py", line 30, in <module>
+    for a, s, e51, e57 in ex.map(run, tasks):
+                          ~~~~~~^^^^^^^^^^^^
+  File "C:\anaconda3\Lib\concurrent\futures\process.py", line 617, in _chain_from_iterable_of_lists
+    for element in iterable:
+                   ^^^^^^^^
+  File "C:\anaconda3\Lib\concurrent\futures\_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\anaconda3\Lib\concurrent\futures\_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ~~~~~~~~~~^^^^^^^^^
+  File "C:\anaconda3\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "C:\anaconda3\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+numpy._core._exceptions._ArrayMemoryError: Unable to allocate 19.1 GiB for an array with shape (320, 400, 20000) and data type float64

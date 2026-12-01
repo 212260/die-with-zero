@@ -1,0 +1,60 @@
+== A. 網格收斂（基準 nW=160、nC=60、wmax=80）==
+  nW=160 nC= 60 wmax=   80: DP 耗盡率 61.91% (+0.00pp) | 4%法則 36.62% | 福利差 +2.630 | 65歲財富中位 5.325 | 85歲消費中位 0.250
+  nW=320 nC= 60 wmax=   80: DP 耗盡率 61.91% (+0.01pp) | 4%法則 36.62% | 福利差 +2.630 | 65歲財富中位 5.333 | 85歲消費中位 0.250
+  nW=160 nC=120 wmax=   80: DP 耗盡率 61.85% (-0.05pp) | 4%法則 36.62% | 福利差 +2.634 | 65歲財富中位 5.313 | 85歲消費中位 0.250
+  nW=160 nC= 60 wmax=  160: DP 耗盡率 61.87% (-0.03pp) | 4%法則 36.62% | 福利差 +2.630 | 65歲財富中位 5.315 | 85歲消費中位 0.250
+  nW=320 nC=120 wmax=   80: DP 耗盡率 61.88% (-0.02pp) | 4%法則 36.62% | 福利差 +2.635 | 65歲財富中位 5.309 | 85歲消費中位 0.250
+  nW=320 nC=120 wmax=  160: DP 耗盡率 61.86% (-0.05pp) | 4%法則 36.62% | 福利差 +2.635 | 65歲財富中位 5.309 | 85歲消費中位 0.250
+  nW=640 nC= 60 wmax=   80: DP 耗盡率 61.90% (-0.00pp) | 4%法則 36.62% | 福利差 +2.630 | 65歲財富中位 5.335 | 85歲消費中位 0.250
+
+== B. Merton 解析解對照（gamma=2）==
+  解析最佳股票比重 0.96
+  年齡 51: DP 股票比重 0.85（差 -0.11） | DP 消費財富比 0.1156 vs 解析 0.1186（絕對差 -0.0030，相對 -2.6%）
+  年齡 54: DP 股票比重 0.85（差 -0.11） | DP 消費財富比 0.1709 vs 解析 0.1736（絕對差 -0.0028，相對 -1.6%）
+  年齡 57: DP 股票比重 0.85（差 -0.11） | DP 消費財富比 0.3367 vs 解析 0.3389（絕對差 -0.0022，相對 -0.6%）
+
+== C. 跨種子穩定性（20 組模擬種子，成對）==
+  剩零耗盡率 61.74%（SE 0.07pp，95%CI 61.60%–61.89%）
+  4% 法則耗盡率 36.68%（SE 0.06pp，95%CI 36.56%–36.80%）
+  耗盡率差（DP−4%） 25.06%（SE 0.06pp，95%CI 24.94%–25.19%）
+  福利差（DP−4%） +2.618（SE 0.004，95%CI +2.610–+2.626）
+
+== D. 求解／模擬一致性（sigma=1 醫療衝擊）==
+concurrent.futures.process._RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "C:\anaconda3\Lib\concurrent\futures\process.py", line 254, in _process_worker
+    r = call_item.fn(*call_item.args, **call_item.kwargs)
+  File "C:\anaconda3\Lib\concurrent\futures\process.py", line 203, in _process_chunk
+    return [fn(*args) for args in chunk]
+            ~~^^^^^^^
+  File "<project>\num_validation.py", line 83, in job_cons
+    p = base(med_sigma=1.0, med_n=n_gh, med_discrete_sim=disc)
+  File "<project>\num_validation.py", line 23, in base
+    return replace(p, med_scale=m["med_scale"], med_work=m["med_work"], med_k=m["med_k"], med_sigma=0.0, **kw)
+TypeError: dataclasses.replace() got multiple values for keyword argument 'med_sigma'
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<project>\num_validation.py", line 123, in <module>
+    main()
+    ~~~~^^
+  File "<project>\num_validation.py", line 111, in main
+    rr = list(ex.map(job_cons, cs))
+  File "C:\anaconda3\Lib\concurrent\futures\process.py", line 617, in _chain_from_iterable_of_lists
+    for element in iterable:
+                   ^^^^^^^^
+  File "C:\anaconda3\Lib\concurrent\futures\_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\anaconda3\Lib\concurrent\futures\_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ~~~~~~~~~~^^^^^^^^^
+  File "C:\anaconda3\Lib\concurrent\futures\_base.py", line 456, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "C:\anaconda3\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+TypeError: dataclasses.replace() got multiple values for keyword argument 'med_sigma'

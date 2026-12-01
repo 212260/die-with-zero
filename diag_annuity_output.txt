@@ -1,0 +1,16 @@
+W65 = 3.0
+  alpha=0.0  g=0.000  value=16.002
+  alpha=0.2  g=0.035  value=15.858
+  alpha=0.5  g=0.088  value=15.614
+  alpha=1.0  g=0.176  value=15.018
+W65 = 6.0
+  alpha=0.0  g=0.000  value=19.053
+  alpha=0.2  g=0.070  value=18.901
+  alpha=0.5  g=0.176  value=18.596
+  alpha=1.0  g=0.352  value=17.816
+W65 = 12.0
+  alpha=0.0  g=0.000  value=23.220
+  alpha=0.2  g=0.141  value=23.088
+  alpha=0.5  g=0.352  value=22.790
+  alpha=1.0  g=0.705  value=21.744
+alpha policy at W=3,6,12: [0.0, 0.0, 0.0]
