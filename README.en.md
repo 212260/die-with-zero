@@ -66,6 +66,10 @@ Older suffixed files predate the fixes (annuity discount rate, fair price of LTC
   - Taiwan Stock Exchange return index: **not distributed with this repo** (republishing requires the exchange's consent). Rebuild `data/twse_taiex_tr_monthly.csv` yourself following [data/SOURCES.md](data/SOURCES.md); about 10 scripts depend on it (list above).
   - Please verify each source's terms before reuse or redistribution.
 
+## Citation
+
+See [CITATION.cff](CITATION.cff) ("Cite this repository" on the GitHub page). The report is not peer reviewed; please say so when citing.
+
 ## Known limitations
 
 - The original report lives in Claude Docs. [docs/report.md](docs/report.md) is an export snapshot from 2026-12-01 (two embedded charts replaced by placeholders). The reconciliation tool in [docs/reconcile.md](docs/reconcile.md) only guarantees that the report's numbers appear in the output files, not that the model is correct.

@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software or its results, please cite it as below. Data in data/ has its own terms; see data/SOURCES.md."
+title: "Die with Zero Life-Cycle Model (Taiwan Calibration)"
+type: software
+authors:
+  - name: "Die with Zero research"
+version: 0.1.3
+date-released: 2026-12-02
+license: MIT
+repository-code: "https://github.com/212260/die-with-zero"
+abstract: "Life-cycle dynamic-programming model testing the Die with Zero idea against Taiwan data: annuitization, medical and long-term-care costs, Merton comparison. For research and teaching only; not financial advice. Not externally peer reviewed."
+keywords:
+  - life-cycle model
+  - dynamic programming
+  - annuity
+  - longevity risk
+  - long-term care
+  - Taiwan

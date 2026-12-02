@@ -65,6 +65,10 @@ python -X utf8 run_all.py --chapter 3.20      # 只跑一章（較快）
   - 臺灣證券交易所報酬指數：**不隨 repo 散布**（轉載需證交所同意）。`data/twse_taiex_tr_monthly.csv` 請依 [data/SOURCES.md](data/SOURCES.md) 自行重建；約 10 個腳本依賴它（清單見上）。
   - 來源與取得日見 [data/SOURCES.md](data/SOURCES.md)。使用或再散布前請自行確認各來源條款。
 
+## 引用
+
+見 [CITATION.cff](CITATION.cff)（GitHub 頁面右側的「Cite this repository」）。報告未經同儕審查，引用時請一併註明。
+
 ## 已知限制
 
 - 報告的原件在 Claude Docs，[docs/report.md](docs/report.md) 是 2026-12-01 的匯出快照（2 張嵌入圖表以占位取代）；[docs/reconcile.md](docs/reconcile.md) 的對帳工具只保證報告數字出現在輸出檔，不保證模型正確。
