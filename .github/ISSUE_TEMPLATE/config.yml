@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 貢獻指南 / Contributing guide
+    url: https://github.com/212260/die-with-zero/blob/main/CONTRIBUTING.md
+    about: 開 Issue 前請先讀已知限制與貢獻規則 / Please read the known limitations and contribution rules first.

@@ -1,0 +1,25 @@
+name: 替代假設檢驗 / Alternative assumption
+description: 建議用不同的效用函數、死亡率、稅制或參數再檢驗 / Suggest re-testing with a different utility, mortality source, tax rule or parameter
+title: "[假設] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建議的假設與理由 / Proposed assumption and rationale
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 預期對哪些結論有影響 / Which conclusions it might affect
+      description: 例如報告章節、年金化比例、耗盡率 / e.g. report sections, annuitization share, depletion rate
+  - type: dropdown
+    id: help
+    attributes:
+      label: 你願意提交 PR 嗎？ / Willing to submit a PR?
+      options:
+        - 願意 / Yes
+        - 只提供建議 / Suggestion only
+    validations:
+      required: true

@@ -1,0 +1,33 @@
+name: 重現性回報 / Reproducibility report
+description: 重跑腳本的結果與 repo 內的輸出檔不同 / A rerun differs from the output file in the repo
+title: "[重現] "
+labels: ["reproducibility"]
+body:
+  - type: input
+    id: script
+    attributes:
+      label: 腳本與指令 / Script and command
+      placeholder: "python -X utf8 run_all.py --only geo_block --compare"
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: 環境 / Environment
+      description: 作業系統、Python 版本、numpy／scipy／pandas／matplotlib 版本（`pip freeze` 相關行）
+    validations:
+      required: true
+  - type: textarea
+    id: diff
+    attributes:
+      label: 差異 / Difference
+      description: 貼出不同的行。多進程腳本的行序不固定，請先排序後比對。 / Paste differing lines; sort first for multiprocessing scripts.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 已確認 / Checked
+      options:
+        - label: 套件版本與 requirements.txt 相同 / Package versions match requirements.txt
+        - label: 缺少的 TWSE CSV 已依 data/SOURCES.md 重建（若該腳本需要） / TWSE CSV rebuilt if the script needs it

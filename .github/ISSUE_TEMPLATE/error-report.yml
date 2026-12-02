@@ -1,0 +1,34 @@
+name: 模型或數字錯誤 / Model or number error
+description: 公式、單位、校準來源，或報告與輸出檔對不上 / A formula, unit, calibration source, or report-vs-output mismatch
+title: "[錯誤] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        本專案僅供研究與教學，不構成投資建議。請先確認該項不在 README 的「已知限制」內。
+        For research and teaching only. Please check the "Known limitations" in the README first.
+  - type: input
+    id: location
+    attributes:
+      label: 位置 / Location
+      description: 檔案與行號，或輸出檔名，或報告章節編號 / File and line, output file, or report section
+      placeholder: "die_with_zero_annuity.py:120 或 報告 3.4"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 你預期的結果與依據 / What you expected and why
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 實際的結果 / What actually happens
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: 可能影響的結論（選填） / Possible impact on conclusions (optional)
