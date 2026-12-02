@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Syntax check all scripts
+        run: python -m compileall -q .
+      - name: Registry lists and dry-run
+        run: |
+          python -X utf8 run_all.py --list > /dev/null
+          python -X utf8 run_all.py --all --dry-run
+      - name: Rerun fast scripts and compare with committed outputs
+        run: |
+          python -X utf8 run_all.py --only ltc_age_check,merton_same_sample,baseline_check --compare | tee compare.log
+          python - <<'PY'
+          import re, sys
+          bad = []
+          for line in open("compare.log", encoding="utf8"):
+              m = re.search(r"逐行相同 (\d+)／(\d+) 行", line)
+              if m and m.group(1) != m.group(2):
+                  bad.append(line.strip())
+              if "結束碼" in line and "結束碼 0" not in line:
+                  bad.append(line.strip())
+          if bad:
+              print("MISMATCH:", *bad, sep="\n")
+              sys.exit(1)
+          PY

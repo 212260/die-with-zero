@@ -50,3 +50,13 @@
 
 - Jordà, Schularick, Taylor (2017), "Macrofinancial History and the New Business Cycle Facts," *NBER Macroeconomics Annual 2016*, vol. 31, University of Chicago Press.
 - 報酬率欄位：Jordà, Knoll, Kuvshinov, Schularick, Taylor (2019), "The Rate of Return on Everything, 1870–2015," *Quarterly Journal of Economics*, 134(3), 1225–1298.
+
+### 顯名聲明（政府資料開放授權條款第 1 版的義務）
+
+條款全文（https://data.gov.tw/license ，2026-12-02 已讀）要求利用開放資料及其衍生物時，依附件格式明確標示提供機關；**未標示者視為自始未取得授權**。條款允許商業用途、可再轉授權，並與 CC BY 4.0 相容（條文只寫單向：依 CC BY 4.0 利用即視為符合本條款）。本 repo 的標示如下，再散布或引用 `data/` 內資料請保留：
+
+- 內政部統計處，2025，113 年簡易生命表，依政府資料開放授權條款公眾釋出（https://data.gov.tw/license ）。
+- 行政院主計總處，2025–2026，物價統計月報（歷年消費者物價指數）、114 年家庭收支調查附表，依政府資料開放授權條款公眾釋出（https://data.gov.tw/license ）。
+- 中央銀行，2026，十年期中央政府公債次級市場利率，依政府資料開放授權條款公眾釋出（https://data.gov.tw/license ）。
+
+注意：免責與停止提供條款：提供機關不保證資料正確，也可能停止提供；因不當利用造成損害，使用者須自負責任。本 repo 為研究用途，數字僅供參考。
