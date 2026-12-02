@@ -1,6 +1,6 @@
 # Die with Zero 生命週期模型研究報告（IMRaD 版）
 
-> **匯出說明**：本檔由 Claude Docs 報告「Die with Zero 生命週期模型研究報告（IMRaD 版）」匯出（文件版本 rev 390，2026-12-01 匯出），作者署名已移除。報告中的 2 張嵌入圖表（`annuity_stress.py`、`safety_net.py`）匯出時被文字占位取代，圖表的數字見對應的 `run_annuity_stress.txt`、`run_safety_net.txt`。報告以人工轉寫數字，轉寫後用 [對帳工具](reconcile.md) 核對；報告與程式輸出若不一致，以 `run_*.txt` 與 [REPRODUCE.md](../REPRODUCE.md) 為準。
+> **匯出說明**：本檔由 Claude Docs 報告「Die with Zero 生命週期模型研究報告（IMRaD 版）」匯出（文件版本 rev 390，2026-12-01 匯出；2026-12-02 重新匯出核對，版本仍為 rev 390，內文與本檔一致，僅差本說明與署名），作者署名已移除。報告中的 2 張嵌入圖表（`annuity_stress.py`、`safety_net.py`）匯出時被文字占位取代，圖表的數字見對應的 `run_annuity_stress.txt`、`run_safety_net.txt`。報告以人工轉寫數字，轉寫後用 [對帳工具](reconcile.md) 核對；報告與程式輸出若不一致，以 `run_*.txt` 與 [REPRODUCE.md](../REPRODUCE.md) 為準。
 
 Nov 26, 2026
 
