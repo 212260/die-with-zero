@@ -1,12 +1,12 @@
 """
-長照失能情境（教育／研究用途，不構成投資建議）。
+Long-term-care (LTC) disability scenario (for education and research only; not investment advice).
 
-在醫療自付之外，65 歲起每年有機率進入「失能」狀態：
-  - 失能後不會恢復；每年要付照護費用 ltc_cost（從手頭現金扣）；死亡危險率放大 ltc_mort 倍；享受能力乘 ltc_qol。
-  - 發生機率 h(a) = ltc_h0 * exp(ltc_k * (a-65))，ltc_h0 由 calibrate_ltc 對到官方「65 歲以上失能率」。
-  - 65 歲時假設全部健康。工作期沒有失能。
-狀態為 (財富, 是否失能)；退休期對每個年金給付水準各解一次。需要 med_scale > 0（使用手頭現金狀態）。
-先決條件：die_with_zero_model.py、die_with_zero_annuity.py 放在同一資料夾。
+In addition to out-of-pocket medical costs, from age 65 there is an annual probability of entering a 'disabled' state:
+  - Disability is permanent; each year the care cost ltc_cost is paid (deducted from cash on hand); the mortality hazard is multiplied by ltc_mort; enjoyment capacity is multiplied by ltc_qol.
+  - Onset probability h(a) = ltc_h0 * exp(ltc_k * (a-65)); ltc_h0 is calibrated by calibrate_ltc to the official disability rate at age 65+.
+  - Everyone is assumed healthy at 65. There is no disability during working life.
+State is (wealth, disabled or not); the retirement period is solved once per annuity payment level. Requires med_scale > 0 (uses the cash-on-hand state).
+Prerequisite: die_with_zero_model.py and die_with_zero_annuity.py must be in the same folder.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -22,8 +22,8 @@ def ltc_h(p, a):
 
 
 def annuity_factor_ltc(p, load):
-    """長照情境的年金價格因子：用 65 歲全健康同期群的實際存活（含失能者較高死亡率）算公平價。
-    2026-11-30 修正：先前用健康者死亡率（annuity_factor），公平價高估約 6.5%。"""
+    """Annuity price factor in the LTC scenario: fair price computed from the actual survival of a cohort that is fully healthy at 65 (including the higher mortality of the disabled).
+    Fixed 2026-11-30: previously used healthy-person mortality (annuity_factor), overstating the fair price by about 6.5%."""
     mb = float(p.hist[:, 1].mean() - 1) if getattr(p, "hist", None) is not None else p.mu_b
     h, d, F = 1.0, 0.0, 0.0
     for k, a in enumerate(range(p.retire, p.end)):
@@ -34,7 +34,7 @@ def annuity_factor_ltc(p, load):
 
 
 def cohort_prevalence(p):
-    """65 歲全健康的同期群：依生存人數加權的 65 歲以上平均失能率、分年齡層失能率、每人平均失能年數"""
+    """Cohort fully healthy at 65: survivor-weighted average disability rate at 65+, disability rate by age group, and average disability years per person"""
     h0, d0 = 1.0, 0.0
     rows = []
     for a in range(p.retire, p.end):
@@ -75,7 +75,7 @@ def solve_ltc(p, g, Re, Rb, Wg):
 
 
 class LTCPolicy:
-    """load=None：不能買年金；load=數字：65 歲可依該加價買年金"""
+    """load=None: no annuity can be bought; load=number: an annuity can be bought at 65 with that loading"""
     def __init__(self, p, load=None):
         self.p, self.load = p, load
         if p.hist is not None and p.exact_hist:
@@ -136,7 +136,7 @@ class LTCPolicy:
 
 
 def simulate_ltc(p, pol, n=20000, seed=1):
-    """pol：LTCPolicy 或 RuleOfThumb。回傳含失能年數、照護費付不出來的年數"""
+    """pol: LTCPolicy or RuleOfThumb. Returns include disability years and years in which care costs could not be paid"""
     rng = np.random.default_rng(seed)
     W = np.full(n, p.w0); alive = np.ones(n, bool); d = np.zeros(n, int)
     g = np.zeros(n); alpha = np.zeros(n); st = {}; a65 = np.zeros(n, bool)
@@ -149,7 +149,7 @@ def simulate_ltc(p, pol, n=20000, seed=1):
         Re, Rb = draw_returns(p, n, rng)
         u_death = rng.random(n); z = rng.standard_normal(n); u_dis = rng.random(n)
         if a == p.retire:
-            a65 = alive.copy()      # 2026-11-27：alpha、g 只回傳 65 歲仍存活者
+            a65 = alive.copy()      # 2026-11-27: alpha and g are returned only for those alive at 65
         if is_dp and a == p.retire and pol.load is not None:
             alpha = np.interp(W, pol.Wg, pol.alpha); g = alpha * W / pol.F; W = (1 - alpha) * W
         gi = g if a >= p.retire else 0.0

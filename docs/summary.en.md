@@ -55,7 +55,7 @@ Other results: out-of-pocket medical costs raise the depletion rate by 7 to 11 p
 | Merton comparison | `merton_diag.py`, `merton_same_sample.py` |
 | Rerun everything | `python -X utf8 run_all.py --list` |
 
-Code comments and output labels are in Traditional Chinese; variable and function names are in English. Glossary for output labels:
+Comments and docstrings in the three core model files (`die_with_zero_model.py`, `die_with_zero_annuity.py`, `die_with_zero_ltc.py`) are in English. Comments in the experiment scripts, the printed output labels and plot titles, and the report are still in Traditional Chinese; variable and function names are in English. Glossary for output labels:
 
 | Chinese | English |
 | --- | --- |

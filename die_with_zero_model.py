@@ -1,16 +1,16 @@
 """
-Die with Zero 生命週期模型（教育／研究用途，不構成投資建議）
+Die with Zero life-cycle model (for education and research only; not investment advice)
 
-把《Die with Zero》的理念寫成可計算的模型：
-  1. 目標是一生「體驗效用」最大化，不是留下最多財富
-  2. 體驗的價值隨年齡改變（健康／體力衰退）            -> enjoyment(age)
-  3. 記憶紅利：愈早花在體驗上，後半生回報愈久          -> memory dividend
-  4. 遺產／提早給予的價值可調（b=0 即「剩零」）          -> bequest weight b
-  5. 長壽風險與市場風險要被處理（否則花到剩零不可行）    -> Gompertz 死亡率 + 隨機報酬
-單位：所有金額以「工作期年收入」為 1。報酬為實質報酬。
+Turns the ideas of 'Die with Zero' into a computable model:
+  1. The goal is to maximize lifetime 'experience utility', not to leave the most wealth
+  2. The value of experiences changes with age (health / stamina decline)   -> enjoyment(age)
+  3. Memory dividend: the earlier the spending on experiences, the longer it pays off   -> memory dividend
+  4. The value of bequests / early gifts is adjustable (b=0 means 'die with zero')   -> bequest weight b
+  5. Longevity risk and market risk must be handled (otherwise spending down to zero is infeasible)   -> Gompertz mortality + random returns
+Units: all amounts are in multiples of annual working-life income (= 1). Returns are real.
 
-方法：向後歸納（動態規劃），狀態 = (年齡, 財富)，
-      決策 = (今年消費, 股票比重)，報酬用固定隨機情境（common random numbers）。
+Method: backward induction (dynamic programming); state = (age, wealth),
+      decision = (this year's consumption, equity share); returns use fixed random scenarios (common random numbers).
 """
 import numpy as np
 from dataclasses import dataclass
@@ -19,67 +19,67 @@ from dataclasses import dataclass
 class Params:
     start: int = 30
     retire: int = 65
-    end: int = 100               # 年齡 end 時必定死亡
-    w0: float = 0.5              # 起始財富（年收入倍數）
-    income: float = 1.0          # 工作期收入
-    pension: float = 0.4         # 退休後年金／社會保險（實質、終身）
-    cmin: float = 0.25           # 最低生活保障消費
-    beta: float = 0.98           # 時間偏好
-    A: float = 2.0               # 效用位移（讓「活著」的效用為正）
-    gamma: float = 1.0           # 相對風險趨避係數（1 = log；越大越怕消費波動、越想平滑）
-    b: float = 0.0               # 遺產效用權重（0 = 剩零）
-    memory: float = 0.30         # 記憶紅利：起始年輕時體驗權重多加 30%，線性遞減到 0
-    health_mid: float = 72.0     # 享受能力衰退的中點年齡
+    end: int = 100               # death is certain at age `end`
+    w0: float = 0.5              # initial wealth (multiple of annual income)
+    income: float = 1.0          # working-life income
+    pension: float = 0.4         # post-retirement pension / social insurance (real, lifelong)
+    cmin: float = 0.25           # minimum guaranteed living consumption
+    beta: float = 0.98           # time preference (discount factor)
+    A: float = 2.0               # utility shift (makes the utility of being alive positive)
+    gamma: float = 1.0           # relative risk aversion (1 = log; larger = more averse to consumption volatility, more smoothing)
+    b: float = 0.0               # bequest utility weight (0 = die with zero)
+    memory: float = 0.30         # memory dividend: experience weight is 30% higher when young, declining linearly to 0
+    health_mid: float = 72.0     # midpoint age of the decline in enjoyment capacity
     health_scale: float = 8.0
-    health_floor: float = 0.30   # 老年享受能力下限
-    mort_mode: float = 86.0      # Gompertz 眾數（約對應台灣平均餘命附近）
+    health_floor: float = 0.30   # floor of enjoyment capacity in old age
+    mort_mode: float = 86.0      # Gompertz mode (roughly near Taiwan's life expectancy)
     mort_disp: float = 9.5
-    mu_e: float = 0.05           # 股票實質報酬（年）
+    mu_e: float = 0.05           # real equity return (annual)
     sd_e: float = 0.17
-    mu_b: float = 0.010          # 債券實質報酬
+    mu_b: float = 0.010          # real bond return
     sd_b: float = 0.05
     corr: float = 0.0
     nW: int = 160
     wmax: float = 80.0
     nC: int = 60
-    nS: int = 120                # 報酬情境數
+    nS: int = 120                # number of return scenarios
     e_grid: tuple = (0.0, 0.2, 0.4, 0.6, 0.8, 1.0)
-    exact_hist: bool = False     # True：求解時直接用全部歷史報酬等權重（不抽樣），消除求解雜訊
-    solve_seed: int = 0          # 求解時抽報酬情境的隨機種子（換種子可檢查結果是否只是雜訊）
-    surv_table: object = None   # 官方生命表：dict {年齡: 死亡機率 qx}；None = 用 Gompertz 假設
-    med_scale: float = 0.0       # 醫療自付：65 歲時的年支出（年收入倍數）；0 = 不含醫療支出
-    med_k: float = 0.03          # 65 歲後醫療自付每年成長率（假設）
-    med_work: float = 0.0        # 工作期醫療自付（年收入倍數）
-    med_sigma: float = 0.0       # 醫療自付的對數常態離散度（平均保持不變）；0 = 不含隨機衝擊
-    med_n: int = 5               # 醫療衝擊的 Gauss-Hermite 離散點數（求解用）
-    med_discrete_sim: bool = False  # True：模擬時也用離散點抽衝擊（檢驗求解／模擬一致性）
-    ltc_cost: float = 0.0        # 失能時每年照護費用（年收入倍數）；0 = 不含長照失能
-    ltc_mort: float = 2.0        # 失能者死亡危險率倍數（假設）
-    ltc_qol: float = 1.0         # 失能者享受能力倍數（1 = 只看財務影響；假設）
-    ltc_h0: float = 0.0          # 65 歲時每年失能發生機率（由 calibrate_ltc 校準）
-    ltc_k: float = 0.08          # 發生機率隨年齡的指數成長（假設）
-    house_h: float = 0.0         # 房產淨值（年收入倍數），在 house_age 歲年初一次轉成現金（縮小居住、以房養老）；0 = 無
+    exact_hist: bool = False     # True: solve using all historical returns with equal weights (no sampling), removing solver noise
+    solve_seed: int = 0          # random seed for drawing return scenarios when solving (change it to check whether results are just noise)
+    surv_table: object = None   # official life table: dict {age: death probability qx}; None = use the Gompertz assumption
+    med_scale: float = 0.0       # out-of-pocket medical cost: annual spending at 65 (multiple of income); 0 = no medical spending
+    med_k: float = 0.03          # annual growth rate of out-of-pocket medical cost after 65 (assumption)
+    med_work: float = 0.0        # out-of-pocket medical cost during working life (multiple of income)
+    med_sigma: float = 0.0       # lognormal dispersion of out-of-pocket medical cost (mean unchanged); 0 = no random shocks
+    med_n: int = 5               # number of Gauss-Hermite nodes for medical shocks (used in solving)
+    med_discrete_sim: bool = False  # True: also draw shocks from the discrete nodes in simulation (checks solve/simulate consistency)
+    ltc_cost: float = 0.0        # annual care cost when disabled (multiple of income); 0 = no LTC disability
+    ltc_mort: float = 2.0        # hazard-rate multiplier for disabled people (assumption)
+    ltc_qol: float = 1.0         # enjoyment-capacity multiplier for disabled people (1 = financial effect only; assumption)
+    ltc_h0: float = 0.0          # annual disability onset probability at 65 (calibrated by calibrate_ltc)
+    ltc_k: float = 0.08          # exponential growth of onset probability with age (assumption)
+    house_h: float = 0.0         # net housing equity (multiple of income), converted to cash all at once at the start of age house_age (downsizing / reverse mortgage); 0 = none
     house_age: int = 75
-    gift_on: bool = False        # True：在贈與窗口內每年可把比例 s 的財富贈與子女（規則 5）
-    birth_age: float = 32.0      # 子女出生時父母年齡（假設）
-    gift_c_lo: float = 26.0      # 贈與窗口：子女年齡下限（書摘要：26–35 歲）
-    gift_c_hi: float = 35.0      # 贈與窗口：子女年齡上限
-    gift_b: float = 0.3          # 贈與／遺產的利他權重 b_g（與 b 同尺度）
-    gift_boost: float = 0.5      # 子女年輕時多領到的錢價值多 boost 倍（子女 26 歲以前最大，45 歲以後為 0）；假設
+    gift_on: bool = False        # True: within the gift window, a share s of wealth can be given to children each year (rule 5)
+    birth_age: float = 32.0      # parent's age at the child's birth (assumption)
+    gift_c_lo: float = 26.0      # gift window: lower bound of child's age (book summary: 26-35)
+    gift_c_hi: float = 35.0      # gift window: upper bound of child's age
+    gift_b: float = 0.3          # altruism weight b_g for gifts / bequests (same scale as b)
+    gift_boost: float = 0.5      # money received when the child is young is worth `boost` times more (largest before the child is 26, 0 after 45); assumption
     gift_grid: tuple = (0.0, 0.05, 0.1, 0.2, 0.3, 0.5)
-    hist: object = None          # 歷史實質報酬 ndarray [n,2]=(股票毛報酬, 債券毛報酬)；None = 用對數常態假設
+    hist: object = None          # historical real returns, ndarray [n,2] = (gross equity return, gross bond return); None = use the lognormal assumption
 
 def income(p, a):
     return p.income if a < p.retire else p.pension
 
 def med_mean(p, a):
-    """年齡 a 的平均醫療自付（年收入倍數）"""
+    """Average out-of-pocket medical cost at age a (multiple of income)"""
     if p.med_scale <= 0:
         return 0.0
     return p.med_work if a < p.retire else p.med_scale * float(np.exp(p.med_k * (a - p.retire)))
 
 def med_nodes(p):
-    """醫療衝擊的離散化：倍數（平均 1）與機率"""
+    """Discretization of medical shocks: multipliers (mean 1) and probabilities"""
     if p.med_sigma <= 0:
         return np.array([1.0]), np.array([1.0])
     z, w = np.polynomial.hermite_e.hermegauss(p.med_n)
@@ -89,16 +89,16 @@ def med_nodes(p):
     return mult, w
 
 def enjoyment(p, a):
-    """享受能力 × 記憶紅利權重"""
+    """Enjoyment capacity x memory-dividend weight"""
     health = p.health_floor + (1 - p.health_floor) / (1 + np.exp((a - p.health_mid) / p.health_scale))
     mem = 1.0 + p.memory * (1 - (a - p.start) / (p.end - p.start))
     return health * mem
 
 def surv(p, a, shift=0.0):
-    """從年齡 a 活到 a+1 的機率（Gompertz）"""
+    """Probability of surviving from age a to a+1 (Gompertz)"""
     if p.surv_table is not None:
         q = min(max(p.surv_table[a], 0.0), 1.0)
-        return float((1.0 - q) ** np.exp(-shift / p.mort_disp))   # shift 年 ≈ 危險率等比例縮小
+        return float((1.0 - q) ** np.exp(-shift / p.mort_disp))   # shift years ~ hazard rate scaled down proportionally
     m = p.mort_mode + shift
     H = lambda x: np.exp((x - m) / p.mort_disp)
     return float(np.exp(-(H(a + 1) - H(a))))
@@ -112,7 +112,7 @@ def bequest(p, W):
     return p.b * np.log1p(W)
 
 def gift_phi(p, child_age):
-    """子女在 child_age 歲收到錢的價值倍數：26 歲以前 1+boost，45 歲以後 1（線性遞減）"""
+    """Value multiplier of money received by a child at age child_age: 1+boost before 26, 1 after 45 (linear decline)"""
     return 1.0 + p.gift_boost * float(np.clip((45.0 - child_age) / (45.0 - 26.0), 0.0, 1.0))
 
 def gift_window(p, a):
@@ -142,7 +142,7 @@ def solve(p):
     Wg = p.wmax * np.linspace(0, 1, p.nW) ** 2.5
     ages = np.arange(p.start, p.end)
     fr = np.linspace(0, 1, p.nC)
-    V = bequest(p, Wg)                      # 年齡 end 的價值
+    V = bequest(p, Wg)                      # value at age end
     cpol = np.zeros((len(ages), p.nW))
     epol = np.zeros((len(ages), p.nW))
     gpol = np.zeros((len(ages), p.nW))
@@ -150,7 +150,7 @@ def solve(p):
     mult, wts = med_nodes(p)
     for ia in range(len(ages) - 1, -1, -1):
         a = ages[ia]
-        X = Wg.copy() if use_med else Wg + income(p, a)    # 醫療模式：狀態是付完醫療後的手頭現金
+        X = Wg.copy() if use_med else Wg + income(p, a)    # medical mode: the state is cash on hand after paying medical costs
         avail = np.maximum(X - p.cmin, 0.0)
         c = p.cmin + fr[None, :] * avail[:, None]          # [W, C]
         S = np.maximum(X[:, None] - c, 0.0)
@@ -186,19 +186,19 @@ def solve(p):
     solve.last_gpol = gpol
     return Wg, ages, cpol, epol
 
-# ---------- 策略 ----------
+# ---------- policies ----------
 class DPPolicy:
     def __init__(self, p, name):
         self.p, self.name = p, name
         self.Wg, self.ages, self.cpol, self.epol = solve(p)
         self.gpol = solve.last_gpol
-        self.cash_state = p.med_scale > 0     # True：act 的輸入是付完醫療後的手頭現金
+        self.cash_state = p.med_scale > 0     # True: act's input is cash on hand after paying medical costs
     def act(self, a, W, st):
         ia = a - self.p.start
         return np.interp(W, self.Wg, self.cpol[ia]), np.interp(W, self.Wg, self.epol[ia])
 
 class RuleOfThumb:
-    """傳統做法：工作期存 15%，60% 股票；65 歲起每年提領 65 歲時財富的 4%（實質固定）"""
+    """Conventional approach: save 15% during working life, 60% equities; from 65 withdraw 4% of wealth at 65 each year (fixed in real terms)"""
     def __init__(self, p, name="傳統 4% 法則"):
         self.p, self.name = p, name
     def act(self, a, W, st):
@@ -213,7 +213,7 @@ class RuleOfThumb:
         c = np.maximum(np.minimum(c, X), p.cmin)
         return c, np.full_like(W, 0.6)
 
-# ---------- 模擬 ----------
+# ---------- simulation ----------
 def simulate(p, pol, n=20000, seed=1, shift=0.0):
     rng = np.random.default_rng(seed)
     W = np.full(n, p.w0); alive = np.ones(n, bool); st = {}
@@ -296,7 +296,7 @@ def main():
         q = Params(memory=mem); r = simulate(q, DPPolicy(q, "x"))
         print(f"memory={mem:.1f}  45歲前平均消費={np.nanmean(r['C'][:15]):.2f}  "
               f"65歲後平均消費={np.nanmean(r['C'][35:]):.2f}  耗盡率={r['exhausted'].mean():.1%}")
-    # 圖
+    # figures
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt

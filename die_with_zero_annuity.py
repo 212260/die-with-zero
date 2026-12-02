@@ -1,15 +1,15 @@
 """
-Die with Zero 模型 —— 加入「年金化」選項（教育／研究用途，不構成投資建議）
+Die with Zero model: adds an annuitization option (for education and research only; not investment advice)
 
-在 65 歲時，可把一部分財富（比例 alpha）一次買成終身實質年金：
-  年金年領額 g = alpha * W65 / (F * (1 + load))
-  F    = 以模型死亡率與債券報酬計算的年金現值因子（公平價格）
-  load = 保險公司的附加成本（0 = 精算公平；0.15 = 貴 15%）
-買了年金的錢，死後不留遺產，但活多久領多久，用來對沖長壽風險。
+At age 65, a share alpha of wealth can be converted at once into a lifetime real annuity:
+  annual annuity payment g = alpha * W65 / (F * (1 + load))
+  F    = annuity present-value factor from the model's mortality and bond return (fair price)
+  load = insurer's loading (0 = actuarially fair; 0.15 = 15% more expensive)
+Money spent on the annuity leaves no bequest, but pays for as long as one lives, hedging longevity risk.
 
-做法：對一組年金收入水準 g 各自解退休期（65–99 歲）動態規劃，
-      在 65 歲選擇最佳 alpha，再把結果當作 64 歲的終端價值往前解工作期。
-先決條件：die_with_zero_model.py 與本檔案放在同一資料夾。
+Method: solve the retirement-period (ages 65-99) dynamic program separately for a grid of annuity income levels g,
+      choose the best alpha at 65, then use that as the terminal value at 64 to solve the working period backward.
+Prerequisite: die_with_zero_model.py must be in the same folder as this file.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -22,10 +22,10 @@ ALPHAS = np.linspace(0, 1, 11)
 
 
 def backstep(p, a, V, Wg, Re, Rb, extra=0.0, s=None, enj=1.0, care=0.0, bonus=0.0):
-    """s：覆寫存活機率（失能者較低）；enj：享受倍數；care：當年長照照護費用（從手頭現金扣）"""
+    """s: override survival probability (lower for disabled); enj: enjoyment multiplier; care: this year's LTC care cost (deducted from cash on hand)"""
     fr = np.linspace(0, 1, p.nC)
     use_med = p.med_scale > 0
-    X = Wg.copy() if use_med else Wg + income(p, a) + extra      # 醫療模式：狀態是付完醫療後的手頭現金
+    X = Wg.copy() if use_med else Wg + income(p, a) + extra      # medical mode: the state is cash on hand after paying medical costs
     avail = np.maximum(X - p.cmin, 0.0)
     c = p.cmin + fr[None, :] * avail[:, None]
     S = np.maximum(X[:, None] - c, 0.0)
@@ -52,7 +52,7 @@ def backstep(p, a, V, Wg, Re, Rb, extra=0.0, s=None, enj=1.0, care=0.0, bonus=0.
 
 
 def annuity_factor(p, load):
-    # 折現率：有歷史報酬時用樣本債券平均（毛報酬−1），否則用 Params.mu_b（2026-11-26 修正：先前一律用預設 mu_b=1%）
+    # discount rate: with historical returns use the sample bond mean (gross return - 1), otherwise Params.mu_b (fixed 2026-11-26: previously always used the default mu_b=1%)
     mb = float(p.hist[:, 1].mean() - 1) if getattr(p, "hist", None) is not None else p.mu_b
     F, surv_cum = 0.0, 1.0
     for k, a in enumerate(range(p.retire, p.end)):
@@ -72,7 +72,7 @@ class AnnuityPolicy:
         Wg = p.wmax * np.linspace(0, 1, p.nW) ** 2.5
         self.Wg = Wg
         nR = p.end - p.retire
-        # 退休期：每個 g 各解一次
+        # retirement period: solve once for each g
         self.Vr, self.cr, self.er = [], [], []
         for g in G_GRID:
             V = bequest(p, Wg)
@@ -81,7 +81,7 @@ class AnnuityPolicy:
                 V, cp[a - p.retire], ep[a - p.retire] = backstep(p, a, V, Wg, Re, Rb, extra=g)
             self.Vr.append(V); self.cr.append(cp); self.er.append(ep)
         self.Vr = np.array(self.Vr)
-        # 65 歲選 alpha
+        # choose alpha at 65
         self.F = annuity_factor(p, load)
         best = np.full(p.nW, -np.inf); self.alpha = np.zeros(p.nW)
         for al in ALPHAS:
@@ -95,7 +95,7 @@ class AnnuityPolicy:
             upd = v > best + 1e-12
             best = np.where(upd, v, best); self.alpha = np.where(upd, al, self.alpha)
         self.Vann = best
-        # 工作期
+        # working period
         nA = p.retire - p.start
         self.cw = np.zeros((nA, p.nW)); self.ew = np.zeros((nA, p.nW))
         V = self.Vann
@@ -123,7 +123,7 @@ class AnnuityPolicy:
 
 
 def simulate_ann(p, pol, n=20000, seed=1, shift=0.0):
-    """與 simulate 相同的隨機數；65 歲時依 pol 買年金"""
+    """Same random numbers as simulate; buys the annuity at 65 according to pol"""
     rng = np.random.default_rng(seed)
     W = np.full(n, p.w0); alive = np.ones(n, bool)
     g = np.zeros(n); alpha = np.zeros(n); a65 = np.zeros(n, bool)
@@ -133,7 +133,7 @@ def simulate_ann(p, pol, n=20000, seed=1, shift=0.0):
         Re, Rb = draw_returns(p, n, rng)
         u_death = rng.random(n)
         if a == p.retire:
-            a65 = alive.copy()      # 2026-11-27：alpha、g 只回傳 65 歲仍存活者（先前連同未活到 65 歲者的 0 一起平均，低估年金化比例約 12%）
+            a65 = alive.copy()      # 2026-11-27: alpha and g are returned only for those alive at 65 (previously averaged together with the 0s of those who did not reach 65, understating the annuitization share by about 12%)
             alpha = np.interp(W, pol.Wg, pol.alpha)
             g = alpha * W / pol.F
             W = (1 - alpha) * W
@@ -197,13 +197,13 @@ def main():
     print("\n== 壓力：實際多活 5 年（定價仍用原死亡率）==")
     for k, r in stress.items():
         stats(k, r, base)
-    # 分年齡中位數消費
+    # median consumption by age
     print("\n== 分年齡中位數消費 ==")
     ages = [45, 55, 65, 75, 85, 95]
     print("年齡                " + "  ".join(f"{a:>5}" for a in ages))
     for k, r in sims.items():
         print(f"{k:<20}" + "  ".join(f"{np.nanmedian(r['C'][a - base.start]):5.2f}" for a in ages))
-    # 圖
+    # figures
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
