@@ -22,7 +22,7 @@ This project turns the idea in Bill Perkins' *Die with Zero* into a computable m
 
 ## Main findings
 
-Full report: [docs/report.md](docs/report.md) (IMRaD format; written in Traditional Chinese). The summary below is indicative; numbers and conditions are as stated in the report.
+Full report: [docs/report.md](docs/report.md) (IMRaD format; written in Traditional Chinese). English readers: start with [docs/summary.en.md](docs/summary.en.md) (model, calibration, findings, glossary of Chinese output labels). The summary below is indicative; numbers and conditions are as stated in the report.
 
 The book's claim holds "conditionally". Under a global sensitivity analysis (150 random parameter draws) the findings fall into three tiers:
 
