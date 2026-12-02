@@ -23,7 +23,7 @@ jobs:
           python -X utf8 run_all.py --all --dry-run
       - name: Rerun fast scripts and compare with committed outputs
         run: |
-          python -X utf8 run_all.py --only ltc_age_check,merton_same_sample,baseline_check --compare | tee compare.log
+          python -X utf8 run_all.py --only ltc_age_check,merton_same_sample,baseline_check,safety_net,check_code_issues,gap_metric --compare | tee compare.log
           python - <<'PY'
           import re, sys
           bad = []

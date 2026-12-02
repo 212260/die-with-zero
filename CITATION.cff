@@ -4,7 +4,7 @@ title: "Die with Zero Life-Cycle Model (Taiwan Calibration)"
 type: software
 authors:
   - name: "Die with Zero research"
-version: 0.1.3
+version: 0.2.0
 date-released: 2026-12-02
 license: MIT
 repository-code: "https://github.com/212260/die-with-zero"
