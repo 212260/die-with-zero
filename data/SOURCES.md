@@ -32,13 +32,17 @@
 | `jst/JSTdatasetR6.dta` | 是（原檔） | Jordà-Schularick-Taylor Macrohistory Database，版本 R.6，來源 https://www.macrohistory.net/database/ ，授權 CC BY-NC-SA 4.0。限非商業用途；須標示來源與授權、註明是否修改；改作版須以相同授權分享。本檔未修改。 |
 | `twse_taiex_tr_monthly.csv` | **否**（已排除，`.gitignore`） | 證交所網站條款要求轉載須事先取得同意，故不隨 repo 散布。重建方法見下。 |
 | `long_real_returns.csv` | 是（衍生） | 由 `build_long_returns.py` 用上述資料與主計總處 CPI、央行利率算出的年度實質報酬（衍生結果，非原始報價）。 |
-| 內政部生命表、主計總處 CPI 與家庭收支、央行利率 | 是 | 政府機關公開統計。未逐一確認各自的開放授權條款，再使用前請自行確認，並保留出處。 |
+| 主計總處 CPI、家庭收支 | 是 | 主計總處「政府網站資料開放宣告」（https://www.dgbas.gov.tw/cp.aspx?n=3605 ，2026-12-02 查閱）：著作權範圍採政府資料開放授權條款-第1版，可再製、改作、公開傳輸，使用時須註明出處；不含專利、商標、機關標誌，個資另依個資法，經特別聲明須同意者不在範圍內。 |
+| 央行利率 | 是 | 央行「政府網站資料開放宣告」（https://www.cbc.gov.tw/tw/cp-307-36676-DE020-1.html ，2026-12-02 經搜尋結果摘要確認，未讀全文）：同樣採第1版，須註明出處。原始利率資料來源為櫃買中心，其條款未另查。 |
+| 內政部生命表 | 是 | 內政部「政府網站資料開放宣告」（https://www.moi.gov.tw/cp.aspx?n=10954 ，2026-12-02 查閱）：無償、非專屬、得再授權，無須另取得授權，使用時須註明出處；頁面未寫「第1版」名稱，範圍限制與主計總處相同。 |
+
+以上三項合計皆為「須註明出處」的開放利用，本 repo 已在上表與各檔來源欄保留出處。授權條款正式全文未另行逐字核對。
 
 ### 重建 `twse_taiex_tr_monthly.csv`
 
 1. 從證交所 API 逐月下載「發行量加權股價報酬指數」JSON，存成 `twrr_YYYYMM.json`（來源與端點見上表；請遵守證交所網站條款，勿高頻自動抓取）。
 2. 執行 `python -X utf8 build_twse_csv.py <JSON 資料夾> data/twse_taiex_tr_monthly.csv`。
-3. 缺這個檔時，`build_long_returns.py` 與 `calibrate_real.py` 無法重跑；其他腳本不受影響。
+3. 缺這個檔時，`build_long_returns`、`test_gamma_health`、`test_annuity_load`、`book_claims_test`、`med_rerun`、`test_ltc`、`diag_ushape`、`diag_cmin`、`diag_med_ushape`、`convergence` 共 10 個腳本無法重跑。
 
 ### JST 引用
 
