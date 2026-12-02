@@ -5,8 +5,8 @@
 ## 環境
 
 - Python 3.13.5（Windows 11），套件版本見 `requirements.txt`（numpy 2.2.6、scipy 1.17.1、pandas 2.3.3、matplotlib 3.10.0）。
-- 模擬使用固定隨機種子；同一程式、同一套件版本下，重跑應得到逐行相同的輸出（已實測 `gap_metric.py`、`geo_block.py`、`annuity_stress.py`、`safety_net.py`、`sens_global_ce.py`、`baseline_check.py`，輸出逐行全部相同；其餘腳本尚未逐一重跑驗證）。換套件版本可能造成末位數差異。
-- 多進程腳本（`sens_global.py`、`safety_net.py` 等）會吃滿 CPU；`merton_diag.py` 的最密格點設定需要約 19 GiB 記憶體，在一般機器會失敗（報告 3.20 已註明）。
+- 模擬使用固定隨機種子；同一程式、同一套件版本下，重跑應得到逐行相同的輸出（見下方「乾淨環境完整重跑結果」）。換套件版本可能造成末位數差異。
+- 多進程腳本（`sens_global.py`、`safety_net.py` 等）會吃滿 CPU；`merton_diag.py` 原第 5 組設定 `(101, 20000, 320, 400)` 需約 19 GiB，已自腳本移除（腳本內有註解），現為 4 組。
 
 ## 一鍵重跑
 
@@ -59,13 +59,23 @@ python -X utf8 run_all.py --all --compare            # 全部重跑並與現行�
 | `review_checks.py` | 3.19 | `run_review_checks.txt` |  |
 | `check_code_issues.py` | 3.19 | `run_code_issues.txt` |  |
 | `geo_block.py` | 3.20 | `run_geo_block.txt` |  |
-| `merton_diag.py` | 3.20 | `run_merton_diag.txt` | 第五組設定會因記憶體不足失敗（見報告 3.20） |
+| `merton_diag.py` | 3.20 | `run_merton_diag.txt` | 第 5 組設定已移除（需約 19 GiB）；輸出為 4 組設定 |
 | `merton_same_sample.py` | 3.20 | `run_merton_same_sample.txt` | 補算 merton_diag 的「同一抽樣最佳比重」欄（原欄有符號錯誤） |
 | `annuity_stress.py` | 3.21 | `run_annuity_stress.txt` |  |
 | `safety_net.py` | 3.22 | `run_safety_net.txt` |  |
 | `multiseed.py` | 3.1,3.11 | `run_multiseed_exact_fixalpha.txt` | manual:輸出依腳本內 NS、EXACT 常數而異，需手動切換 |
 | `sens_global_seed.py` | 3.14,3.19 | `run_sens_global_seed101_fixalpha.txt` | manual:種子在腳本內 SEED 常數，需手動改 |
 | `tw_age_table.py` | 2.2 | `run_tw_age_table_output.txt` | manual:需要外部原始檔作為參數 |
+
+## 乾淨環境完整重跑結果（2026-12-02）
+
+全新 clone、新 venv（requirements.txt 版本），`run_all.py --all --compare` 共 38 個登記腳本（3 個 manual 除外）：
+
+- 逐行相同：其餘腳本（含 `geo_block`、`annuity_stress`、`safety_net`、`sens_global_ce`、`gap_metric`、`baseline_check` 等）。
+- 僅行序（多進程）或計時不同、排序後內容相同：`med_rerun`、`jst_returns`、`test_ltc`。
+- 內容不同：`convergence` 的 C 組（年金化比例）行。舊輸出檔為年金折現率修正前所跑，已以重跑結果取代；報告 3.11 引用的耗盡率與福利差（A、B 組）未變，年金化比例取自 `multiseed` 的 `run_multiseed_nS1500_fixalpha.txt`。
+- `merton_diag`：現行 4 組設定的輸出已重產並取代舊檔（舊檔含第 5 組失敗訊息與本機路徑）。`num_validation` 輸出同樣已更新。其牆鐘時間（約 35000 秒）不可靠，不代表實際計算量。
+- 需 `data/twse_taiex_tr_monthly.csv`（不隨 repo 散布）的 10 個腳本：`build_long_returns`、`test_gamma_health`、`test_annuity_load`、`book_claims_test`、`med_rerun`、`test_ltc`、`diag_ushape`、`diag_cmin`、`diag_med_ushape`、`convergence`。補上 CSV 後全部可重跑，結果如上。
 
 ## 無法一鍵重現的項目
 

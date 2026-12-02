@@ -44,8 +44,8 @@ python -X utf8 run_all.py --chapter 3.20      # 只跑一章（較快）
 - 全部重跑要數小時，多進程腳本會吃滿 CPU；`merton_diag.py` 最密格點需約 19 GiB 記憶體。
 - 輸出寫到 `rerun_out/`，不覆蓋既有的 `run_*.txt`。
 - 重現性細節、無法一鍵重現的項目：[REPRODUCE.md](REPRODUCE.md)。
-- **尚未完整重跑驗證**。2026-12-01 從 GitHub 全新 clone、新 venv（套件版本同 `requirements.txt`）重跑報告 3.20 的 `geo_block`、`merton_same_sample`，輸出與 repo 內現行檔逐行相同（`merton_diag` 因記憶體需求未跑）；先前在原工作環境另實測 `gap_metric`、`geo_block`、`annuity_stress`、`safety_net`、`sens_global_ce`、`baseline_check` 逐行相同。其餘腳本尚未逐一驗證。
-- 缺少 `data/twse_taiex_tr_monthly.csv` 時，只有 `build_long_returns.py` 與 `calibrate_real.py` 無法重跑。
+- **重跑驗證**：2026-12-02 在全新 clone＋新 venv（套件版本同 `requirements.txt`）重跑 38 個登記腳本並與 repo 內輸出比對。其餘腳本逐行相同，或僅多進程行序／計時不同；`convergence` 的「C 組」年金化比例行與舊輸出不同（舊檔為年金折現率修正前，已用重跑結果取代；報告 3.11 引用的耗盡率與福利差不受影響）；`merton_diag` 因第 5 組設定已移除（需約 19 GiB），輸出已重產。細節見 [REPRODUCE.md](REPRODUCE.md)。
+- 缺少 `data/twse_taiex_tr_monthly.csv` 時，下列 10 個腳本無法重跑：`build_long_returns`、`test_gamma_health`、`test_annuity_load`、`book_claims_test`、`med_rerun`、`test_ltc`、`diag_ushape`、`diag_cmin`、`diag_med_ushape`、`convergence`。
 
 ## 哪些輸出檔算數
 
@@ -60,7 +60,7 @@ python -X utf8 run_all.py --chapter 3.20      # 只跑一章（較快）
 - **程式碼與原創文字**：MIT，見 [LICENSE](LICENSE)。
 - **`data/` 內資料**來自內政部、主計總處、中央銀行與 JST Macrohistory Database，各有自己的使用條款，**不在 MIT 範圍內**。
   - JST（`data/jst/JSTdatasetR6.dta`）：CC BY-NC-SA 4.0，限非商業用途，須標示來源；引用格式見 [data/SOURCES.md](data/SOURCES.md)。
-  - 臺灣證券交易所報酬指數：**不隨 repo 散布**（轉載需證交所同意）。`build_long_returns.py`、`calibrate_real.py` 需要的 `data/twse_taiex_tr_monthly.csv` 請依 [data/SOURCES.md](data/SOURCES.md) 自行重建；其他腳本不受影響。
+  - 臺灣證券交易所報酬指數：**不隨 repo 散布**（轉載需證交所同意）。`data/twse_taiex_tr_monthly.csv` 請依 [data/SOURCES.md](data/SOURCES.md) 自行重建；約 10 個腳本依賴它（清單見上）。
   - 來源與取得日見 [data/SOURCES.md](data/SOURCES.md)。使用或再散布前請自行確認各來源條款。
 
 ## 已知限制
@@ -70,5 +70,5 @@ python -X utf8 run_all.py --chapter 3.20      # 只跑一章（較快）
 - 結論對風險趨避係數、折現率、報酬水準等參數敏感，不要只看基準情境。
 - 債券實質報酬只算票息（前一年底十年期公債殖利率減當年 CPI），不含價格波動，會低估債券風險。
 - 兩個單一數字（勞保老年年金平均月給付、人均全年總薪資）由媒體報導轉述，未讀原始檔；醫療自付的年齡分布與成長率是假設，不是官方數據。
-- `merton_diag.py` 最密格點設定會因記憶體不足失敗；原「同一抽樣最佳比重」欄有符號錯誤，已由 `merton_same_sample.py` 補算。
+- `merton_diag.py` 最密格點設定（需約 19 GiB）已自腳本移除，現為 4 組設定；原「同一抽樣最佳比重」欄有符號錯誤，已由 `merton_same_sample.py` 補算。
 - 未經外部同儕審查。
