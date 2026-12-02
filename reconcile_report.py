@@ -1,5 +1,5 @@
-"""報告數字自動對帳：把報告文字裡的百分比／小數逐一對照 run_*.txt 輸出檔；對不上的列出（依章節）。
-用法：python -X utf8 reconcile_report.py report_export.txt"""
+"""Automatic reconciliation of report numbers: check each percentage / decimal in the report text against the run_*.txt output files; list the ones that do not match (by section).
+Usage: python -X utf8 reconcile_report.py report_export.txt"""
 import re, sys, glob
 rep = open(sys.argv[1], encoding="utf8").read()
 corp = []
@@ -12,7 +12,7 @@ for t in corp:
 arr = sorted({abs(x) for x in nums})
 import bisect
 def has(v, d):
-    # 輸出檔有沒有任何數 c 使 round(c,d)==v（也試 c*100，因為輸出可能是小數）
+    # does any number c in the output files satisfy round(c,d)==v (also try c*100, since outputs may be decimals)
     h = 0.5 * 10 ** (-d) + 1e-9
     for scale in (1, 100):
         lo = bisect.bisect_left(arr, (v - h) / scale); hi = bisect.bisect_right(arr, (v + h) / scale)
@@ -27,9 +27,9 @@ for line in rep.split("\n"):
     if m and len(line) < 60: sec = line.strip()
     for m in re.finditer(r"(?<![\d.])([-+]?\d+(?:\.\d+)?)\s*(%|個百分點)?", strip_refs(line)):
         s, unit = m.group(1), m.group(2)
-        if s.lstrip("+-") in allow: skipped += 1; continue      # 白名單（外部輸入、推導值、章節編號）
+        if s.lstrip("+-") in allow: skipped += 1; continue      # allow list (external inputs, derived values, section numbers)
         d = len(s.split(".")[1]) if "." in s else 0
-        if d == 0 and not unit: continue          # 純整數（年齡、年數）跳過
+        if d == 0 and not unit: continue          # skip pure integers (ages, years)
         if d == 0 and abs(float(s)) < 2: continue
         v = abs(float(s)); tot += 1
         if has(v, d): ok += 1

@@ -1,6 +1,6 @@
-"""Merton 診斷補充：求解器用的同一組抽樣（solve_seed=0、nS 組報酬）下，單期最佳股票比重（gamma=2）。
-merton_diag.py 原本印的「同一抽樣的最佳比重」欄有符號錯誤（gamma>1 時應取 argmin E[R^(1-gamma)]，即 argmax E[R^(1-gamma)]/(1-gamma)），全為 0.000；
-這支腳本只算這一欄（不解 DP，數秒完成）。教育／研究用途。"""
+"""Merton diagnosis supplement: the single-period optimal equity share (gamma=2) on the same sample the solver uses (solve_seed=0, nS sets of returns).
+The "optimal share on the same sample" column printed by merton_diag.py had a sign error (for gamma>1 one should take argmin E[R^(1-gamma)], i.e. argmax E[R^(1-gamma)]/(1-gamma)) and was all 0.000;
+this script only computes that column (no DP solve; finishes in seconds). For education and research."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np

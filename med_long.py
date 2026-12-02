@@ -1,7 +1,7 @@
 """
-用 54 年樣本（1972–2025）重跑醫療自付情境（精確求解）。教育／研究用途，不構成投資建議。
-股票水準：原始（算術平均 17.9%、標準差 40%）與平移到 5%（算術平均）。
-醫療情境同 med_rerun.py：無醫療／官方平均／加隨機（sigma=1）／自付加倍。
+Rerun the out-of-pocket medical scenarios with the 54-year sample (1972-2025) (exact solve). For education and research only; not investment advice.
+Equity levels: raw (arithmetic mean 17.9%, standard deviation 40%) and shifted to 5% (arithmetic mean).
+Medical scenarios as in med_rerun.py: no medical / official average / add randomness (sigma=1) / doubled out-of-pocket.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

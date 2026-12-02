@@ -1,4 +1,4 @@
-"""代碼審查員指出：年金定價折現率用 Params.mu_b 預設 1%，沒有跟歷史債券報酬一致。補測：把 mu_b 設成樣本債券平均後，年金化比例變多少。22 年樣本、股票 5%、無醫療、下限 0.3。"""
+"""The code reviewer pointed out: the annuity pricing discount rate uses the Params.mu_b default of 1%, inconsistent with historical bond returns. Follow-up test: how much the annuitization share changes after mu_b is set to the sample bond mean. 22-year sample, equity 5%, no medical cost, floor 0.3."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from concurrent.futures import ProcessPoolExecutor

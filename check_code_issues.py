@@ -1,9 +1,9 @@
-"""程式問題查證（委員會 2026-11-30 代碼審查員的疑點）。教育／研究用途，不構成投資建議。22 年樣本、股票 5%、官方平均醫療、精確求解。
-  A. 求解／模擬對帳：模擬平均福利（含遺產效用）是否等於 DP 的 V(w0)。b>0 時含遺產效用（bq_u 已於 2026-11-30 修正為多折一期）。
-  B. wmax 觸頂：模擬中財富超過格點上限 wmax 的人年比例。
-  C. G_GRID 上限 2.0：65 歲買年金後年領額 g 超過 2.0 的比例；把 G_GRID 延伸到 3、5 後年金化比例與耗盡率變多少。
-  D. 消費格解析度：nC=60 對 180 的 V(w0) 與模擬結果差。
-  E. 長照年金定價：F 用健康死亡率，對照 65 歲同期群（含失能者較高死亡率）的公平價 F。
+"""Code-issue checks (concerns raised by the committee's code reviewer on 2026-11-30). For education and research only; not investment advice. 22-year sample, equity 5%, official average medical cost, exact solve.
+  A. Solve/simulate reconciliation: does the simulated average welfare (including bequest utility) equal the DP's V(w0)? With b>0 it includes bequest utility (bq_u was fixed on 2026-11-30 to discount one extra period).
+  B. wmax hitting the cap: the share of person-years in the simulation with wealth above the grid cap wmax.
+  C. G_GRID cap of 2.0: the share with annual annuity payment g above 2.0 after buying at 65; how much the annuitization share and depletion rate change when G_GRID is extended to 3 and 5.
+  D. Consumption-grid resolution: V(w0) and simulation differences between nC=60 and 180.
+  E. LTC annuity pricing: F uses healthy-person mortality; compare with the fair F of the cohort at 65 (including the higher mortality of the disabled).
 """
 import os, sys, inspect
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -15,7 +15,7 @@ import die_with_zero_annuity as ann
 import die_with_zero_ltc as ltc
 import num_validation as nv
 
-# 讓 solve 把 V 留下來（只在本檔使用，不改原檔）
+# Have solve keep V (used only in this file; the original file is not modified)
 _src = inspect.getsource(M.solve).replace("solve.last_gpol = gpol", "solve.last_gpol = gpol; solve.last_V = V")
 exec(_src, M.__dict__)
 
@@ -32,7 +32,7 @@ def job_A(a):
     p = replace(nv.base(), gamma=g, b=b, nC=nC)
     V0, r, _ = V0_and_sim(p)
     beta = p.beta
-    bq = r["bq_u"].mean()          # 模型已改為多折一期（beta ** (death_age - start + 1)）
+    bq = r["bq_u"].mean()          # the model now discounts one extra period (beta ** (death_age - start + 1))
     w = r["welfare"].mean()
     se = r["welfare"].std() / np.sqrt(len(r["welfare"]))
     return ("A", a, dict(V0=V0, welfare=w, se=se, bq=bq, tot=w + bq))

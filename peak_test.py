@@ -1,7 +1,7 @@
 """
-書中規則 8：最佳淨資產高峰在 45–60 歲。檢驗模型的淨資產高峰何時出現，並看它對退休年齡、年金替代率、
-收入成長（工作期收入隨年齡成長）的假設有多敏感。精確求解，22 年樣本，官方平均醫療。教育／研究用途，不構成投資建議。
-注意：income 在模型中是固定值；收入成長用「工作期收入乘 (1+g)^(年齡-30)」近似，需要改 income()，這裡用 income_g 參數。
+Book Rule 8: the optimal net-worth peak is at ages 45-60. Test when the model's net-worth peak occurs, and how sensitive it is to assumptions about the retirement age, annuity replacement rate,
+and income growth (working-life income grows with age). Exact solve, 22-year sample, official average medical cost. For education and research only; not investment advice.
+Note: income is a fixed value in the model; income growth is approximated by "working-life income x (1+g)^(age-30)", which requires changing income(); the income_g parameter is used here.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -31,7 +31,7 @@ def make(level, retire, pension, gamma):
 def job(a):
     level, retire, pension, gamma, g = a
     G["g"] = g
-    M.income = patched_income           # 本行程內覆寫
+    M.income = patched_income           # overridden within this process only
     import die_with_zero_annuity as A
     A.income = patched_income
     p = make(level, retire, pension, gamma)
@@ -40,7 +40,7 @@ def job(a):
     ages = np.arange(p.start, p.end)
     w = np.nanmedian(r["W"], axis=1); cmed = np.nanmedian(r["C"], axis=1)
     inc = np.array([patched_income(p, x) for x in ages])
-    # 花的比賺的多：消費 > 當年收入 的第一個年齡（中位數）
+    # spending more than earning: the first age (median) at which consumption > this year's income
     over = [int(x) for x, c_, i_ in zip(ages, cmed, inc) if x >= 35 and c_ > i_ + 1e-9]
     return dict(key=a, wpeak=int(ages[np.nanargmax(w)]), wmax=float(np.nanmax(w)), cpeak=int(ages[np.nanargmax(cmed)]),
                 first_over=over[0] if over else None, ex=float(r["exhausted"].mean()))

@@ -1,10 +1,10 @@
 """
-缺口指標：付完醫療（與長照）後，手頭資源連最低生活消費 cmin 都付不起的缺口。教育／研究用途，不構成投資建議。
-原本這部分由安全網或家人「靜默吸收」，耗盡率看不到；這裡量化：
-  有缺口的人占比、缺口總額的平均／P90（年收入倍數）、有缺口的存活年數占比。
-缺口 = max(cmin - (財富 + 當年收入 + 年金 - 醫療 - 照護), 0)，逐年加總（未折現）。
-情境：無醫療、官方平均醫療、官方醫療＋sigma=1、官方醫療＋長照（官方自付 0.160、外看全額 0.331）。
-精確求解、剩零策略、年金替代率 0.30。
+Shortfall metric: after paying medical (and LTC) costs, the shortfall by which resources on hand cannot even pay the minimum living consumption cmin. For education and research only; not investment advice.
+This part used to be "silently absorbed" by the safety net or family and was invisible in the depletion rate; here it is quantified:
+  the share of people with a shortfall, the mean / P90 of the total shortfall (multiple of annual income), and the share of surviving years with a shortfall.
+Shortfall = max(cmin - (wealth + this year's income + annuity - medical - care), 0), summed year by year (undiscounted).
+Scenarios: no medical cost, official average medical cost, official medical + sigma=1, official medical + LTC (official out-of-pocket 0.160, full cost of hired caregiver 0.331).
+Exact solve, die-with-zero policy, annuity replacement rate 0.30.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

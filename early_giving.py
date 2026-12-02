@@ -1,13 +1,13 @@
 """
-書中規則 5「提早給子女」的檢驗（精確求解）。教育／研究用途，不構成投資建議。
+Test of book Rule 5, "give to children early" (exact solve). For education and research only; not investment advice.
 
-設定：
-  父母有利他動機：遺產與贈與的效用 = b × 子女價值倍數 × log(1 + 金額)；b = gift_b，遺產權重 p.b 設成同一個數，才公平。
-  子女出生時父母 32 歲（假設）；贈與窗口為子女 26–35 歲，即父母 58–67 歲，窗口內每年可把 0/5/10/20/30/50% 的財富贈與。
-  子女價值倍數 phi：子女 26 歲以前 1+boost，45 歲以後 1（假設，boost 是關鍵未知數）；遺產視為 phi=1（假設遺產多半在子女 45 歲以後才到）。
-比較：
-  只留遺產（gift_on=False） vs 可提早贈與（gift_on=True）。福利 = 自己消費效用 + 遺產效用 + 贈與效用（折現）。
-重點：提早給要有「子女多領到的錢更值錢」（boost>0）才划算；找出臨界值。
+Setup:
+  Parents are altruistic: utility of bequests and gifts = b x child-value multiplier x log(1 + amount); b = gift_b, and the bequest weight p.b is set to the same number to be fair.
+  Parents are 32 at the child's birth (assumption); the gift window is when the child is 26-35, i.e. parents 58-67; within the window each year 0/5/10/20/30/50% of wealth can be given.
+  Child-value multiplier phi: 1+boost before the child is 26, 1 after 45 (assumption; boost is the key unknown); bequests are treated as phi=1 (assumes bequests mostly arrive after the child is 45).
+Comparison:
+  Bequest only (gift_on=False) vs early gifts allowed (gift_on=True). Welfare = own consumption utility + bequest utility + gift utility (discounted).
+Key point: early giving only pays off if "money is worth more to a child who receives it young" (boost>0); find the threshold.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

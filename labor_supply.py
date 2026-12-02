@@ -1,7 +1,7 @@
 """
-加入勞動供給後，檢驗書中規則 8（淨資產高峰在 45–60 歲）。精確求解，22 年樣本，官方平均醫療。教育／研究用途，不構成投資建議。
-比較：彈性（每年可選全職／半職／退休）與固定 65 歲退休（同樣有自由時間代價 lam）。
-lam = 全職工作時享受能力的折扣（假設）；0 = 自由時間沒有價值。
+Tests book Rule 8 (net-worth peak at ages 45-60) after adding labor supply. Exact solve, 22-year sample, official average medical cost. For education and research only; not investment advice.
+Comparison: flexible (choose full-time / part-time / retired each year) versus fixed retirement at 65 (with the same free-time cost lam).
+lam = discount on enjoyment capacity while working full-time (assumption); 0 = free time has no value.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

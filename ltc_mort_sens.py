@@ -1,7 +1,7 @@
 """
-長照失能：失能者死亡危險率放大倍數（1、2、3）的敏感度（精確求解）。教育／研究用途，不構成投資建議。
-每個倍數都重新校準失能發生機率，讓 65 歲以上平均失能率仍是官方的 16.47%（倍數越高，失能者活得越短，需要更高的發生機率才能維持同樣的失能率）。
-醫療自付為官方平均（sigma=0）。情境：官方自付（0.160）、外看全額（0.331）。樣本：22 年、54 年。
+LTC disability: sensitivity to the multiplier on the disabled's mortality hazard (1, 2, 3) (exact solve). For education and research only; not investment advice.
+Each multiplier recalibrates the disability onset probability so that the average disability rate at 65+ is still the official 16.47% (the higher the multiplier, the shorter the disabled live, and the higher the onset probability needed to keep the same disability rate).
+Out-of-pocket medical cost is the official average (sigma=0). Scenarios: official out-of-pocket (0.160), full cost of hired caregiver (0.331). Samples: 22 years, 54 years.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

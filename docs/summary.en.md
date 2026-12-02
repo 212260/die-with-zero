@@ -1,6 +1,6 @@
 # English summary for reviewers
 
-This page is for readers who do not read Traditional Chinese. It summarizes the model, the calibration, the findings and where to look in the code. **The authoritative text is the Chinese report ([report.md](report.md)); the numbers below are taken from it and from the `run_*.txt` outputs.** The report has not been externally reviewed. For research and teaching only; not investment, insurance or retirement-planning advice.
+This page is for readers who do not read Traditional Chinese. It summarizes the model, the calibration, the findings and where to look in the code. **The authoritative text is the Chinese report ([report.zh-TW.md](report.zh-TW.md)); an English translation is in [report.md](report.md); the numbers below are taken from it and from the `run_*.txt` outputs.** The report has not been externally reviewed. For research and teaching only; not investment, insurance or retirement-planning advice.
 
 ## 1. Question
 

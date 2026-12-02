@@ -1,5 +1,5 @@
-"""房產作為晚年流動性（示範性）：house_age 歲年初把房產淨值 H（年收入倍數）轉成現金。H 與轉換年齡都是假設，沒有臺灣年齡別房產資料。
-精確求解、22 年樣本、股票平移到 5%、官方平均醫療、gamma=1。看剩零策略的耗盡率、缺口。教育／研究用途。"""
+"""Housing as late-life liquidity (illustrative): at the start of age house_age, net housing equity H (multiple of annual income) is converted into cash. H and the conversion age are both assumptions; there are no Taiwan age-specific housing data.
+Exact solve, 22-year sample, equity shifted to 5%, official average medical cost, gamma=1. Look at the depletion rate and shortfall of the die-with-zero policy. For education and research."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from concurrent.futures import ProcessPoolExecutor

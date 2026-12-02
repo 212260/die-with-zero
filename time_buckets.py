@@ -1,8 +1,8 @@
 """
-書中規則 7「時間桶」的檢驗（精確求解，醫療自付為官方平均）。教育／研究用途，不構成投資建議。
-比較：沒有時間桶（mu=0）與每 L 年一個一次性體驗（L=5、10、20；K 與體驗效用隨 L 等比例縮放）。
-體驗價值倍數 mu：mu=1 約等於「體驗每一元的價值是年收入水準下一般消費的 2.5 倍」（log 效用下多花 0.5 倍年收入約多 0.405 效用，體驗 K=0.5 的效用為 mu×享受權重），
-這是假設，沒有資料可校準，所以測 0.5、1、2。
+Test of book Rule 7, "time buckets" (exact solve, out-of-pocket medical cost at the official average). For education and research only; not investment advice.
+Comparison: no time buckets (mu=0) versus a one-off experience every L years (L=5, 10, 20; K and experience utility scale in proportion to L).
+Experience value multiplier mu: mu=1 is about "each unit of experience is worth 2.5 times ordinary consumption at the annual income level" (under log utility, spending an extra 0.5 of annual income adds about 0.405 utility, and the utility of an experience with K=0.5 is mu x enjoyment weight),
+this is an assumption with no data to calibrate it, so 0.5, 1 and 2 are tested.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

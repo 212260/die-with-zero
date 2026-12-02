@@ -1,7 +1,7 @@
 """
-書中規則 2「記憶紅利，越早越好」的檢驗：改變記憶紅利權重 memory（年輕時體驗權重多加的比例，線性遞減到 0），
-看消費路徑、花錢高峰與耗盡率怎麼變（精確求解，22 年樣本，股票 5%，無醫療，年金替代率 0.30）。
-福利在不同 memory 之間不可比（權重變了），所以只看行為指標。教育／研究用途，不構成投資建議。
+Test of book Rule 2, "memory dividend: the earlier the better": vary the memory-dividend weight `memory` (the extra weight on experiences when young, declining linearly to 0),
+and see how the consumption path, spending peak and depletion rate change (exact solve, 22-year sample, equity 5%, no medical cost, annuity replacement rate 0.30).
+Welfare is not comparable across different `memory` values (the weights change), so only behavioral indicators are examined. For education and research only; not investment advice.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

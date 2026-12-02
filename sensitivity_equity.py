@@ -1,6 +1,6 @@
 """
-敏感度：把官方樣本的股票實質報酬平均「平移」到不同水準（保留波動、厚尾、與債券的相關性），
-看「剩零」策略與年金選擇如何變化。教育／研究用途，不構成投資建議。
+Sensitivity: "shift" the mean real equity return of the official sample to different levels (keeping volatility, fat tails and correlation with bonds),
+and see how the "die with zero" policy and the annuity choice change. For education and research only; not investment advice.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

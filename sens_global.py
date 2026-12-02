@@ -1,14 +1,14 @@
 """
-全域敏感度（拉丁超立方）：同時對所有未校準參數取樣，輸出各項結論「成立的比例」與翻轉的參數區間。
-教育／研究用途，不構成投資建議。精確求解，22 年臺灣樣本，醫療為官方平均乘上倍數。
-參數範圍（皆為假設範圍，不是估計）：
-  gamma [1,4]；股票實質報酬平移水準（算術平均）[3%,9%]；年金替代率 [0.2,0.6]；最低生活消費 cmin [0.15,0.35]；
-  晚年享受下限 [0.3,1.0]；記憶紅利 [0,1]；醫療自付倍數 [0.5,2]；自由時間折扣 lam [0,0.6]；
-  利他權重 b [0.3,1.0]；子女年輕加成 boost [0,2]。
-結論（每個樣本都檢查）：
-  C1 剩零福利 > 4% 法則；C2 剩零耗盡率 > 4% 法則耗盡率；C3 65 歲年金化比例 > 30%（公平價）；
-  C4 彈性退休下財富中位數高峰在 45–60 歲；C5 可提早贈與時有贈與的人 > 50%。
-用法：python -X utf8 -I sens_global.py [樣本數 N，預設 150]
+Global sensitivity (Latin hypercube): sample all uncalibrated parameters at once, and report "the share of draws in which each conclusion holds" and the parameter ranges at which it flips.
+For education and research only; not investment advice. Exact solve, 22-year Taiwan sample, medical cost is the official average times a multiplier.
+Parameter ranges (all assumed ranges, not estimates):
+  gamma [1,4]; equity real-return shift level (arithmetic mean) [3%,9%]; annuity replacement rate [0.2,0.6]; minimum living consumption cmin [0.15,0.35];
+  late-life enjoyment floor [0.3,1.0]; memory dividend [0,1]; out-of-pocket multiplier [0.5,2]; free-time discount lam [0,0.6];
+  altruism weight b [0.3,1.0]; child youth bonus boost [0,2].
+Conclusions (checked for every draw):
+  C1 die-with-zero welfare > 4% rule; C2 die-with-zero depletion rate > 4% rule depletion rate; C3 annuitization share at 65 > 30% (fair price);
+  C4 under flexible retirement the median wealth peak is at 45-60; C5 when early giving is possible, more than 50% give.
+Usage: python -X utf8 -I sens_global.py [number of draws N, default 150]
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

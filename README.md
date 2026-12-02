@@ -22,7 +22,7 @@
 
 ## 主要結論
 
-完整報告：[docs/report.md](docs/report.md)（IMRaD 格式，含方法、結果、限制）。摘要如下，數字與條件以報告為準。
+完整報告：[中文版](docs/report.zh-TW.md)（原文，對帳工具讀這份）、[English translation](docs/report.md)（IMRaD 格式，含方法、結果、限制）。摘要如下，數字與條件以報告為準。
 
 書的主張「有條件地成立」，依全域敏感度（150 組隨機參數）分三級：
 
@@ -71,7 +71,7 @@ python -X utf8 run_all.py --chapter 3.20      # 只跑一章（較快）
 
 ## 已知限制
 
-- 報告的原件在 Claude Docs，[docs/report.md](docs/report.md) 是 2026-12-01 的匯出快照（2 張嵌入圖表以占位取代）；[docs/reconcile.md](docs/reconcile.md) 的對帳工具只保證報告數字出現在輸出檔，不保證模型正確。
+- 報告的原件在 Claude Docs，[docs/report.zh-TW.md](docs/report.zh-TW.md) 是 2026-12-01 的匯出快照（2 張嵌入圖表以占位取代）；[docs/reconcile.md](docs/reconcile.md) 的對帳工具只保證報告數字出現在輸出檔，不保證模型正確。
 - 單一理性家戶、已知死亡分布、固定效用函數形狀、不含稅制與制度變動。
 - 結論對風險趨避係數、折現率、報酬水準等參數敏感，不要只看基準情境。
 - 債券實質報酬只算票息（前一年底十年期公債殖利率減當年 CPI），不含價格波動，會低估債券風險。

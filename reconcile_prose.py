@@ -1,7 +1,7 @@
-"""正文逐句綁定：每句話裡的數字，是否能在同一個輸出檔的 WIN 行內找到。
-分級：綁定（同檔視窗內全有）／同檔（同一檔但視窗外）／跨檔（全部找得到但分在多個檔）／缺（有數字全輸出檔都沒有）。
-白名單（reconcile_allow.txt）與「第 x.y 節」引用不計。輸出 prose_binding.csv。
-用法：python -X utf8 reconcile_prose.py report_export.md [WIN=12]"""
+"""Bind each sentence of the body text: can the numbers in each sentence be found within the WIN lines of the same output file?
+Grades: bound (all within the window in the same file) / same file (same file but outside the window) / cross-file (all found but split across several files) / missing (a number appears in no output file).
+The allow list (reconcile_allow.txt) and "Section x.y" references are not counted. Outputs prose_binding.csv.
+Usage: python -X utf8 reconcile_prose.py report_export.md [WIN=12]"""
 import re, sys, csv
 from collections import defaultdict
 from reconcile_common import load_allow, load_files, numtokens

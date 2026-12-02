@@ -1,11 +1,11 @@
 """
-數值驗證（委員會建議的第一組）。精確求解，22 年樣本，官方平均醫療，gamma=1，股票平移到 5%。教育／研究用途，不構成投資建議。
-  A. 網格收斂：財富點、消費格、wmax 加密後，耗盡率、福利差、65 歲財富中位數是否改變（標準：耗盡率變動 < 0.3 個百分點）。
-  B. Merton 解析解對照：無收入、無死亡、無醫療、CRRA、對數常態報酬，最佳股票比重 = argmax E[(R_p)^(1-gamma)]，
-     消費財富比 = 1/a_t，a_T = 1，a_t = 1 + (beta E[R^(1-gamma)])^(1/gamma) a_(t+1)。
-  C. 跨種子穩定性：20 組模擬種子，成對（共同隨機數）差異的平均與 95% 信賴區間。
-  D. 求解／模擬一致性：醫療衝擊 Gauss-Hermite 點數 5、7、9；模擬用連續對數常態或離散點（sigma=1）。
-  E. 回歸檢查：關閉新功能時應重現舊結果。
+Numerical validation (the committee's first set of suggestions). Exact solve, 22-year sample, official average medical cost, gamma=1, equity shifted to 5%. For education and research only; not investment advice.
+  A. Grid convergence: after refining the wealth points, consumption grid and wmax, do the depletion rate, welfare gap and median wealth at 65 change? (criterion: depletion rate changes by < 0.3 percentage points).
+  B. Comparison with the Merton analytic solution: no income, no mortality, no medical cost, CRRA, lognormal returns; optimal equity share = argmax E[(R_p)^(1-gamma)],
+     consumption-to-wealth ratio = 1/a_t, a_T = 1, a_t = 1 + (beta E[R^(1-gamma)])^(1/gamma) a_(t+1).
+  C. Stability across seeds: 20 simulation seeds; mean and 95% confidence interval of the paired (common random numbers) differences.
+  D. Solve/simulate consistency: Gauss-Hermite points 5, 7, 9 for medical shocks; simulate with continuous lognormal or discrete points (sigma=1).
+  E. Regression check: with the new features switched off, the old results should be reproduced.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -50,7 +50,7 @@ def merton(gamma=2.0, nS=3000):
     obj_s = [np.mean((s_ * Re_s + (1 - s_) * Rb_s) ** (1 - gamma)) / (1 - gamma) for s_ in shares]
     s_same = float(shares[int(np.argmax(obj_s))])
     print(f"  （用求解器同一組 {p.nS} 個抽樣算出的最佳股票比重 = {s_same:.2f}；200 萬抽樣的解析值 = {s_star:.2f}）")
-    # 消費財富比（解析）：a_T=1；a_t = 1 + psi a_{t+1}，psi = (beta E[R_p^(1-gamma)])^(1/gamma)
+    # consumption-to-wealth ratio (analytic): a_T=1; a_t = 1 + psi a_{t+1}, psi = (beta E[R_p^(1-gamma)])^(1/gamma)
     Rp = s_star * Re + (1 - s_star) * Rb
     psi = (np.mean(Rp ** (1 - gamma))) ** (1 / gamma)
     out = []

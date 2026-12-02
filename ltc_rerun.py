@@ -1,12 +1,12 @@
 """
-加入長照失能情境後重跑核心檢驗（精確求解）。教育／研究用途，不構成投資建議。
-醫療自付固定為官方平均（sigma=0，見 calibrate_medical.py）。長照情境：
-  無長照       = 第 9、10 節「官方平均」醫療情境
-  官方自付     = 每年照護費用 0.160（家庭自付：長照支持服務與住宿式機構自付 388 億 + 家庭看護 698 億 = 1,086 億，除以 2024 年長照需求人口約 89.2 萬人，
-                 再除以 760,632 元）
-  外看全額     = 0.331（外籍家庭看護工經常性薪資平均 2.1 萬元/月 × 12 / 760,632，只含薪資，不含雇主其他成本，因此偏低）
-  外看全額＋享受減半 = 同上，失能者享受能力乘 0.5（假設）
-失能發生機率校準到官方「未來 10 年 65 歲以上失能率約 16.47%」；失能者死亡危險率放大 2 倍（假設）；每年成長率 8%（假設）。
+Rerun the core checks after adding the LTC disability scenario (exact solve). For education and research only; not investment advice.
+Out-of-pocket medical cost is fixed at the official average (sigma=0; see calibrate_medical.py). LTC scenarios:
+  No LTC            = the "official average" medical scenario of Sections 9 and 10
+  Official out-of-pocket = annual care cost 0.160 (household out-of-pocket: NT$38.8 billion for LTC support services and residential institutions + NT$69.8 billion for home care workers = NT$108.6 billion, divided by the 2024 LTC-needing population of about 892,000,
+                 then divided by NT$760,632)
+  Full cost of hired caregiver = 0.331 (average regular monthly wage of foreign home caregivers NT$21,000 x 12 / 760,632; wages only, excluding other employer costs, hence low)
+  Full cost + halved enjoyment = same as above, with the disabled's enjoyment capacity multiplied by 0.5 (assumption)
+Disability onset probability is calibrated to the official "average disability rate at 65+ over the next 10 years of about 16.47%"; the disabled's mortality hazard is multiplied by 2 (assumption); annual growth rate 8% (assumption).
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

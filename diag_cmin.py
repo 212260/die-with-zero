@@ -1,4 +1,4 @@
-"""驗證 U 形谷底是否隨最低生活消費 cmin 移動（精確求解，股票 5%，22 年樣本）。"""
+"""Verifies whether the bottom of the U shape moves with the minimum living consumption cmin (exact solve, equity 5%, 22-year sample)."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from concurrent.futures import ProcessPoolExecutor

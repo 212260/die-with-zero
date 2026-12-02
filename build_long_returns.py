@@ -1,22 +1,22 @@
 """
-建立較長的實質報酬樣本（1972–2025，54 年），教育／研究用途，不構成投資建議。
+Builds a longer real-return sample (1972-2025, 54 years); for education and research only; not investment advice.
 
-股票：
-  2004–2025：證交所「發行量加權股價報酬指數」（含股利），與先前相同。
-  1971–2003：沒有官方報酬指數，只有加權股價指數（不含股利）年底收盤（1966=100），
-             再加上「假設的年股利率」d。d 以 2004–2024 年間
-             「報酬指數年報酬 − 股價指數年報酬」的平均估計（這是對早期的外推假設）。
-安全資產（債券）：
-  1995–2025：前一年底十年期公債殖利率（同先前）。
-  1972–1994：沒有十年期公債殖利率，改用前一年底央行重貼現率 + 利差；
-             利差 = 1994–2024 年底「十年期殖利率 − 重貼現率」的平均。
-通膨：主計總處 CPI 年增率。
+Equities:
+  2004-2025: TWSE "capitalization-weighted total return index" (dividends included), same as before.
+  1971-2003: no official total-return index; only the capitalization-weighted price index (no dividends), year-end close (1966=100),
+             plus an "assumed annual dividend yield" d. d is estimated as the average of
+             "total-return index annual return - price index annual return" over 2004-2024 (an extrapolation assumption for the early period).
+Safe asset (bonds):
+  1995-2025: prior year-end 10-year government bond yield (same as before).
+  1972-1994: no 10-year yield; use the prior year-end central bank rediscount rate + spread;
+             spread = average of "10-year yield - rediscount rate" at year-end 1994-2024.
+Inflation: DGBAS CPI annual change.
 """
 import csv, os
 import numpy as np
 
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
-# 加權股價指數年底收盤（1966=100），來源：維基百科 TAIEX 條目（轉載證交所資料；非證交所原始檔）
+# Year-end close of the capitalization-weighted price index (1966=100); source: Wikipedia TAIEX entry (reproducing TWSE data; not a TWSE original file)
 PRICE = {1966: 100.00, 1967: 105.76, 1968: 106.63, 1969: 110.30, 1970: 123.38, 1971: 135.13, 1972: 228.03,
          1973: 495.45, 1974: 193.06, 1975: 330.08, 1976: 372.20, 1977: 450.44, 1978: 532.43, 1979: 549.55,
          1980: 558.45, 1981: 551.03, 1982: 443.57, 1983: 761.92, 1984: 838.07, 1985: 835.12, 1986: 1039.11,

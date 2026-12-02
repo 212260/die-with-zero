@@ -1,7 +1,7 @@
-"""C1 重述：全域敏感度下，剩零對『同一效用下最佳化的基準規則』的等價年消費差（教育／研究用途，不構成投資建議）。
-原 C1「剩零福利 > 4% 法則」在 DP 最大化自己的效用時是模型內一致性（任何規則都不會比最佳策略好），成立 100% 不提供資訊。
-改看：基準策略每年消費需乘 (1+CE) 才追上剩零的一生效用（CE，同 baseline_check.py）；基準 = 該樣本內最佳固定規則與最佳攤提式。
-樣本與參數範圍同 sens_global.py（拉丁超立方、種子 2026、N=150，22 年樣本、官方平均醫療倍數）。
+"""C1 restated: under global sensitivity, the equivalent-annual-consumption gap between die-with-zero and the "benchmark rule optimized under the same utility" (for education and research only; not investment advice).
+The original C1, "die-with-zero welfare > 4% rule", is internal consistency of the model when the DP maximizes its own utility (no rule can beat the optimal policy), so holding in 100% of draws carries no information.
+Instead: the factor (1+CE) by which the benchmark's annual consumption must be multiplied to catch up with die-with-zero's lifetime utility (CE, same as baseline_check.py); benchmark = the best fixed rule and the best amortization rule within that draw.
+Draws and parameter ranges as in sens_global.py (Latin hypercube, seed 2026, N=150, 22-year sample, official average medical multiplier).
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

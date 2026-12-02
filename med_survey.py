@@ -1,9 +1,9 @@
 """
-用主計總處家庭收支調查（114 年，依戶長年齡）的「每人醫療保健支出」重新校準醫療自付，作為第 3.7 節的穩健性檢查。
-家庭收支調查的醫療保健口徑較廣（含門診、住院自付、藥品、保健用品等），每人：未滿 65 歲各組約 4.0–4.9 萬，65 歲以上 7.0 萬。
-與衛福部 NHE 家庭自付（每人約 3.0 萬）相比：工作年齡較高、年齡梯度較平坦（65+ 約為全體每人的 1.45 倍，而非 2.54 倍）。
-做法：med_work = 30–64 歲每人平均 / 760,632；65 歲以上的存活者加權平均 = 70,074 元（成長率仍假設 3%）。
-比較 NHE 校準（原先）與調查校準：剩零 vs 4% 法則、年金化比例。精確求解，22 年樣本。教育／研究用途，不構成投資建議。
+Recalibrate out-of-pocket medical cost with DGBAS Household Income and Expenditure Survey (ROC year 114, by household head's age) "per-person health-care spending", as a robustness check for Section 3.7.
+The survey's health-care definition is broader (outpatient, inpatient out-of-pocket, drugs, health supplies, etc.); per person: about NT$40,000-49,000 for each group under 65, NT$70,000 for 65+.
+Compared with the MOHW NHE household out-of-pocket (about NT$30,000 per person): higher at working ages and a flatter age gradient (65+ is about 1.45 times the all-ages per-person figure, not 2.54).
+Method: med_work = per-person average at ages 30-64 / 760,632; survivor-weighted average at 65+ = NT$70,074 (growth rate still assumed to be 3%).
+Compare the NHE calibration (original) with the survey calibration: die-with-zero vs the 4% rule, annuitization share. Exact solve, 22-year sample. For education and research only; not investment advice.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -16,10 +16,10 @@ import calibrate_medical as cm
 import long_sample as ls
 
 SALARY = cm.SALARY
-# 114 年家庭收支調查：各組每人醫療保健（元）與人口（戶數×每戶人數）
+# ROC year 114 Household Income and Expenditure Survey: per-person health-care spending (NT$) and population (households x persons per household) by group
 HH = np.array([351508, 513233, 737901, 1001386, 2226900, 2243739], float)
 PPL = np.array([2.74, 3.06, 3.18, 3.30, 3.21, 2.60])
-MED_PC = np.array([109457, 130108, 131240, 130491, 128809, 128094]) / PPL    # 未滿30…55–64 每人
+MED_PC = np.array([109457, 130108, 131240, 130491, 128809, 128094]) / PPL    # per person, groups from under 30 to 55-64
 POP = HH * PPL
 WORK_AVG = float((MED_PC * POP).sum() / POP.sum())
 OLD_AVG = 133140 / 1.90

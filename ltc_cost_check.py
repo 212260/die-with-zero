@@ -1,4 +1,4 @@
-"""外看照護費用校準檢查：月 20,906–26,152 元（網路整理，非官方原文）÷ 工作期年收入 760,632 → 年化倍數。比較現行 0.331 與較高 0.413。"""
+"""Calibration check of hired-caregiver costs: NT$20,906-26,152 per month (compiled from the web, not an official source) / working-life annual income 760,632 -> annualized multiple. Compare the current 0.331 with a higher 0.413."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from concurrent.futures import ProcessPoolExecutor

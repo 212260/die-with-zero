@@ -1,8 +1,8 @@
 """
-直接檢驗書中兩項可量化的說法（精確求解，股票 5% 與官方原始 12.77%，22 年樣本）：
-  (a) 淨資產高峰：財富中位數與平均數在幾歲最高？消費高峰（中位數）在幾歲？
-  (b) 規則 9「沒什麼可失去時冒大險」：股票比重（取每個年齡財富中位數時的最佳股票比例）隨年齡怎麼變？
-情境：無醫療、官方平均醫療；gamma = 1、4。教育／研究用途，不構成投資建議。
+Directly tests two quantifiable claims in the book (exact solve, equity 5% and the official raw 12.77%, 22-year sample):
+  (a) Net-worth peak: at what age are median and mean wealth highest? At what age is (median) consumption highest?
+  (b) Rule 9, "take big risks when you have little to lose": how does the equity share (the optimal equity share at the median wealth of each age) change with age?
+Scenarios: no medical cost, official average medical cost; gamma = 1, 4. For education and research only; not investment advice.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

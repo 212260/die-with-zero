@@ -1,10 +1,10 @@
 """
-加入醫療自付支出後重跑核心檢驗（精確求解，22 年樣本）。教育／研究用途，不構成投資建議。
-情境（醫療參數見 calibrate_medical.py）：
-  無醫療    = 先前的設定
-  官方平均  = 官方平均自付，無隨機衝擊（sigma=0）
-  加隨機    = 官方平均 + 隨機衝擊 sigma=1.0（離散度是假設）
-  自付加倍  = 平均自付 ×2（涵蓋官方資料可能沒含的長照自付）+ sigma=1.0
+Rerun the core checks after adding out-of-pocket medical spending (exact solve, 22-year sample). For education and research only; not investment advice.
+Scenarios (medical parameters in calibrate_medical.py):
+  No medical        = the earlier setup
+  Official average  = official average out-of-pocket, no random shocks (sigma=0)
+  Add randomness    = official average + random shocks sigma=1.0 (the dispersion is an assumption)
+  Doubled out-of-pocket = average out-of-pocket x2 (covers out-of-pocket LTC that the official data may not include) + sigma=1.0
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

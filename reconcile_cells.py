@@ -1,6 +1,6 @@
-"""報告表格逐列綁定輸出檔：每個表格列的所有數值格，必須在「同一個輸出檔的連續 WIN 行內」找得到。
-輸出：終端機摘要 + cell_binding.csv（章節、表格序號、列標籤、數字、綁定到的檔案:行）。
-用法：python -X utf8 reconcile_cells.py report_export.md [WIN=12]"""
+"""Bind each report table row to an output file: every numeric cell of a table row must be found within consecutive WIN lines of the same output file.
+Output: terminal summary + cell_binding.csv (section, table number, row label, number, bound file:line).
+Usage: python -X utf8 reconcile_cells.py report_export.md [WIN=12]"""
 import re, sys, glob, csv, os
 
 WIN = int(sys.argv[2]) if len(sys.argv) > 2 else 12
@@ -26,7 +26,7 @@ for f in sorted(glob.glob("run_*.txt")):
 
 
 def find(tok, d):
-    """回傳 (檔, 行) 候選清單（最多 400 個）"""
+    """Return a list of candidate (file, line) pairs (at most 400)"""
     out = []
     for f, ls in files.items():
         for i, ks in enumerate(ls):
@@ -38,14 +38,14 @@ def find(tok, d):
 def tokens(row_cells):
     toks = []
     for ci, cell in enumerate(row_cells):
-        if ci == 0 and len(row_cells) > 1: continue       # 第一欄是列標籤（情境描述），不要求綁定
-        c = re.sub(r"第\s*[\d.,、–\- 與及]+\s*[節章]", "", cell)           # 章節引用
-        c = re.sub(r"\d{4}\s*[–\-~至]\s*\d{4}", "", c)                      # 年份區間
+        if ci == 0 and len(row_cells) > 1: continue       # the first column is the row label (scenario description) and need not be bound
+        c = re.sub(r"第\s*[\d.,、–\- 與及]+\s*[節章]", "", cell)           # section references
+        c = re.sub(r"\d{4}\s*[–\-~至]\s*\d{4}", "", c)                      # year ranges
         for m in re.finditer(r"(?<![\d.])(\d+(?:\.\d+)?)\s*(%|個百分點)?", c):
             s, u = m.group(1), m.group(2)
             d = len(s.split(".")[1]) if "." in s else 0
             if d == 0 and (not u or float(s) < 2): continue
-            if s in ALLOW: continue                                          # 白名單（外部輸入、推導值）
+            if s in ALLOW: continue                                          # allow list (external inputs, derived values)
             toks.append((ci, s + (u or ""), round(float(s), d), d))
     return toks
 
@@ -70,7 +70,7 @@ for ti, tb in enumerate(tables, 1):
         toks = tokens(cs)
         if not toks: continue
         rows_total += 1; cells += len(toks)
-        # 候選窗：以每個 token 的命中行為中心
+        # candidate window: centered on the matching line of each token
         cand = {}
         for ci, s, v, d in toks:
             for f, i in find(v, d):
@@ -97,7 +97,7 @@ for ti, tb in enumerate(tables, 1):
         for (ci, s, v, d), h in zip(toks, hit if f else [None] * len(toks)):
             if h is not None:
                 w.writerow([sec, ti, label, s, f"{f}:{h+1}", "視窗內"]); continue
-            # 同檔他處：在最佳檔裡找離視窗最近的一行
+            # elsewhere in the same file: find the line nearest to the window in the best file
             near = None
             if f:
                 cands = [j for j, ks in enumerate(files[f]) if (d, v) in ks]

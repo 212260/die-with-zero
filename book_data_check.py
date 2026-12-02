@@ -1,11 +1,11 @@
 """
-書第 3 章引用的美國實證資料與模型的對照（精確求解，22 年樣本，無年金化）。教育／研究用途，不構成投資建議。
-書中引用（美國，非臺灣）：
-  - BLS 消費者支出調查（2017）：戶長 55–64 歲年平均支出 6.5 萬、65–74 歲 5.5 萬、75 歲以上 4.2 萬美元
-    → 相對 55–64 歲：1 : 0.85 : 0.65（書第 3 章，頁 46–47）。
-  - EBRI（2018）：退休前資產 50 萬美元以上者，退休後約 20 年（或到離世）只花掉資產的中位數 11.8%；
-    資產低於 20 萬者花掉約四分之一；有退休金者花 4%，沒有者 34%（書第 3 章，頁 45）。
-模型對照：消費中位數 70 歲／60 歲、80 歲／60 歲；65 歲到 85 歲（存活者）財富中位數的減少比例。
+Comparison of the US empirical data cited in Chapter 3 of the book with the model (exact solve, 22-year sample, no annuitization). For education and research only; not investment advice.
+Cited in the book (United States, not Taiwan):
+  - BLS Consumer Expenditure Survey (2017): average annual spending of households headed by 55-64 is USD 65,000, 65-74 USD 55,000, 75+ USD 42,000
+    -> relative to 55-64: 1 : 0.85 : 0.65 (book Chapter 3, pp. 46-47).
+  - EBRI (2018): among those with USD 500,000 or more in assets before retirement, only a median of 11.8% of assets is spent over about 20 years of retirement (or until death);
+    those with less than USD 200,000 spend about a quarter; those with a pension spend 4%, those without 34% (book Chapter 3, p. 45).
+Model comparison: median consumption at 70 / at 60, 80 / 60; the fall in median wealth (survivors) from 65 to 85.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -30,7 +30,7 @@ def job(a):
     c60, c70, c80 = [np.nanmedian(C[i(x)]) for x in (60, 70, 80)]
     w65 = W[i(65)]; w85 = W[i(85)]
     alive85 = ~np.isnan(w85)
-    # 到 85 歲仍存活者：花掉 65 歲財富的比例（個人層級再取中位數）
+    # among those still alive at 85: share of wealth at 65 spent (median at the individual level)
     ratio = (w65[alive85] - w85[alive85]) / np.maximum(w65[alive85], 1e-9)
     return dict(key=a, r70=c70 / c60, r80=c80 / c60, spent_med=float(np.median(np.clip(ratio, -5, 1))),
                 w_ratio=float(np.nanmedian(w85) / np.nanmedian(w65)), c60=c60)

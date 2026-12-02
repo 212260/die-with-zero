@@ -22,7 +22,7 @@ This project turns the idea in Bill Perkins' *Die with Zero* into a computable m
 
 ## Main findings
 
-Full report: [docs/report.md](docs/report.md) (IMRaD format; written in Traditional Chinese). English readers: start with [docs/summary.en.md](docs/summary.en.md) (model, calibration, findings, glossary of Chinese output labels). The summary below is indicative; numbers and conditions are as stated in the report.
+Full report: [English translation](docs/report.md) (IMRaD format) and the [Traditional Chinese original](docs/report.zh-TW.md), which is the authoritative text and the one the reconciliation tools read. For a short overview start with [docs/summary.en.md](docs/summary.en.md) (model, calibration, findings, glossary of Chinese output labels). The summary below is indicative; numbers and conditions are as stated in the report.
 
 The book's claim holds "conditionally". Under a global sensitivity analysis (150 random parameter draws) the findings fall into three tiers:
 
@@ -72,7 +72,7 @@ See [CITATION.cff](CITATION.cff) ("Cite this repository" on the GitHub page). Th
 
 ## Known limitations
 
-- The original report lives in Claude Docs. [docs/report.md](docs/report.md) is an export snapshot from 2026-12-01 (two embedded charts replaced by placeholders). The reconciliation tool in [docs/reconcile.md](docs/reconcile.md) only guarantees that the report's numbers appear in the output files, not that the model is correct.
+- The original report lives in Claude Docs. [docs/report.zh-TW.md](docs/report.zh-TW.md) is an export snapshot from 2026-12-01 (two embedded charts replaced by placeholders). The reconciliation tool in [docs/reconcile.md](docs/reconcile.md) only guarantees that the report's numbers appear in the output files, not that the model is correct.
 - A single rational household, a known mortality distribution, a fixed utility-function shape, no tax system or policy changes.
 - Conclusions are sensitive to risk aversion, the discount rate and return levels. Do not rely on the baseline scenario alone.
 - Real bond returns count only the coupon (prior year-end 10-year government bond yield minus that year's CPI) and exclude price volatility, which understates bond risk.

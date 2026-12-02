@@ -1,4 +1,4 @@
-"""把證交所逐月下載的 JSON（發行量加權股價報酬指數）整理成月底值 CSV"""
+"""Assembles the monthly TWSE JSON downloads (capitalization-weighted total return index) into a month-end CSV"""
 import json, glob, os, sys, csv, re
 src, out = sys.argv[1], sys.argv[2]
 rows, bad = [], []

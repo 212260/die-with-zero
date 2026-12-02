@@ -1,9 +1,9 @@
-"""安全網納入決策的變體（教育／研究用途，不構成投資建議）。22 年樣本、股票平移到算術 5%、官方平均醫療、精確求解、年金替代率 0.30、無年金化。
-原模型：手頭現金不足最低生活消費 cmin 時，缺口由安全網免費補足，而且缺口不進決策（最佳策略不會為了避免缺口而多存）。
-變體：缺口進入效用。每年缺口 gap = max(cmin − 付完醫療後的手頭現金, 0)，效用扣 kappa × gap（kappa 是每單位缺口的效用成本，
-  kappa = 0 即原模型；kappa ≈ cmin 處的邊際效用（gamma=1 時約 1/cmin × 享受權重）相當於『安全網補的錢對你沒有價值』；kappa 更大 = 領補助另有汙名或審查成本）。
-  求解把懲罰放進醫療衝擊的期望（DP 會為了避免缺口多存）；模擬的福利一律扣同樣的懲罰，所以 DP、4% 法則、攤提式都用同一個含懲罰的效用比較。
-比較：DP(kappa)（知道缺口有代價）、DP(0)（照原模型，不知道）、4% 法則、最佳攤提式（股票 60%／100% 擇優）。
+"""Variant that brings the safety net into the decision (for education and research only; not investment advice). 22-year sample, equity shifted to an arithmetic 5%, official average medical cost, exact solve, annuity replacement rate 0.30, no annuitization.
+Original model: when cash on hand is below the minimum living consumption cmin, the safety net fills the shortfall for free, and the shortfall does not enter the decision (the optimal policy does not save more to avoid a shortfall).
+Variant: the shortfall enters utility. Each year shortfall gap = max(cmin - cash on hand after paying medical cost, 0), and utility is reduced by kappa x gap (kappa is the utility cost per unit of shortfall,
+  kappa = 0 is the original model; kappa ~ the marginal utility at cmin (about 1/cmin x enjoyment weight when gamma=1) means "the money the safety net adds has no value to you"; larger kappa = stigma or screening cost of receiving assistance).
+  The solve puts the penalty inside the expectation over medical shocks (the DP saves more to avoid a shortfall); the simulated welfare always subtracts the same penalty, so the DP, the 4% rule and the amortization rule are all compared with the same penalized utility.
+Comparison: DP(kappa) (knows the shortfall is costly), DP(0) (as in the original model, does not know), the 4% rule, the best amortization rule (better of equity 60% / 100%).
 """
 import os, sys, inspect
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

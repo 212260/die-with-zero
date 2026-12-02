@@ -15,7 +15,7 @@ English summary at the end.
 
 - 先讀 [README.md](README.md) 的「已知限制」與 [REPRODUCE.md](REPRODUCE.md)，許多限制（債券只算票息、單一理性家戶、醫療自付分布為假設等）是已知的，不算新發現。
 - 回報錯誤時請寫清楚：哪個檔案、哪一行或哪個輸出、你預期的結果、實際結果。
-- 報告原件不在 repo 內；[docs/report.md](docs/report.md) 是匯出快照。報告內容的意見也請開 Issue，並註明章節編號。
+- 報告原件不在 repo 內；[docs/report.zh-TW.md](docs/report.zh-TW.md) 是中文匯出快照，[docs/report.md](docs/report.md) 是英文翻譯。報告內容的意見也請開 Issue，並註明章節編號。
 
 ## 提交 Pull Request
 

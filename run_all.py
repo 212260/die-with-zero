@@ -1,23 +1,23 @@
-"""一鍵重跑：依登記表逐一執行實驗腳本，輸出寫到獨立資料夾（預設 rerun_out/），不覆蓋專案裡既有的 run_*.txt。
-教育／研究用途，不構成投資建議。
+"""One-step rerun: run the experiment scripts one by one according to the registry, writing output to a separate folder (default rerun_out/) without overwriting the existing run_*.txt files.
+For education and research only; not investment advice.
 
-用法（在專案資料夾內）：
-  python -X utf8 run_all.py --list                     列出登記表（章節、腳本、現行引用的輸出檔）
-  python -X utf8 run_all.py --chapter 3.20             只跑與報告 3.20 節相關的腳本
-  python -X utf8 run_all.py --only geo_block,safety_net  只跑指定腳本
-  python -X utf8 run_all.py --all                      全部重跑（很久，數小時；多進程腳本會吃滿 CPU 與記憶體）
-  python -X utf8 run_all.py --dry-run --all            只印出要跑什麼
-  python -X utf8 run_all.py --compare                  重跑後與現行輸出檔逐行比對（見下）
+Usage (inside the project folder):
+  python -X utf8 run_all.py --list                     list the registry (chapter, script, currently cited output file)
+  python -X utf8 run_all.py --chapter 3.20             run only the scripts related to report Section 3.20
+  python -X utf8 run_all.py --only geo_block,safety_net  run only the named scripts
+  python -X utf8 run_all.py --all                      rerun everything (very long, hours; multiprocessing scripts use all CPU and memory)
+  python -X utf8 run_all.py --dry-run --all            only print what would be run
+  python -X utf8 run_all.py --compare                  after rerunning, compare line by line with the current output files (see below)
 
-比對：--compare 會把 rerun_out/<檔名> 與專案內「現行引用的輸出檔」逐行比較，印出相同／不同行數；模擬以固定種子執行，
-同一程式與同一套件版本下應完全相同；若不同，先看 requirements.txt 的版本與是否改過程式。
-無法一鍵重現的項目標在登記表的 manual 欄：需要外部原始檔（tw_age_table、build_twse_csv）或要手動改腳本內常數（multiseed 的 NS／EXACT、sens_global_seed 的 SEED）。
+Comparison: --compare compares rerun_out/<file name> line by line with the "currently cited output file" in the project and prints the number of identical / different lines; simulations run with fixed seeds,
+so the same code and the same package versions should give identical results; if not, first check the versions in requirements.txt and whether the code was changed.
+Items that cannot be reproduced in one step are marked in the manual column of the registry: they need external raw files (tw_age_table, build_twse_csv) or constants edited by hand in the script (NS / EXACT in multiseed, SEED in sens_global_seed).
 """
 import os, sys, time, subprocess, argparse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-# (腳本, 現行引用的輸出檔, 報告章節, 備註)  備註為 "manual:..." 者不會被 --all 執行
+# (script, currently cited output file, report chapter, note)  scripts whose note is "manual:..." are not run by --all
 REGISTRY = [
     ("build_long_returns", "run_build_long_returns_output.txt", "2.3", ""),
     ("book_data_check", "run_book_data_check_output.txt", "3.1", ""),

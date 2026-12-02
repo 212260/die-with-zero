@@ -1,17 +1,17 @@
 """
-醫療自付支出校準（教育／研究用途，不構成投資建議）。官方來源：
-  衛福部《中華民國 113 年國民醫療保健支出》（2026-02）：
-    國民醫療保健支出 NHE 18,897 億元，平均每人 80,719 元 → 年中人口 ≈ 18,897 億 / 80,719 = 2,341 萬人；
-    家庭部門（民眾自付，不含健保保險費）7,036 億元，占 NHE 37.2%。
-  主計總處國情統計通報第 231 號（109 年資料）：
-    65 歲以上占人口 15.7%、使用健保醫療費用 39.8%；0–14 歲 12.6%／5.4%；15–64 歲 71.7%／54.8%（45–64 為 30.0%，15–44 為 41.7%）。
-    → 以健保使用比例做年齡相對係數：65+ 為 39.8/15.7 = 2.54 倍平均，15–64 為 54.8/71.7 = 0.76 倍。
-  薪資單位：與先前相同，模型 1.0 = 114 年每人全年總薪資 760,632 元（媒體轉述）。
-假設（官方資料沒有的部分）：
-  1. 民眾自付的年齡分布假設跟健保使用的年齡分布成正比（自付含自費藥品、用品、器材，未必如此）。
-  2. 65 歲後自付每年成長 k = 3%（官方只有 65+ 合計，沒有分齡）。
-  3. 單年自付的隨機離散度 sigma：官方只有平均，沒有分布，是假設。
-  4. 長期照護自付（長照支持服務與住宿式機構自付 388 億、家庭看護 698 億，報告附註）是否已含在 7,036 億，我沒有確認，所以另做「自付加倍」情境。
+Calibration of out-of-pocket medical spending (for education and research only; not investment advice). Official sources:
+  Ministry of Health and Welfare, "National Health Expenditure, ROC Year 113" (2026-02):
+    National health expenditure NHE NT$1,889.7 billion, NT$80,719 per person -> mid-year population ~ 1,889.7 billion / 80,719 = 23.41 million;
+    household sector (out-of-pocket, excluding NHI premiums) NT$703.6 billion, 37.2% of NHE.
+  DGBAS National Statistics Bulletin No. 231 (ROC year 109 data):
+    Age 65+ is 15.7% of the population and 39.8% of NHI medical expenditure; 0-14 12.6% / 5.4%; 15-64 71.7% / 54.8% (45-64 is 30.0%, 15-44 is 41.7%).
+    -> Use NHI usage shares as age-relative factors: 65+ is 39.8/15.7 = 2.54 times the average, 15-64 is 54.8/71.7 = 0.76 times.
+  Salary unit: same as before; model 1.0 = ROC year 114 per-capita annual total salary NT$760,632 (as reported by the media).
+Assumptions (parts the official data do not cover):
+  1. The age distribution of out-of-pocket spending is assumed proportional to the age distribution of NHI usage (out-of-pocket includes self-paid drugs, supplies and devices, which may not hold).
+  2. Out-of-pocket spending grows k = 3% a year after 65 (the official data only give the 65+ total, not by age).
+  3. Dispersion sigma of single-year out-of-pocket spending: the official data only give the mean, not the distribution; it is an assumption.
+  4. Whether out-of-pocket long-term-care spending (NT$38.8 billion for LTC support services and residential institutions, NT$69.8 billion for home care workers, per the report's notes) is already included in the NT$703.6 billion has not been confirmed, so a separate "doubled out-of-pocket" scenario is run.
 """
 import numpy as np
 
@@ -23,10 +23,10 @@ POP1564, USE1564 = 71.7, 54.8
 
 def med_params(surv_table, k=0.03, retire=65, end=100):
     pop = NHE_YI * 1e8 / NHE_PC
-    pc = HH_YI * 1e8 / pop                       # 每人每年自付（元）
-    avg = pc / SALARY                            # 占年收入倍數
+    pc = HH_YI * 1e8 / pop                       # out-of-pocket per person per year (NT$)
+    avg = pc / SALARY                            # as a multiple of annual income
     rel65, rel_work = (USE65 / POP65), (USE1564 / POP1564)
-    # 65 歲以上依生存人數加權的平均自付 = avg * rel65
+    # survivor-weighted average out-of-pocket at 65+ = avg * rel65
     ages = np.arange(retire, end)
     lx = np.ones(len(ages))
     for i in range(1, len(ages)):

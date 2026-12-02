@@ -1,15 +1,15 @@
 """
-用多組隨機種子重跑，檢查先前各組差異是否只是雜訊。教育／研究用途，不構成投資建議。
+Rerun with multiple random seeds to check whether earlier differences between groups are just noise. For education and research only; not investment advice.
 
-每個種子 s 同時改變兩件事：
-  solve_seed = s        求解時抽的 120 個報酬情境（動態規劃用）
-  simulate seed = 100+s 模擬 20,000 條路徑用的隨機數
-結果以「種子間的平均 ± 標準差」呈現。差異若小於約 2 個標準差，就不能說成真的差異。
+Each seed s changes two things at once:
+  solve_seed = s        the 120 return scenarios drawn when solving (used by the dynamic program)
+  simulate seed = 100+s random numbers used to simulate 20,000 paths
+Results are shown as "mean +/- standard deviation across seeds". If a difference is smaller than about 2 standard deviations, it cannot be called a real difference.
 
-三組檢驗：
-  A. 股票實質報酬 3/5/7/9% 下，剩零策略 vs 傳統 4% 法則（8 種種子 → 5 種）
-  B. 退休年金替代率 0.2/0.3/0.5（在 5% 與官方樣本 12.77% 兩種報酬下）
-  C. gamma(1,2,4) × 晚年享受下限(0.3,1.0) 的年金化比例（公平價；3 種種子）
+Three groups of checks:
+  A. Die-with-zero policy vs the conventional 4% rule at real equity returns of 3/5/7/9% (8 seeds -> 5 seeds)
+  B. Retirement annuity replacement rate 0.2/0.3/0.5 (under two return levels: 5% and the official sample's 12.77%)
+  C. Annuitization share for gamma(1,2,4) x late-life enjoyment floor (0.3,1.0) (fair price; 3 seeds)
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -20,7 +20,7 @@ from die_with_zero_model import DPPolicy, RuleOfThumb, simulate
 import die_with_zero_annuity as ann
 from test_gamma_health import setup
 
-NS = int(os.environ.get("MULTISEED_NS", "120"))   # 求解用的報酬情境數（預設 120；加大可降低求解雜訊）
+NS = int(os.environ.get("MULTISEED_NS", "120"))   # number of return scenarios used in solving (default 120; raising it reduces solver noise)
 EXACT = os.environ.get("MULTISEED_EXACT", "0") == "1"
 SEEDS5 = [0, 1, 2, 3, 4]
 SEEDS3 = [0, 1, 2]
@@ -65,7 +65,7 @@ def ms(x):
 
 
 def main():
-    # 官方樣本平均（用於 B 組第二種報酬水準）
+    # official sample mean (used for the second return level of group B)
     import calibrate_real as cr
     eq_mean = float(np.mean([x[1] for x in cr.build_returns()]))
 

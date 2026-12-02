@@ -1,8 +1,8 @@
-"""報酬設定穩健性：鎖幾何報酬、區塊自助法（教育／研究用途，不構成投資建議）。精確求解，gamma 基準 1（核心比較）與年金 gamma 1、2、4。
-  A. 把股票報酬「加常數平移」到指定的『幾何平均』（取代只鎖算術平均的做法），幾何 3%、5%。
-     報告原本的平移是鎖算術平均 5%；樣本標準差越大，幾何報酬越低（22 年 σ≈25%、54 年 σ≈40%）。
-  B. 區塊自助法：求解仍假設每年獨立（精確求解、全部歷史年份等權重），只把『模擬路徑』換成平穩自助法（平均區塊長 L），
-     檢驗序列相關（連續低報酬）對剩零與 4% 法則耗盡率的影響。L=1 等於原本的獨立抽樣（對照）。
+"""Robustness of return settings: lock geometric returns, block bootstrap (for education and research only; not investment advice). Exact solve, gamma baseline 1 (core comparison) and annuity gamma 1, 2, 4.
+  A. Shift equity returns by a constant to a specified "geometric mean" (instead of locking only the arithmetic mean), geometric 3% and 5%.
+     The report originally shifted to lock the arithmetic mean at 5%; the larger the sample standard deviation, the lower the geometric return (22 years sigma~25%, 54 years sigma~40%).
+  B. Block bootstrap: the solve still assumes independence across years (exact solve, all historical years equally weighted); only the "simulated paths" are replaced with a stationary bootstrap (mean block length L),
+     to test the effect of serial correlation (consecutive low returns) on the depletion rate of die-with-zero and the 4% rule. L=1 equals the original independent draws (control).
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -19,7 +19,7 @@ SAMPLES = ("短22年(2004-2025)", "長54年(1972-2025)")
 
 
 def make_geo(sample, geo):
-    """equity 簡單報酬加常數 c，使幾何平均 = geo（二分法）"""
+    """Add a constant c to the simple equity return so that the geometric mean = geo (bisection)"""
     p = ls.make(sample, "原始")
     eq = p.hist[:, 0] - 1
     lo, hi = -0.9 - eq.min(), 1.0
@@ -60,7 +60,7 @@ def job_A(a):
 
 
 class _Block:
-    """平穩自助法：以機率 1/L 重新抽起點，否則接下一年（環狀）。每個 simulate（新的 rng）重新開始。"""
+    """Stationary bootstrap: with probability 1/L redraw the starting point, otherwise continue to the next year (circular). Restarts for each simulate (new rng)."""
     def __init__(self, L, orig):
         self.L, self.orig, self.state = L, orig, {}
 
@@ -82,7 +82,7 @@ class _Block:
 def job_B(a):
     sample, L = a
     p = ls.make(sample, "0.05")
-    pol = M.DPPolicy(p, "dp")                      # 求解不抽樣（exact_hist），不受區塊影響
+    pol = M.DPPolicy(p, "dp")                      # the solve does not sample (exact_hist), so it is not affected by blocks
     M.draw_returns = _Block(L, ORIG_DRAW)
     v = []
     for s in SEEDS:

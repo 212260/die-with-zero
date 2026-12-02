@@ -1,10 +1,10 @@
 """
-檢驗兩個關鍵假設：
-  (1) 風險趨避 gamma（1=log, 2, 4）
-  (2) 晚年享受能力下限 health_floor（0.3=原假設晚年大幅衰退, 0.6, 1.0=完全不衰退）
-其他：官方死亡率、官方樣本的波動，股票實質報酬平均平移到 5%（另補 3% 的極端組合）、年金替代率 0.30。
-注意：不同 gamma 之間「福利」不可比，請看行為指標（耗盡率、消費、年金化比例）。
-教育／研究用途，不構成投資建議。
+Tests two key assumptions:
+  (1) Risk aversion gamma (1=log, 2, 4)
+  (2) Late-life enjoyment-capacity floor health_floor (0.3 = original assumption of a large late-life decline, 0.6, 1.0 = no decline at all)
+Other: official mortality, volatility of the official sample, mean real equity return shifted to 5% (plus an extreme combination at 3%), annuity replacement rate 0.30.
+Note: "welfare" is not comparable across gamma; look at behavioral indicators (depletion rate, consumption, annuitization share).
+For education and research only; not investment advice.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -52,7 +52,7 @@ def main():
             print(f"    -> 65 歲平均年金化比例={ra['alpha'].mean():.0%}（中位數 {np.median(ra['alpha']):.0%}），"
                   f"年金帶來的福利增加={gain:+.3f}", flush=True)
             print()
-    # 極端組合 + 較低報酬
+    # extreme combination + lower return
     p3 = replace(setup(0.03), gamma=4.0, health_floor=1.0)
     print("=== 極端組合：gamma=4、晚年不衰退、股票 3% ===", flush=True)
     pol = DPPolicy(p3, "dp"); r0 = simulate(p3, pol)

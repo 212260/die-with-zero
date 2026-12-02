@@ -1,6 +1,6 @@
-"""年金化比例嚴格對帳：只含「年金」「alpha」「全買」字樣的行，數字只對 *_fixalpha.txt（alpha 修正後）輸出檔。
-對不上 fixalpha、但對得上其他舊輸出檔的，列為「疑似舊值」。
-用法：python -X utf8 reconcile_annuity.py report_export.txt"""
+"""Strict reconciliation of annuitization shares: only lines containing the Chinese words for "annuity", "alpha" or "buy all"; numbers are checked only against the *_fixalpha.txt outputs (after the alpha fix).
+Numbers that do not match fixalpha but do match other old outputs are listed as "suspected old values".
+Usage: python -X utf8 reconcile_annuity.py report_export.txt"""
 import re, sys, glob, bisect
 
 def load(files):

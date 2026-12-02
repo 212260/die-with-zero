@@ -1,9 +1,9 @@
 """
-代碼審查員疑似問題的量化檢查（教育／研究用途，不構成投資建議）。22 年樣本、股票 5%、官方平均醫療、精確求解、年金替代率 0.30。
-  T1 年金 alpha 平均被 65 歲前死亡者稀釋？（死者財富 0，alpha=0 仍被平均）
-  T2 alpha=1 時 W=0，耗盡率判定把「有終身年金的人」也算耗盡
-  T4 效用位移 A=2 對 gamma>=2 會讓 cmin 附近的效用為負（活著比死亡差）：把 A 調到使 util(cmin)>0 再比
-  T5 JST 平移後毛報酬是否出現 <=0；17 國合併樣本的抽樣種子敏感度
+Quantitative checks of the code reviewer's suspected problems (for education and research only; not investment advice). 22-year sample, equity 5%, official average medical cost, exact solve, annuity replacement rate 0.30.
+  T1 Is the average annuity alpha diluted by those who die before 65? (the dead have wealth 0, and alpha=0 is still averaged in)
+  T2 With alpha=1, W=0, so the depletion test counts "people with a lifetime annuity" as depleted too
+  T4 The utility shift A=2 makes utility near cmin negative for gamma>=2 (being alive is worse than death): raise A until util(cmin)>0 and compare again
+  T5 Does the gross return become <=0 after the JST shift; sensitivity of the pooled 17-country sample to the sampling seed
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -21,7 +21,7 @@ SEED = 100
 def ann_stats(p, tag):
     pol = ann.AnnuityPolicy(p, 0.0, "a")
     r = ann.simulate_ann(p, pol, seed=SEED)
-    # 2026-11-27 之後 simulate_ann 的 alpha 只含 65 歲存活者（先前的輸出 run_review_checks.txt 是修正前、含死者的版本）
+    # after 2026-11-27 the alpha in simulate_ann includes only survivors to 65 (the earlier output run_review_checks.txt predates the fix and includes the dead)
     a65 = r["alive65"]; al = np.zeros(len(a65)); al[a65] = r["alpha"]
     full = al >= 0.95
     ex = r["exhausted"]
@@ -72,7 +72,7 @@ def run(t):
 
 
 if __name__ == "__main__":
-    # T5a：各樣本平移後最小毛報酬
+    # T5a: minimum gross return of each sample after the shift
     d = jr.load()
     print("== T5a. 平移到 5% 後股票毛報酬最小值（<=0 代表有不合理的負財富乘數）==")
     for nm in ["USA", "UK", "Japan", "Germany", "17國1950-2020", "17國1900-2020"]:

@@ -1,8 +1,8 @@
 """
-把主計總處《114年家庭收支調查報告》附表 3（平均每戶家庭收支按經濟戶長年齡組別分，單位：元，民國 114 年 = 2025）
-存成 CSV，並計算每人平均、儲蓄率、醫療保健占消費比。教育／研究用途，不構成投資建議。
-來源：https://www.stat.gov.tw/News_Content.aspx?n=3911&s=236589 （159-164.xls）。
-注意：家庭收支調查不含財富；可支配所得含自用住宅設算租金；只有「65歲及以上」一組，無法再分 65–74／75+。
+Saves DGBAS "ROC Year 114 Household Income and Expenditure Survey Report", Appendix Table 3 (average household income and expenditure per household by age group of the household head; unit: NT$; ROC year 114 = 2025)
+as CSV, and computes per-person averages, the saving rate, and health-care spending as a share of consumption. For education and research only; not investment advice.
+Source: https://www.stat.gov.tw/News_Content.aspx?n=3911&s=236589 (159-164.xls).
+Note: the survey does not include wealth; disposable income includes imputed rent for owner-occupied housing; there is only one group, "65 and over", so it cannot be split into 65-74 / 75+.
 """
 import os, sys, csv
 import pandas as pd

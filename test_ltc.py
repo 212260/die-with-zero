@@ -1,4 +1,4 @@
-"""長照模組的校準與健全性檢查"""
+"""Calibration and sanity checks of the LTC module"""
 import os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dataclasses import replace

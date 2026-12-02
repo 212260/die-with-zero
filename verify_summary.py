@@ -1,4 +1,4 @@
-"""用精確求解核對摘要與結論表裡的數字。"""
+"""Uses exact solves to check the numbers in the summary and conclusion tables."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from concurrent.futures import ProcessPoolExecutor

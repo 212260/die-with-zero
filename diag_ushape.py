@@ -1,5 +1,5 @@
-"""診斷：年金替代率與「耗盡率」為何呈 U 形。教育／研究用途，不構成投資建議。
-精確求解（22 年樣本），股票平移到 5%（另附原始 12.77%）。
+"""Diagnosis: why the depletion rate is U-shaped in the annuity replacement rate. For education and research only; not investment advice.
+Exact solve (22-year sample), equity shifted to 5% (the raw 12.77% is also shown).
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -28,7 +28,7 @@ def job(a):
                ex_le75=float((first <= 75).mean()), ex_le85=float((first <= 85).mean()), ex_le90=float((first <= 90).mean()),
                sav=float(np.nanmean(C[:i65][5:25])), cret_med=float(np.nanmedian(C[i65:][:10])),
                wmax_med=float(np.nanmedian(np.nanmax(W[:i65 + 1], 0))))
-    # 耗盡者之中，耗盡時消費是否被迫貼著最低生活水準
+    # among the depleted: is consumption forced down to the minimum living level when they run out
     cmin_hit = []
     for k in np.where(ever)[0][:3000]:
         t = int(first[k]) - p.start
@@ -40,7 +40,7 @@ def job(a):
 
 def main():
     tasks = [(t, pen) for t in (0.05, None) for pen in PENS]
-    # None -> 原始樣本平均：用 setup(平均)
+    # None -> raw sample mean: use setup(mean)
     import calibrate_real as cr
     eqm = float(np.mean([x[1] for x in cr.build_returns()]))
     tasks = [(0.05 if t else eqm, pen) for t in (True, False) for pen in PENS]

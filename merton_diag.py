@@ -1,6 +1,6 @@
-"""Merton 對照的股票比重差距診斷（教育／研究用途，不構成投資建議）。
-num_validation.py B 節：DP 股票比重 0.85，解析值 0.96。檢查原因：股票比重格點（e_grid 21 點）、求解抽樣數 nS、插值。
-無收入、無死亡、無醫療、CRRA gamma=2、對數常態報酬。"""
+"""Diagnosis of the equity-share gap versus the Merton benchmark (for education and research only; not investment advice).
+Section B of num_validation.py: DP equity share 0.85, analytic value 0.96. Check the cause: the equity-share grid (e_grid, 21 points), the number of solve samples nS, interpolation.
+No income, no mortality, no medical cost, CRRA gamma=2, lognormal returns."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from concurrent.futures import ProcessPoolExecutor
@@ -25,7 +25,7 @@ def run(a):
 
 
 if __name__ == "__main__":
-    tasks = [(21, 3000, 160, 200), (101, 3000, 160, 200), (21, 20000, 160, 200), (101, 20000, 160, 200)]  # 第五組 (101, 20000, 320, 400) 需要約 19 GiB 記憶體，會失敗或長時間佔用記憶體，已拿掉
+    tasks = [(21, 3000, 160, 200), (101, 3000, 160, 200), (21, 20000, 160, 200), (101, 20000, 160, 200)]  # the fifth configuration (101, 20000, 320, 400) needs about 19 GiB of memory and would fail or tie up memory for a long time, so it was removed
     with ProcessPoolExecutor(max_workers=4) as ex:
         futs = [(a, ex.submit(run, a)) for a in tasks]
         for a, f in futs:

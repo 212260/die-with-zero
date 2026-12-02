@@ -1,4 +1,4 @@
-"""補測：4% 法則的缺口指標（委員會指出缺口只報 DP）。22 年、股票 5%、官方平均醫療，同一組隨機數。"""
+"""Supplementary test: shortfall metric for the 4% rule (the committee pointed out that the shortfall was only reported for the DP). 22 years, equity 5%, official average medical cost, same random numbers."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, die_with_zero_model as M, num_validation as nv

@@ -1,11 +1,11 @@
 """
-驗證「求解用的報酬情境數」是否已收斂：同一批種子，比較 nS=500 與 nS=1500。教育／研究用途，不構成投資建議。
+Checks whether the number of return scenarios used in solving has converged: same seeds, compare nS=500 and nS=1500. For education and research only; not investment advice.
 
-只測先前最不穩定、最關鍵的幾個格子（記憶體只有約 3.6 GB 可用，且 nS=1500 計算量約為 500 的 3 倍）：
-  B. 股票 5%，退休年金替代率 0.2/0.3/0.5 的剩零 DP 耗盡率（含 U 形）  × 種子 0,1,2
-  C. 年金化比例（股票 5%，公平價）：(gamma=2, 下限 0.3) 與 (gamma=1, 下限 1.0)  × 種子 0,1
-結果每完成一項就立刻印出，被中斷時已完成的部分仍會保留在輸出檔。
-收斂判準（事前訂的）：nS 1500 與 500 的平均差，小於 500 時種子間標準差的一半，且排序不變。
+Only the cells that were least stable and most critical before are tested (only about 3.6 GB of memory is available, and nS=1500 costs about 3 times nS=500):
+  B. Equity 5%, retirement annuity replacement rate 0.2/0.3/0.5: die-with-zero DP depletion rate (including the U shape) x seeds 0,1,2
+  C. Annuitization share (equity 5%, fair price): (gamma=2, floor 0.3) and (gamma=1, floor 1.0) x seeds 0,1
+Each result is printed as soon as it finishes, so the completed part is kept in the output file if the run is interrupted.
+Convergence criterion (set beforehand): the mean difference between nS 1500 and 500 is smaller than half the between-seed standard deviation at 500, and the ordering is unchanged.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -46,7 +46,7 @@ def main():
         for (g, hf) in C_CELLS:
             for s in C_SEEDS:
                 tasks.append((job_C, (nS, g, hf, s)))
-    # 先送出最重的（年金）工作，縮短總時間
+    # submit the heaviest (annuity) jobs first to shorten the total time
     tasks.sort(key=lambda t: 0 if t[0] is job_C else 1)
     res = []
     with ProcessPoolExecutor(max_workers=5) as ex:

@@ -1,18 +1,18 @@
 """
-用官方資料校準並重跑 Die with Zero 模型（教育／研究用途，不構成投資建議）
+Calibrate with official data and rerun the Die with Zero model (for education and research only; not investment advice)
 
-資料（全部在 ./data，來源見 data/SOURCES.md）：
-  life113_total.csv           內政部 113 年簡易生命表（全體，0–84 歲死亡機率；85+ 為開放區間）
-  cpi_annual.csv              主計總處 物價統計月報 第670期：歷年 CPI 年增率（1971–2025）
-  cbc_rates.csv               中央銀行：十年期中央政府公債次級市場利率（年底）
-  twse_taiex_tr_monthly.csv   證交所：發行量加權股價報酬指數（含股利再投資，月底值）
+Data (all in ./data; sources in data/SOURCES.md):
+  life113_total.csv           Ministry of the Interior 2024 (ROC 113) abridged life table (whole population, death probability at ages 0-84; 85+ is an open interval)
+  cpi_annual.csv              DGBAS Price Statistics Monthly, No. 670: annual CPI change (1971-2025)
+  cbc_rates.csv               Central Bank: 10-year central government bond secondary-market yield (year-end)
+  twse_taiex_tr_monthly.csv   TWSE: capitalization-weighted total return index (dividends reinvested, month-end values)
 
-校準內容：
-  1. 死亡率：用官方 0–84 歲，85–99 歲以 65–84 歲 Gompertz 外推
-  2. 股票實質報酬：報酬指數 年報酬 扣 CPI  （自助抽樣，保留厚尾與相關性）
-  3. 債券實質報酬：前一年底十年期公債殖利率 扣當年 CPI（只算票息，沒算價格波動，會低估債券波動）
-  4. 退休年金：勞保老年年金平均 19,312 元/月 對 全年總薪資平均 760,632 元（114 年），約 0.30
-仍是假設的：起始財富、時間偏好、享受能力曲線、記憶紅利、效用函數（log）。
+What is calibrated:
+  1. Mortality: official data for ages 0-84; ages 85-99 extrapolated with a Gompertz fitted on 65-84
+  2. Real equity return: annual return of the total-return index minus CPI (bootstrap, preserving fat tails and correlation)
+  3. Real bond return: prior year-end 10-year yield minus that year's CPI (coupon only, no price volatility, so bond volatility is understated)
+  4. Retirement pension: average Labor Insurance old-age annuity NT$19,312/month versus average annual total salary NT$760,632 (ROC year 114), about 0.30
+Still assumptions: initial wealth, time preference, enjoyment-capacity curve, memory dividend, utility function (log).
 """
 import os, sys, csv
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -37,7 +37,7 @@ def build_mortality(p):
     slope, icpt = np.polyfit(ages, np.log([q[a] for a in ages]), 1)
     for a in range(85, p.end + 1):
         q[a] = min(0.9999, float(np.exp(icpt + slope * a)))
-    # 驗證：以此表算 65 歲平均餘命，對照官方 20.41
+    # Validation: compute life expectancy at 65 from this table and compare with the official 20.41
     s, e65 = 1.0, 0.0
     for a in range(65, 100):
         s_next = s * (1 - q[a]); e65 += (s + s_next) / 2; s = s_next

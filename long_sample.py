@@ -1,14 +1,14 @@
 """
-用更長的歷史報酬樣本重跑核心結論（精確求解：全部歷史年份等權重）。教育／研究用途，不構成投資建議。
+Rerun the core conclusions with longer historical return samples (exact solve: all historical years equally weighted). For education and research only; not investment advice.
 
-樣本：
-  短 22 年 = 2004–2025（先前用的）
-  中 31 年 = 1995–2025
-  長 54 年 = 1972–2025（1972–2003 的股票用「股價指數 + 假設股利率」；安全資產 1972–1994 用重貼現率 + 利差）
-水準：
-  原始 = 不平移，直接用該樣本的實質報酬
-  5%   = 把股票報酬平均（算術）平移到 5%，與先前報告同一做法
-精確求解沒有抽樣，所以只用 2 組模擬種子，雜訊約 0.3 個百分點。
+Samples:
+  Short, 22 years = 2004-2025 (used before)
+  Medium, 31 years = 1995-2025
+  Long, 54 years = 1972-2025 (equities in 1972-2003 use "price index + assumed dividend yield"; safe asset in 1972-1994 uses the rediscount rate + spread)
+Levels:
+  Raw = no shift, use the real returns of that sample directly
+  5%   = shift the (arithmetic) mean equity return to 5%, same approach as the earlier report
+The exact solve involves no sampling, so only 2 simulation seeds are used; noise is about 0.3 percentage points.
 """
 import os, sys, csv
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

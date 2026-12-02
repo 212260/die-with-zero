@@ -1,4 +1,4 @@
-"""數值驗證 D、E：求解／模擬一致性（Gauss-Hermite 5、7、9 點；模擬連續或離散）與回歸檢查。"""
+"""Numerical validation D and E: solve/simulate consistency (Gauss-Hermite 5, 7, 9 points; simulate continuous or discrete) and regression check."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from concurrent.futures import ProcessPoolExecutor

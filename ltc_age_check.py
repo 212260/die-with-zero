@@ -1,4 +1,4 @@
-"""模型失能率的年齡結構 vs 臺灣調查（102年國民健康訪問調查：65-74 7.0%、75-84 21.6%、85+ 44.2%；2010年長照需要調查 7.29%→85+ 48.59%）"""
+"""Age structure of the model's disability rate vs Taiwan surveys (2013 National Health Interview Survey: 65-74 7.0%, 75-84 21.6%, 85+ 44.2%; 2010 Long-Term Care Needs Survey 7.29% -> 85+ 48.59%)"""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dataclasses import replace

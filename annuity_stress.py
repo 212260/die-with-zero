@@ -1,8 +1,8 @@
-"""年金定價壓力測試（教育／研究用途，不構成投資建議）。精確求解，設定同第 3.3 節（股票平移到算術 5%、年金替代率 0.30、晚年享受下限 0.3）。
-  A. 加價 load 格：0、10%、20%、30%、40%、60%、80%，gamma 1、2、4，22 年與 54 年樣本：65 歲存活者平均年金化比例、福利增加（對同 gamma 無年金）。
-  B. 折現率與死亡率改善的「等價加價」：定價折現率比樣本債券平均低 1、2 個百分點，或保險公司假設死亡改善（多活 2、5 年）時，價格因子 F 比公平價高多少。
-     定價用較低折現率或較低死亡率都會讓 F 變大，效果等同加價；所以 B 只換算成 A 的 load，不另外重解。
-  C. 損益兩平加價：福利增加降到 0（年金化比例降到 1% 以下）的加價，用 A 的格點線性內插；超出格點者標示「>80%」。
+"""Annuity pricing stress test (for education and research only; not investment advice). Exact solve, same setup as Section 3.3 (equity shifted to an arithmetic 5%, annuity replacement rate 0.30, late-life enjoyment floor 0.3).
+  A. Loading grid: load = 0, 10%, 20%, 30%, 40%, 60%, 80%; gamma 1, 2, 4; 22-year and 54-year samples: average annuitization share among survivors to 65, and welfare gain (relative to no annuity at the same gamma).
+  B. "Equivalent loading" of a lower discount rate and of mortality improvement: how much higher the price factor F is than the fair price when the pricing discount rate is 1 or 2 percentage points below the sample bond mean, or when the insurer assumes mortality improvement (2 or 5 extra years of life).
+     Either a lower pricing discount rate or lower mortality raises F, which has the same effect as loading; so B is only converted into the load of A and is not re-solved.
+  C. Break-even loading: the loading at which the welfare gain falls to 0 (annuitization share below 1%), linearly interpolated on the grid of A; values beyond the grid are shown as ">80%".
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

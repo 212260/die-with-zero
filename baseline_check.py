@@ -1,11 +1,11 @@
 """
-委員會補測（教育／研究用途，不構成投資建議）。22 年樣本、股票平移到 5%、官方平均醫療、精確求解、年金替代率 0.30、無年金化。
-針對審查意見：
-  (1) 福利比較同義反復 → 加「中性效用」（享受權重全 1、記憶紅利 0），並把福利差換成「等價年消費百分比」（把基準策略每年消費乘 (1+x)，使其平均一生效用追上剩零）。
-  (2) 基準太弱 → 在「同一效用」下對固定規則做格點最佳化：提領率 w ∈ {2,3,4,5,6,8}%、股票比重 e ∈ {0.4,0.6,0.8,1.0}（65 歲起每年提 w × 65 歲財富，另加年金）；
-      另加「攤提式」規則：每年消費 = 年金 + 現有財富 ÷ (95 − 年齡)（至少 5 年）。
-  (3) 耗盡率分母 → 同時報：以出生世代為分母、以 65 歲存活者為分母、85 歲存活者在 85 歲時財富 < 0.05 的比例；缺口與遺產兩邊都報。
-變體：A 基準（gamma=1）、B 中性效用（gamma=1）、C gamma=2。
+Committee follow-up checks (for education and research only; not investment advice). 22-year sample, equity shifted to 5%, official average medical cost, exact solve, annuity replacement rate 0.30, no annuitization.
+In response to review comments:
+  (1) The welfare comparison is circular -> add a "neutral utility" (enjoyment weights all 1, memory dividend 0), and express the welfare gap as an "equivalent annual consumption percentage" (multiply the benchmark's annual consumption by (1+x) so that its average lifetime utility catches up with die-with-zero).
+  (2) The benchmark is too weak -> optimize fixed rules on a grid under the same utility: withdrawal rate w in {2,3,4,5,6,8}%, equity share e in {0.4,0.6,0.8,1.0} (from 65, withdraw w x wealth at 65 each year, plus the annuity);
+      plus an "amortization" rule: annual consumption = annuity + current wealth / (95 - age) (at least 5 years).
+  (3) Depletion-rate denominator -> report several: birth cohort as denominator, survivors to 65 as denominator, and the share of survivors to 85 whose wealth at 85 is < 0.05; report both shortfall and bequest.
+Variants: A baseline (gamma=1), B neutral utility (gamma=1), C gamma=2.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -19,7 +19,7 @@ SEED = 100
 
 
 class FixedRule:
-    """65 歲起每年消費 = 年金 + w × 65 歲財富；工作期固定存 15%；股票比重 e"""
+    """From 65, annual consumption = annuity + w x wealth at 65; save a fixed 15% during working life; equity share e"""
     def __init__(self, p, w, e):
         self.p, self.w, self.e = p, w, e
     def act(self, a, W, st):
@@ -36,7 +36,7 @@ class FixedRule:
 
 
 class Amort:
-    """攤提式：消費 = 年金 + 現有財富 ÷ max(95−年齡, 5)；股票 e"""
+    """Amortization: consumption = annuity + current wealth / max(95 - age, 5); equity e"""
     def __init__(self, p, e):
         self.p, self.e = p, e
     def act(self, a, W, st):
@@ -51,7 +51,7 @@ class Amort:
 
 
 def lifetime_u(p, r, x):
-    """把消費乘 (1+x) 後的平均一生效用（未含遺產，b=0 時等同 welfare）"""
+    """Average lifetime utility after multiplying consumption by (1+x) (bequest excluded; equals welfare when b=0)"""
     C = r["C"]
     tot = np.zeros(C.shape[1])
     for i in range(C.shape[0]):
@@ -62,7 +62,7 @@ def lifetime_u(p, r, x):
 
 
 def ce_gain(p, r_dp, r_base):
-    """基準策略每年消費要乘多少 (1+x) 才追上剩零的平均效用；回傳 x（可為負）"""
+    """The factor (1+x) by which the benchmark's annual consumption must be multiplied to catch up with die-with-zero's average utility; returns x (may be negative)"""
     target = r_dp["welfare"].mean()
     lo, hi = -0.5, 5.0
     for _ in range(40):

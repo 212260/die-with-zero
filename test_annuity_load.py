@@ -1,8 +1,8 @@
 """
-年金價格貴的情況：附加成本 load = 15%、30%（0% 為公平價，已在 test_gamma_health.py 測過）
-條件：官方死亡率與波動、股票實質報酬平均 5%、年金替代率 0.30。
-有年金時請看「低消費占比」，不要看「耗盡率」（買年金會刻意把流動財富換掉）。
-教育／研究用途，不構成投資建議。
+When annuities are expensive: loading = 15%, 30% (0% is the fair price, already tested in test_gamma_health.py)
+Conditions: official mortality and volatility, mean real equity return 5%, annuity replacement rate 0.30.
+With an annuity, look at the "share of low consumption", not the "depletion rate" (buying an annuity deliberately converts liquid wealth).
+For education and research only; not investment advice.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

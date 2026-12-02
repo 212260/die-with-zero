@@ -1,247 +1,247 @@
-# Die with Zero 生命週期模型研究報告（IMRaD 版）
+# Die with Zero Life-Cycle Model: Research Report (IMRaD Version)
 
-> **匯出說明**：本檔由 Claude Docs 報告「Die with Zero 生命週期模型研究報告（IMRaD 版）」匯出（文件版本 rev 390，2026-12-01 匯出；2026-12-02 重新匯出核對，版本仍為 rev 390，內文與本檔一致，僅差本說明與署名），作者署名已移除。報告中的 2 張嵌入圖表（`annuity_stress.py`、`safety_net.py`）匯出時被文字占位取代，圖表的數字見對應的 `run_annuity_stress.txt`、`run_safety_net.txt`。報告以人工轉寫數字，轉寫後用 [對帳工具](reconcile.md) 核對；報告與程式輸出若不一致，以 `run_*.txt` 與 [REPRODUCE.md](../REPRODUCE.md) 為準。
+> **Translation and export note**: This is the English translation of the Chinese report [report.zh-TW.md](report.zh-TW.md), which is the authoritative text and the one the reconciliation tools read ([reconcile tools](reconcile.md)). The Chinese file was exported from the Claude Docs report "Die with Zero 生命週期模型研究報告（IMRaD 版）" (document revision rev 390, exported 2026-12-01 and re-checked 2026-12-02; the body was identical, apart from this note and the byline); the byline has been removed. Two embedded charts (`annuity_stress.py`, `safety_net.py`) were replaced by text placeholders in the export; their numbers are in `run_annuity_stress.txt` and `run_safety_net.txt`. Numbers in the report were transcribed by hand and then checked with the reconciliation tools; if the report and the program output disagree, `run_*.txt` and [REPRODUCE.md](../REPRODUCE.md) take precedence. Output files and code print Chinese labels; see the glossary in [summary.en.md](summary.en.md). The book's Chinese title is 《別把你的錢留到死》 (the Chinese edition of *Die with Zero*).
 
 Nov 26, 2026
 
-## 摘要
+## Abstract
 
-**背景：** 《別把你的錢留到死》主張把錢花在體驗上、最後剩零，但書中沒有討論醫療與長照，也沒有用官方資料檢驗。
+**Background:** The Chinese edition of *Die with Zero* argues for spending money on experiences and ending with zero, but the book does not discuss medical or long-term-care costs and does not test its claims against official data.
 
-**目的：** 以這本書為主軸，檢驗它的主要規則在臺灣官方資料校準下是否成立，以及醫療自付與長照失能會不會改變結論。
+**Objective:** Taking this book as the backbone, test whether its main rules hold when calibrated to official Taiwan data, and whether out-of-pocket medical costs and long-term-care (LTC) disability change the conclusions.
 
-**方法：** 30 到 100 歲的生命週期動態規劃，狀態是財富與是否失能；用內政部生命表、主計總處 CPI、公債殖利率、證交所報酬指數、衛福部醫療支出校準；精確求解後模擬 20,000 條路徑，與傳統 4% 法則比較；用 22、31、54 年臺灣樣本、跨國長期報酬（JST 資料庫）與多種情境檢驗穩健性。
+**Methods:** A life-cycle dynamic program from age 30 to 100, with wealth and disability status as the state; calibrated to the Ministry of the Interior life table, DGBAS CPI, government bond yields, the Taiwan Stock Exchange (TWSE) return index and Ministry of Health and Welfare medical spending; after an exact solve, 20,000 paths are simulated and compared with the conventional 4% rule; robustness is checked with 22-, 31- and 54-year Taiwan samples, cross-country long-run returns (the JST database) and many scenarios.
 
-**結果：** 剩零的一生福利在本研究測過的所有情境都高於 4% 法則（股票實質報酬 5% 時差 +1.7 到 +3.5），但退休後耗盡財富的機率，剩零約 51% 到 77%、4% 法則約 20% 到 58%，剩零較高（範圍的各端點取自不同情境，只供對照）（這是單點結果，全域敏感度只有 22% 的參數組合如此）。醫療自付讓耗盡率升 7 到 11 個百分點。年金化比例由風險趨避 gamma 主導（gamma 1、2、4 在 22 年樣本約 2%、31%、68%，54 年樣本約 31%、72%、85%），長照失能讓 gamma=2 的年金化降低（22 年 31% 降到 16%–26%，54 年 76% 降到 52%–71%；54 年的 76% 含官方平均醫療，無醫療是 72%），降幅可能來自照護費用（成因未驗證）；公平價年金在失能者死亡危險倍數越高時反而買得略多。書中「最佳淨資產高峰在 45–60 歲」在模型裡只有退休較早、公共年金很高，或自由時間價值很高且風險趨避低時才出現，否則落在退休日；「損失小時承擔最大風險」指人生選擇，沒有檢驗。年金替代率與耗盡率呈 U 形：無醫療時谷底在最低生活消費，加入醫療後谷底右移，原始報酬下則單調下降。記憶紅利只小幅提前花錢，提早給子女主要取決於利他權重。美、英、日、德與 17 國合併的跨國報酬下，福利差仍為正、耗盡率仍高於 4% 法則（gamma=1），但大小隨報酬水準大幅變動（原始報酬 4.5%–41%，平移到 5% 後 44%–53%）。示範性的房產變現實驗中，房產淨值 10 倍年收入、在 75 歲轉現可以把耗盡率從 61.9% 降到 44.4%、平均缺口減半，但房產數值是假設，全體家庭的量級不離譜、高齡家庭沒有數字（第 3.17、3.18 節）。用網路整理的外籍看護每月成本（約 0.33 到 0.41 倍年收入）重跑，方向不變；即期年金報價、失能者死亡倒數與配偶資料仍找不到。在 150 組未校準參數的全域敏感度中，「剩零一生福利高於 4% 法則」全部成立，但這是模型內一致性（最佳化的策略必然不輸），改以同一效用下最佳化的基準重述後，剩零的優勢中位數約是年消費 5.2%、兩種最佳化基準中較強者有 52% 的樣本達 5% 以上（第 3.14 節）；剩零耗盡率高於 4% 法則只在 22% 的樣本成立（低 gamma、高最低生活消費時），所以前面的耗盡率差距只是在特定參數下的結果（第 3.14 節），而且缺口有代價時差距會縮小或反轉（第 3.22 節）。缺口指標顯示，股票 5% 加入醫療後約 62% 到 72% 的人會有付不起最低生活的年份（22 年樣本的 4% 法則約 37%，54 年樣本約 46%）（第 3.15、3.19 節）。委員會審查後的補測顯示：對同一效用下最佳化的規則，剩零的一生效用優勢只剩年消費約 3.7%–5.4%（兩種最佳化基準中較強者為 3.7%–4.6%，對 4% 法則 5.6%–8.9%）；拿掉享受權重後剩零耗盡率從 62.0% 降到 40.1%；並修正了年金定價折現率與年金化比例平均（先前把 65 歲前死亡者也算進去）兩個錯誤（年金化比例數字已全部重算）（第 3.19 節）。
+**Results:** The lifetime welfare of "die with zero" is higher than that of the 4% rule in every scenario tested (a gap of +1.7 to +3.5 at a 5% real equity return), but the probability of running out of wealth after retirement is higher for die-with-zero, about 51% to 77% versus about 20% to 58% for the 4% rule (the endpoints of the ranges come from different scenarios and are given only for comparison) (this is a single-point result; only 22% of the parameter combinations in the global sensitivity analysis show it). Out-of-pocket medical costs raise the depletion rate by 7 to 11 percentage points. The annuitization share is dominated by the risk-aversion coefficient gamma (for gamma 1, 2, 4 it is about 2%, 31%, 68% in the 22-year sample and about 31%, 72%, 85% in the 54-year sample); LTC disability lowers the gamma=2 annuitization share (from 31% to 16%-26% in the 22-year sample and from 76% to 52%-71% in the 54-year sample; the 76% for 54 years includes official average medical cost, and without medical cost it is 72%), and the decrease may come from care costs (the cause is unverified); when the multiple on the disabled's mortality hazard is higher, a fairly priced annuity is, if anything, bought slightly more. The book's claim that "the optimal net-worth peak is at ages 45-60" appears in the model only with earlier retirement and a very high public pension, or a very high value of free time together with low risk aversion; otherwise the peak falls on the retirement date; "take the biggest risks when losses are small" refers to life choices and was not tested. The depletion rate is U-shaped in the annuity replacement rate: with no medical cost the bottom is at the minimum living consumption, after adding medical cost the bottom moves right, and under raw returns it falls monotonically. The memory dividend only slightly brings spending forward, and early giving to children depends mainly on the altruism weight. Under cross-country returns for the US, UK, Japan, Germany and a pooled 17-country sample, the welfare gap is still positive and the depletion rate is still above that of the 4% rule (gamma=1), but the size varies greatly with the return level (4.5%-41% under raw returns; 44%-53% after shifting to 5%). In an illustrative housing-liquidation experiment, housing equity of 10 times annual income converted to cash at age 75 lowers the depletion rate from 61.9% to 44.4% and halves the average shortfall, but the housing values are assumptions: the order of magnitude for all households is not unreasonable, and there are no figures for elderly households (Sections 3.17, 3.18). Rerunning with the monthly cost of a foreign caregiver compiled from the web (about 0.33 to 0.41 times annual income) leaves the direction unchanged; immediate-annuity quotes, the mortality hazard of the disabled and spouse data still could not be found. In the global sensitivity analysis of 150 draws of uncalibrated parameters, "die-with-zero lifetime welfare is higher than the 4% rule" holds in all of them, but this is internal consistency of the model (an optimized policy cannot lose); restated against a benchmark optimized under the same utility, the advantage of die-with-zero has a median of about 5.2% of annual consumption, and for the stronger of the two optimized benchmarks 52% of the draws reach 5% or more (Section 3.14); die-with-zero having a higher depletion rate than the 4% rule holds in only 22% of the draws (low gamma, high minimum living consumption), so the depletion-rate gap above is a result only under particular parameters (Section 3.14), and the gap shrinks or reverses when shortfalls carry a cost (Section 3.22). The shortfall metric shows that, with equity at 5% and medical cost added, about 62% to 72% of people have years in which they cannot afford minimum living consumption (about 37% for the 4% rule in the 22-year sample and about 46% in the 54-year sample) (Sections 3.15, 3.19). Follow-up tests after the committee review show: against the rule optimized under the same utility, the lifetime-utility advantage of die-with-zero shrinks to only about 3.7%-5.4% of annual consumption (3.7%-4.6% against the stronger of the two optimized benchmarks, 5.6%-8.9% against the 4% rule); after removing the enjoyment weights, the die-with-zero depletion rate falls from 62.0% to 40.1%; and two errors were fixed, in the annuity pricing discount rate and in the averaging of the annuitization share (earlier, those who died before 65 were also counted), and all annuitization figures were recomputed (Section 3.19).
 
-**結論：** 書的主張「有條件地成立」，代價與條件取決於報酬、風險趨避與醫療。依全域敏感度分三級：穩健的是剩零在同一效用下仍優於最佳化的基準規則（150 組樣本的等價年消費差都為正，中位數約 5.2%；「福利高於 4% 法則」本身屬模型內一致性）；有條件的是年金化比例與耗盡率差距（主要取決於 gamma 與最低生活消費）；需要較極端參數的是淨資產高峰在 45–60 歲與提早給子女。「時間桶」與「提早給子女」只是示範性實驗（時間桶高度簡化；提早給的結果主要取決於利他權重，且模型偏向提早給）；書中應用程式的公式沒有取得。這是教育與研究用的模型，不構成投資建議。
+**Conclusions:** The book's claim holds "conditionally"; the price and conditions depend on returns, risk aversion and medical cost. By global sensitivity, three tiers: the robust one is that die-with-zero still beats the optimized benchmark rule under the same utility (the equivalent-annual-consumption gap is positive in all 150 draws, median about 5.2%; "welfare higher than the 4% rule" is itself internal consistency of the model); the conditional ones are the annuitization share and the depletion-rate gap (mainly depending on gamma and the minimum living consumption); the ones that need more extreme parameters are a net-worth peak at ages 45-60 and early giving to children. "Time buckets" and "early giving to children" are only illustrative experiments (time buckets are highly simplified; the early-giving result depends mainly on the altruism weight, and the model is biased toward giving early); the formulas of the book's app were not obtained. This is a model for education and research and is not investment advice.
 
-**主要結果一覽。** 下表把各章的主要結果和它們的可靠程度放在一起，數字以後面各節為準，這裡只摘要。
+**Overview of main results.** The table below puts the main result of each chapter next to its reliability; the numbers in the later sections prevail, and this is only a summary.
 
-| 問題 | 本研究結果 | 可靠程度與條件 | 章節 |
+| Question | Result of this study | Reliability and conditions | Section |
 | --- | --- | --- | --- |
-| 剩零的一生效用是否高於同一效用下最佳化的基準？ | 全域 150 組樣本的等價年消費差都為正，中位數約 5.2% | 模型內的結果（以剩零自己的效用衡量）；對 4% 法則的「福利高」是模型內一致性 | 3.14 |
-| 剩零退休後耗盡財富的機率是否高於 4% 法則？ | 單點（gamma=1、股票算術 5%、含官方平均醫療）為 61.9% 對 36.6%；只在 22% 的全域樣本成立；缺口有代價（kappa=4）時降到 25.3% | 有條件，對「安全網免費」與報酬水準高度敏感 | 3.14、3.22 |
-| 公平價年金下 65 歲年金化比例 | gamma 1、2、4：22 年樣本約 2%、31%、68%；54 年樣本約 31%、72%、85%；加價 20% 時 gamma=2 降到 7% 與 37% | 主要由 gamma 決定；公平價是上限，現實報價沒有臺灣資料 | 3.3、3.21 |
-| 「股票 5%」是不是中性設定？ | 不是：算術 5% 的幾何報酬在 22 年樣本只有 1.99%、54 年樣本是 -3.35%；鎖幾何 5% 時耗盡率降到 22.8% 與 17.0% | 偏悲觀設定，絕對耗盡率要連同報酬水準一起讀 | 3.20 |
-| 長照失能如何影響年金化？ | gamma=2 年金化比例下降，可能來自照護費用，失能者死亡危險不是主因（成因未驗證） | 失能參數沒有臺灣校準資料；成因未驗證 | 3.8、3.9、3.19 |
-| 淨資產高峰在 45–60 歲 | 只在 15% 的全域樣本出現（需高 lam 且低 gamma） | 需要較極端的參數 | 3.6、3.14 |
-| 提早給子女 | 只在 31% 的全域樣本有贈與者超過一半，主要取決於利他權重 | 需要高 b、高股票報酬與年輕加成 | 3.5、3.14 |
+| Is the lifetime utility of die-with-zero higher than the benchmark optimized under the same utility? | The equivalent-annual-consumption gap is positive in all 150 global draws, median about 5.2% | An in-model result (measured by die-with-zero's own utility); "welfare higher" than the 4% rule is internal consistency of the model | 3.14 |
+| Is the probability of depleting wealth after retirement higher for die-with-zero than for the 4% rule? | Single point (gamma=1, equity arithmetic 5%, official average medical cost included): 61.9% vs 36.6%; holds in only 22% of global draws; falls to 25.3% when the shortfall has a cost (kappa=4) | Conditional; highly sensitive to a "free safety net" and to the return level | 3.14, 3.22 |
+| Annuitization share at 65 with a fairly priced annuity | gamma 1, 2, 4: about 2%, 31%, 68% in the 22-year sample; about 31%, 72%, 85% in the 54-year sample; with a 20% loading, gamma=2 falls to 7% and 37% | Determined mainly by gamma; the fair price is an upper bound, and there are no Taiwan data on actual quotes | 3.3, 3.21 |
+| Is "equity 5%" a neutral setting? | No: the geometric return of an arithmetic 5% is only 1.99% in the 22-year sample and -3.35% in the 54-year sample; with the geometric mean locked at 5% the depletion rate falls to 22.8% and 17.0% | A pessimistic setting; the absolute depletion rate must be read together with the return level | 3.20 |
+| How does LTC disability affect annuitization? | The gamma=2 annuitization share falls, possibly because of care costs; the disabled's mortality hazard is not the main cause (cause unverified) | The disability parameters have no Taiwan calibration data; the cause is unverified | 3.8, 3.9, 3.19 |
+| Net-worth peak at ages 45-60 | Appears in only 15% of global draws (needs high lam and low gamma) | Needs more extreme parameters | 3.6, 3.14 |
+| Early giving to children | In only 31% of global draws do more than half give; depends mainly on the altruism weight | Needs high b, high equity returns and a youth bonus | 3.5, 3.14 |
 
-**先讀這裡：最重要的限制。** 完整限制在第 4.4 節，下列影響本研究大部分結論，讀前面的結果前先知道：
+**Read this first: the most important limitations.** The full limitations are in Section 4.4; the following affect most of the conclusions and should be known before reading the results:
 
-- **關鍵參數沒有臺灣資料可校準：** gamma、自由時間折扣 lam、利他權重、失能參數都是假設範圍，比例類的結果（如 22%、63%）是「在我設的範圍內」，不是真實世界的機率（第 3.14 節）。
-- **報酬樣本短且設定敏感：** 22 年或 54 年；「股票 5%」只鎖算術平均，幾何報酬偏低（第 3.20 節）。
-- **只模擬一個人，安全網是免費保險：** 缺口有代價時耗盡率結論會縮小或反轉（第 3.22 節）。
-- **年金價格是模型自己的公平價：** 沒有臺灣 65 歲終身年金的實際報價，加價與折現率很敏感（第 3.21 節）。
-- **「福利高」是用剩零自己的效用函數衡量：** 不是對真實福祉的檢驗（第 3.14 節）。
-- **書中應用程式的公式沒有取得：** 無法和作者的計算對照。
+- **Key parameters cannot be calibrated with Taiwan data:** gamma, the free-time discount lam, the altruism weight and the disability parameters are assumed ranges; share-type results (such as 22% and 63%) hold "within the range I set" and are not real-world probabilities (Section 3.14).
+- **The return samples are short and the setting is sensitive:** 22 or 54 years; "equity 5%" only locks the arithmetic mean, and the geometric return is low (Section 3.20).
+- **Only one person is simulated, and the safety net is free insurance:** when shortfalls carry a cost, the depletion-rate conclusion shrinks or reverses (Section 3.22).
+- **The annuity price is the model's own fair price:** there are no actual quotes for a lifetime annuity at 65 in Taiwan, and the results are sensitive to loading and the discount rate (Section 3.21).
+- **"Higher welfare" is measured with die-with-zero's own utility function:** it is not a test against real wellbeing (Section 3.14).
+- **The formulas of the book's app were not obtained:** they cannot be compared with the author's calculations.
 
-## 1 緒論
+## 1 Introduction
 
-《別把你的錢留到死》（Die with Zero）主張把一生的錢花在有價值的體驗上，而不是留到死。這個主張是否成立，取決於股市報酬、個人對消費波動的忍受度、晚年還能享受多少，以及醫療與長照的支出。本研究把這個理念寫成生命週期動態規劃模型，用臺灣官方資料校準，再用穩健性檢驗看結論在哪些條件下成立。
+*Die with Zero* (the Chinese edition is titled 《別把你的錢留到死》) argues that one should spend a lifetime's money on valuable experiences rather than leave it unspent at death. Whether this holds depends on stock-market returns, how much consumption volatility a person can tolerate, how much one can still enjoy in old age, and medical and long-term-care spending. This study turns the idea into a life-cycle dynamic-programming model, calibrates it to official Taiwan data, and then uses robustness checks to see under which conditions the conclusions hold.
 
-### 1.1 本書的主張與本研究如何檢驗
+### 1.1 The book's claims and how this study tests them
 
-這項研究以《別把你的錢留到死》為主軸。書的內容我在內建瀏覽器開啟的 PDF 讀過：目錄、四篇推薦序、作者的話、第 1 到 9 章、結論、附錄與註釋，也就是全書；**書中應用程式的公式沒有取得**。以下對照以書的原文為準（用自己的話轉述），早先依摘要頁整理的部分有幾處誤讀，已更正。書中有 9 條「法則」，每條都對應到模型中的一個可檢驗的部分：
+This study is built around the book. I read the book as a PDF opened in the built-in browser: the table of contents, four forewords, the author's note, Chapters 1 to 9, the conclusion, the appendix and the notes, that is, the whole book; **the formulas of the book's app were not obtained**. The comparison below follows the book's own text (paraphrased in my own words); some parts that were first compiled from the summary page were misread and have been corrected. The book has nine "rules", and each corresponds to a testable part of the model:
 
-| 法則（章） | 書的主張（轉述） | 本研究的檢驗 | 狀態 |
+| Rule (chapter) | The book's claim (paraphrased) | This study's test | Status |
 | --- | --- | --- | --- |
-| 1 最大化自己的正向體驗（第 1 章） | 人生是體驗的總和，目標是滿足感，不是財富 | 效用 = 享受能力 × u(消費)（第 2.1 節） | 建模為前提；第 1 章的消費平滑化與年輕時借錢沒有建模 |
-| 2 儘早投資人生體驗（第 2 章） | 體驗會產生「記憶股息」，後續回味的總和可能與當初體驗一樣高甚至更高，越早體驗長尾越長 | 記憶紅利權重敏感度（第 3.2 節） | 已檢驗，但我用的是年輕時多加權重的簡約式，不是書中的長尾累積 |
-| 3 死前財產歸零為目標（第 3 章）；4 用工具達成（第 4 章） | 精確歸零不可能，但方向正確；用壽命預測計算機估壽命；長壽風險可用年金（年金保險的給付可能超過 4% 法則），風險容忍度低就買年金或留緩衝金 | 剩零對 4% 法則、年金化比例（第 3.1、3.3、3.4 節） | 已檢驗 |
-| 5 在最能發揮作用時把錢給孩子或慈善（第 5 章） | 遺產平均約在子女 60 歲才到；子女 26–35 歲最佳；錢的效用隨受贈者年齡下降（書中例：30 歲的 1 元約等於 50 歲的 1.5 元）；先把給孩子的錢分出去 | 贈與窗口模型（第 3.5 節） | 示範性實驗，有重要限制 |
-| 6 不要把生活過得習以為常（第 6 章） | 儲蓄率不該固定，年輕時甚至可借錢；享受金錢的能力隨健康下降（「個人利率」隨年齡上升）；健康是最大的乘數；黃金期在 65 歲以前 | 享受能力衰退與下限（第 3.3 節）；借錢、收入成長、健康投資沒有檢驗 | 部分檢驗 |
-| 7 把人生看成不同的時節（第 7 章） | 時間桶以 5–10 年為單位，列出各時節想要的體驗（多件、可重複），體驗集中在年輕的一側，可延後的程度有限但不是零 | 時間桶模型（第 3.6 節） | 示範性實驗，我的版本高度簡化 |
-| 8 知道何時停止累積財富（第 8 章） | 淨資產高峰是一個日期，作者模擬多數人的最佳高峰在 45–60 歲；生存門檻 = 0.7 × 年生存成本 × 剩餘年數；高峰後花得比賺得多；50 多歲花得比 60 多歲多 | 淨資產與消費高峰年齡（第 3.6 節） | 已檢驗，結果不同 |
-| 9 在損失最小時承擔最大風險（第 9 章） | 指的是職涯、搬家、創業等人生選擇的不對稱風險，越年輕越該大膽；不是投資組合配置 | 未檢驗（先前誤把它當成股票比重） | 未檢驗 |
+| 1 Maximize your positive experiences (Chapter 1) | Life is the sum of experiences; the goal is fulfillment, not wealth | Utility = enjoyment capacity × u(consumption) (Section 2.1) | Built in as a premise; consumption smoothing and borrowing when young in Chapter 1 are not modeled |
+| 2 Invest in life experiences early (Chapter 2) | Experiences generate a "memory dividend"; the total of later recollection can be as high as, or higher than, the original experience, and the earlier the experience the longer the tail | Sensitivity to the memory-dividend weight (Section 3.2) | Tested, but I use a simple form that adds weight when young, not the book's long-tail accumulation |
+| 3 Aim to die with zero (Chapter 3); 4 Use tools to get there (Chapter 4) | Exactly zero is impossible but the direction is right; use a longevity calculator to estimate lifespan; longevity risk can be covered by annuities (annuity payouts may exceed the 4% rule), and with low risk tolerance buy an annuity or keep a buffer | Die-with-zero vs the 4% rule, annuitization share (Sections 3.1, 3.3, 3.4) | Tested |
+| 5 Give money to children or charity when it makes the most difference (Chapter 5) | Inheritances arrive on average when children are about 60; ages 26-35 are best; the utility of money falls with the recipient's age (the book's example: 1 unit at age 30 is worth about 1.5 units at age 50); set aside the money for children first | Gift-window model (Section 3.5) | Illustrative experiment with important limitations |
+| 6 Do not let life become routine (Chapter 6) | The saving rate should not be fixed, and one may even borrow when young; the ability to enjoy money declines with health (the "personal interest rate" rises with age); health is the biggest multiplier; the golden years are before 65 | Decline and floor of enjoyment capacity (Section 3.3); borrowing, income growth and health investment are not tested | Partly tested |
+| 7 See life as different seasons (Chapter 7) | Time buckets of 5-10 years, listing the experiences wanted in each season (several, repeatable), with experiences concentrated on the younger side; how far they can be postponed is limited but not zero | Time-bucket model (Section 3.6) | Illustrative experiment; my version is highly simplified |
+| 8 Know when to stop accumulating wealth (Chapter 8) | The net-worth peak is a date; the author's simulations put most people's optimal peak at ages 45-60; survival threshold = 0.7 × annual living cost × remaining years; after the peak spend more than you earn; spend more in the 50s than in the 60s | Net-worth and consumption peak ages (Section 3.6) | Tested; the results differ |
+| 9 Take the greatest risks when the loss is smallest (Chapter 9) | Refers to the asymmetric risk of life choices such as career, moving and starting a business; the younger, the bolder; it is not portfolio allocation | Not tested (earlier mistakenly treated as the equity share) | Not tested |
 
-書對醫療與長照只有簡短的提及：第 4 章說臨終前花錢延命在留不下遺產時是合理的，第 5 章說長期照護保險比自我保險便宜。書沒有討論退休後持續上升的醫療自付，也沒有討論失能時的照護費用，這是本研究要補的空白（第 3.7–3.9 節）。附錄說作者團隊有一個計算「滿足感分數」的應用程式（輸入健康、自由時間、花費、收入成長與報酬），公式沒有公開，我沒有取得，所以無法對照。
+The book only mentions medical and LTC costs briefly: Chapter 4 says that spending to prolong life near the end is reasonable when no bequest will be left, and Chapter 5 says that long-term-care insurance is cheaper than self-insurance. The book does not discuss out-of-pocket medical costs that keep rising after retirement, nor care costs when disabled; this is the gap this study fills (Sections 3.7-3.9). The appendix says the author's team has an app that computes a "fulfillment score" (inputs: health, free time, spending, income growth and returns); the formula is not public, I did not obtain it, and so cannot compare.
 
-### 1.2 相關文獻
+### 1.2 Related literature
 
-以下是與書中主張直接相關的實證與理論，我只看了搜尋摘要，沒讀全文，引述以摘要為限：
+The following is the empirical and theoretical work directly related to the book's claims. I only read search abstracts, not the full texts, and citations are limited to the abstracts:
 
-- **老年人為什麼不花光：** [De Nardi、French 與 Jones（2010，*Journal of Political Economy*）](https://nber.org/papers/w15149) 的模型顯示，醫療支出風險與活得比預期長的風險是退休者保留財富的重要原因，且醫療支出隨年齡上升會鼓勵儲蓄。這直接挑戰「剩零」的可行性，也是本研究加入醫療自付與長照失能的理由。
-- **年金謎題：** 理論預測退休者應大量買年金，實際很少人買；[Hershfield 等的 NBER 回顧](https://mrdrc.isr.umich.edu/publication/the-annuity-puzzle-revisited/) 整理了解釋與政策。常見解釋之一是遺產動機：買年金就是把本金也花掉。這與書中規則 4（怕沒錢就買年金）相對照。
-- **體驗消費與幸福：** [Van Boven 與 Gilovich（2003，*Journal of Personality and Social Psychology*）](https://cdn.vanderbilt.edu/vu-wp0/wp-content/uploads/sites/59/2011/05/06143905/to-do-or-to-have.pdf) 的問卷與實驗發現體驗性購買比物質購買讓人更快樂。這支持規則 1 的目標函數，但那是自陳問卷，本模型沒有估計享受權重。
+- **Why the elderly do not spend down:** the model of [De Nardi, French and Jones (2010, *Journal of Political Economy*)](https://nber.org/papers/w15149) shows that the risk of medical spending and the risk of living longer than expected are important reasons why retirees hold on to wealth, and that medical spending rising with age encourages saving. This directly challenges the feasibility of "die with zero" and is the reason this study adds out-of-pocket medical cost and LTC disability.
+- **The annuity puzzle:** theory predicts that retirees should buy many annuities, yet few do; the [NBER review by Hershfield et al.](https://mrdrc.isr.umich.edu/publication/the-annuity-puzzle-revisited/) summarizes explanations and policy. One common explanation is the bequest motive: buying an annuity spends the principal as well. This contrasts with the book's Rule 4 (buy an annuity if you fear running out).
+- **Experiential consumption and happiness:** the questionnaires and experiments of [Van Boven and Gilovich (2003, *Journal of Personality and Social Psychology*)](https://cdn.vanderbilt.edu/vu-wp0/wp-content/uploads/sites/59/2011/05/06143905/to-do-or-to-have.pdf) find that experiential purchases make people happier than material purchases. This supports the objective function of Rule 1, but these are self-reported surveys and this model does not estimate the enjoyment weights.
 
-書的註釋與正文還引用了下列與本研究直接相關的研究（我只有看書中的轉述，沒有讀原文）：
+The book's notes and text also cite the following studies directly related to this one (I only saw the book's paraphrase and did not read the originals):
 
-- **健康與消費的邊際效用：** Finkelstein、Luttmer 與 Notowidigdo（2013，*Journal of the European Economic Association*）《沒了健康，有錢又有什麼用？》，書第 1 章用它支持「享受金錢的能力隨健康而變」，這也是模型中「享受能力」權重的理論基礎。
-- **老年財富如何消耗：** Hurd（1992）《老年人的財富耗損與生命週期消費》、Banerjee（2018，EBRI issue brief 447）：退休者財富花得很慢，書第 3 章拿來說「大家存太多」。
-- **臺灣證據：** Chou、Liu 與 Hammitt（2003，*Journal of Public Economics*）《全民健保與預防性儲蓄：臺灣的證據》，書中轉述為健保開辦後人們的儲蓄下降。這與本研究把醫療自付當成儲蓄動機的方向一致，但我沒有估計這個效果。
-- **花錢買時間、遺產與給孩子：** Whillans 等（2017，*PNAS*）花錢買時間讓人更快樂；Wolff 與 Gittleman（2014）、Feiveson 與 Sabelhaus（2018）遺產與世代財富移轉的資料，支持第 5 章「遺產多在收受者 60 歲左右才到」的說法。
-- 書的第 3 章也引用了 Modigliani 的生命週期假說，主張「最佳的清空財產是在死的那天」，這和本研究的動態規劃同屬一個傳統，書的新意是把它變成可執行的建議。
+- **Health and the marginal utility of consumption:** Finkelstein, Luttmer and Notowidigdo (2013, *Journal of the European Economic Association*), "What Good Is Wealth Without Health?"; Chapter 1 of the book uses it to support "the ability to enjoy money changes with health", which is also the theoretical basis of the "enjoyment capacity" weight in the model.
+- **How old-age wealth is drawn down:** Hurd (1992), "Wealth Depletion and Life-Cycle Consumption by the Elderly", and Banerjee (2018, EBRI issue brief 447): retirees spend their wealth very slowly, which Chapter 3 of the book uses to say "everyone saves too much".
+- **Taiwan evidence:** Chou, Liu and Hammitt (2003, *Journal of Public Economics*), "National Health Insurance and Precautionary Saving: Evidence from Taiwan", paraphrased in the book as people's saving falling after National Health Insurance began. This is consistent in direction with treating out-of-pocket medical cost as a motive for saving in this study, but I did not estimate the effect.
+- **Buying time, bequests and giving to children:** Whillans et al. (2017, *PNAS*), spending money to buy time makes people happier; Wolff and Gittleman (2014) and Feiveson and Sabelhaus (2018), data on bequests and intergenerational wealth transfers, support Chapter 5's claim that "inheritances mostly arrive when the recipient is about 60".
+- Chapter 3 of the book also cites Modigliani's life-cycle hypothesis, arguing that "the best time to run down your wealth is the day you die"; this is the same tradition as the dynamic program in this study, and the book's novelty is turning it into actionable advice.
 
-這些文獻對照的限制：美國英文來源為主，臺灣高齡者的花費我另外用主計總處資料對照（第 3.1 節），按年齡的財富資料沒有找到，「沒查到」不等於「沒人做」。
+Limits of this literature comparison: the sources are mostly US and in English; for the spending of elderly people in Taiwan I separately used DGBAS data (Section 3.1); I found no wealth-by-age data, and "not found" does not mean "nobody has done it".
 
-### 1.3 研究問題
+### 1.3 Research questions
 
-本研究是探索性的，沒有事先登記的假設。五個問題，都圍繞這本書：
+This study is exploratory and has no pre-registered hypotheses. Five questions, all around this book:
 
-1. **RQ1（規則 3、4）：** 在臺灣官方資料校準下，「剩零」策略與傳統 4% 提領法則相比，一生福利和退休後耗盡財富的機率各如何？
-2. **RQ2（規則 4）：** 在什麼條件下人會選擇買終身年金？年金價格、風險趨避、晚年享受能力各有多大影響？
-3. **RQ3（規則 2、5、6、7、8）：** 模型的淨資產高峰、消費高峰、時間桶的模式，與書中說法一致嗎？記憶紅利與提早給子女的影響又有多大？
-4. **RQ4（書中沒討論的風險）：** 醫療自付與長照失能會不會改變上述結論？
-5. **RQ5（穩健性）：** 結果對求解方法（抽樣或精確）與歷史樣本長度（22 年或 54 年）是否穩健？
+1. **RQ1 (Rules 3, 4):** Calibrated to official Taiwan data, how do the lifetime welfare and the probability of running out of wealth after retirement of the "die with zero" strategy compare with the conventional 4% withdrawal rule?
+2. **RQ2 (Rule 4):** Under what conditions would a person choose to buy a lifetime annuity? How much do annuity price, risk aversion and late-life enjoyment capacity each matter?
+3. **RQ3 (Rules 2, 5, 6, 7, 8):** Do the model's net-worth peak, consumption peak and time-bucket patterns agree with the book's claims? How large are the effects of the memory dividend and of early giving to children?
+4. **RQ4 (risks the book does not discuss):** Do out-of-pocket medical cost and LTC disability change the conclusions above?
+5. **RQ5 (robustness):** Are the results robust to the solution method (sampled or exact) and to the length of the historical sample (22 or 54 years)?
 
-這是教育與研究用的模型，不是依任何人的資產與年齡計算，也不構成投資建議。
+This is a model for education and research; it is not computed for anyone's assets and age and is not investment advice.
 
-## 2 方法
+## 2 Methods
 
-模型是 30 到 100 歲的向後歸納動態規劃，用臺灣官方資料校準，精確求解後模擬 20,000 條路徑。金額一律以工作期年收入為 1，報酬為實質報酬。
+The model is a backward-induction dynamic program from age 30 to 100, calibrated with official Taiwan data; after an exact solve, 20,000 paths are simulated. All amounts are in units of annual working-life income (= 1), and returns are real.
 
-### 2.1 模型
+### 2.1 Model
 
-狀態是（年齡、財富），每年決策是消費多少、股票放多少比重（分 6 格，0 到 100%）。不允許借錢。財富網格 160 點、消費網格 60 點。風險來源是年齡別死亡率，以及股票與債券的隨機實質報酬。
+The state is (age, wealth). Each year the decisions are how much to consume and what share of wealth to put in equities (6 grid points, 0 to 100%). Borrowing is not allowed. The wealth grid has 160 points and the consumption grid 60. The sources of risk are age-specific mortality and random real returns on stocks and bonds.
 
-| 書中理念 | 模型中的寫法 |
+| Idea in the book | How it is written in the model |
 | --- | --- |
-| 目標是一生體驗，不是財富 | 每年效用 = 享受能力權重 × u(消費)，加總並折現 0.98；u 用 CRRA，gamma=1 即 log，再加位移 2 讓活著的效用為正 |
-| 體驗有時效 | 享受能力隨年齡衰退，中點 72 歲、尺度 8，下限基準 0.30 |
-| 記憶紅利 | 年輕時體驗權重多加 30%，線性遞減到 0（簡約式） |
-| 剩零、提早給予 | 遺產效用權重 b；b=0 即剩零。提早給予見 2.5、3.5 |
-| 用年金處理長壽風險 | 65 歲時可把比例 alpha 的財富買成終身實質年金，價格 = 精算公平價 ×（1 + 加價） |
-| 年金、社會保險 | 65 歲起每年領定額退休年金（基準 0.30 倍年收入），且有最低生活消費 0.25 |
+| The goal is lifetime experience, not wealth | Annual utility = enjoyment-capacity weight × u(consumption), summed and discounted at 0.98; u is CRRA, gamma=1 is log, plus a shift of 2 so that the utility of being alive is positive |
+| Experiences have a shelf life | Enjoyment capacity declines with age, midpoint 72, scale 8, baseline floor 0.30 |
+| Memory dividend | Experience weight is 30% higher when young, declining linearly to 0 (simple form) |
+| Die with zero, giving early | Bequest utility weight b; b=0 is die with zero. For early giving see 2.5 and 3.5 |
+| Use annuities for longevity risk | At 65 a share alpha of wealth can be turned into a lifetime real annuity, priced at the actuarially fair price × (1 + loading) |
+| Annuities, social insurance | From 65, a fixed retirement annuity every year (baseline 0.30 times annual income), and a minimum living consumption of 0.25 |
 
-基準設定的起始財富是 0.5 倍年收入。買年金的決定在 65 歲，對一組年金給付水準各解一次退休期，再選最佳比例。
+The baseline initial wealth is 0.5 times annual income. The annuity decision is made at 65: the retirement period is solved once for each of a grid of annuity payment levels, and then the best share is chosen.
 
-### 2.2 官方資料與校準
+### 2.2 Official data and calibration
 
-| 參數 | 校準值 | 來源 |
+| Parameter | Calibrated value | Source |
 | --- | --- | --- |
-| 死亡率 | 113 年簡易生命表，0 歲平均餘命 80.77，65 歲 20.41 年 | 內政部統計處 |
-| 通膨 | 1971–2025 年 CPI 年增率 | 主計總處物價統計月報第 670 期 |
-| 債券 | 十年期公債殖利率（前一年底扣當年 CPI），只算票息 | 中央銀行利率統計 |
-| 股票 | 發行量加權股價報酬指數（含股利），2004–2025 | 臺灣證券交易所 API |
-| 退休年金 | 勞保老年年金平均 19,312 元/月 ÷ 全年總薪資 760,632 元 = 0.30 | 勞保局、主計總處（媒體轉述，沒讀原始檔） |
-| 醫療自付 | 家庭部門自付 7,036 億元；平均每人 30,054 元；65 歲以上使用健保費用約為平均 2.54 倍 | 衛福部《113 年國民醫療保健支出》、主計總處國情統計通報第 231 號 |
-| 長照失能 | 65 歲以上失能率約 16.47%；家庭自付 1,086 億元；長照需求人口約 89.2 萬；外籍家庭看護工薪資 2.1 萬元/月 | 衛福部、勞動部（以媒體報導與搜尋摘要為主） |
+| Mortality | 2024 (ROC year 113) abridged life table, life expectancy at birth 80.77, at 65 20.41 years | Ministry of the Interior, Department of Statistics |
+| Inflation | Annual CPI change, 1971-2025 | DGBAS Price Statistics Monthly, No. 670 |
+| Bonds | 10-year government bond yield (prior year-end, minus that year's CPI), coupon only | Central Bank interest-rate statistics |
+| Equities | Capitalization-weighted total return index (dividends included), 2004-2025 | Taiwan Stock Exchange API |
+| Retirement annuity | Average Labor Insurance old-age annuity NT$19,312 per month ÷ annual total salary NT$760,632 = 0.30 | Bureau of Labor Insurance, DGBAS (as reported by the media; original files not read) |
+| Out-of-pocket medical cost | Household-sector out-of-pocket NT$703.6 billion; NT$30,054 per person on average; NHI expenditure at 65+ is about 2.54 times the average | MOHW "National Health Expenditure, ROC Year 113", DGBAS National Statistics Bulletin No. 231 |
+| LTC disability | Disability rate at 65+ about 16.47%; household out-of-pocket NT$108.6 billion; LTC-needing population about 892,000; wage of foreign home caregivers NT$21,000 per month | MOHW, Ministry of Labor (mainly media reports and search abstracts) |
 
-85 歲以上死亡率在官方表是開放區間，我用 65–84 歲的 Gompertz 外推，外推後 65 歲平均餘命約 21.28 年，比官方高 0.87 年。
+Mortality at 85 and above is an open interval in the official table; I extrapolate it with a Gompertz fitted on ages 65-84. After the extrapolation, life expectancy at 65 is about 21.28 years, 0.87 years higher than the official figure.
 
-**官方資料無法校準的假設：** 起始財富、時間偏好、享受能力曲線、記憶紅利、最低生活消費、風險趨避 gamma、醫療自付的年齡分布與離散度、失能率的年齡分布與失能者死亡危險。這些在結果中都標明。
+**Assumptions that official data cannot calibrate:** initial wealth, time preference, the enjoyment-capacity curve, memory dividend, minimum living consumption, risk aversion gamma, the age distribution and dispersion of out-of-pocket medical cost, the age distribution of the disability rate, and the mortality hazard of the disabled. These are flagged in the results.
 
-### 2.3 報酬樣本
+### 2.3 Return samples
 
-報酬用歷史自助抽樣，保留厚尾與股債相關性。三種樣本：
+Returns are historical bootstrap draws, preserving fat tails and the correlation between stocks and bonds. Three samples:
 
-- **22 年（2004–2025）：** 股票用官方報酬指數。
-- **31 年（1995–2025）：1995–2003 的股票與 54 年樣本同樣用股價指數加假設股利率，2004 年起用官方報酬指數。**
-- **54 年（1972–2025）：** 1972–2003 沒有官方報酬指數，股票用加權股價指數年底收盤（維基百科轉載，不是證交所原始檔）加上假設股利率約 4%（2004–2024 年報酬指數減股價指數的平均）；1972–1994 安全資產用前一年底重貼現率加 0.16% 利差。
+- **22 years (2004-2025):** equities use the official return index.
+- **31 years (1995-2025): for 1995-2003 equities use, as in the 54-year sample, the price index plus an assumed dividend yield; from 2004 the official return index is used.**
+- **54 years (1972-2025):** there is no official return index for 1972-2003, so equities use the year-end close of the capitalization-weighted price index (reproduced by Wikipedia, not a TWSE original file) plus an assumed dividend yield of about 4% (the average of the return index minus the price index over 2004-2024); for 1972-1994 the safe asset uses the prior year-end rediscount rate plus a 0.16% spread.
 
-股票實質報酬的算術平均、標準差：22 年 12.77%、24.87%；31 年 10.57%、26.27%；54 年 17.93%、40.48%。三種樣本都以「原始」與「平移到 5%」兩種水準執行；平移是把算術平均加減常數，標準差不變，所以標準差越大的樣本，平移後的幾何報酬越低。
+Arithmetic mean and standard deviation of real equity returns: 22 years 12.77%, 24.87%; 31 years 10.57%, 26.27%; 54 years 17.93%, 40.48%. All three samples are run at two levels, "raw" and "shifted to 5%"; the shift adds or subtracts a constant from the arithmetic mean, leaving the standard deviation unchanged, so the larger the standard deviation of a sample, the lower the geometric return after the shift.
 
-### 2.4 求解與模擬
+### 2.4 Solution and simulation
 
-- **求解：** 向後歸納。報酬期望用「精確求解」：直接用全部歷史年份的報酬等權重計算，沒有抽樣。最初用抽樣（120 個情境），結果不穩定，見 3.11。
-- **模擬：** 20,000 條路徑，與 4% 法則用同一組隨機數。精確求解後只剩模擬路徑的雜訊（約 0.3 個百分點），用 2 到 5 組模擬種子。
-- **傳統基準：** 4% 法則 = 工作期存 15%、60% 股票；65 歲起每年消費 = 退休年金 + 65 歲時財富的 4%（實質固定）；工作期消費為 0.85 倍收入。
-- **年金：** 價格用模型自己的公平價（死亡率與債券報酬；折現率用樣本債券平均報酬，2026-11-26 前誤用預設 1%，見 3.19），沒有臺灣 65 歲終身年金的實際報價；只查到的商品是名目年金、不接受 65 歲投保。
+- **Solution:** backward induction. The return expectation uses an "exact solve": it is computed directly from the returns of all historical years with equal weights, with no sampling. At first sampling was used (120 scenarios), and the results were unstable; see 3.11.
+- **Simulation:** 20,000 paths, with the same random numbers as the 4% rule. After an exact solve only the noise of the simulated paths remains (about 0.3 percentage points), and 2 to 5 simulation seeds are used.
+- **Conventional benchmark:** the 4% rule = save 15% during working life, 60% equities; from 65, annual consumption = retirement annuity + 4% of wealth at 65 (fixed in real terms); working-life consumption is 0.85 times income.
+- **Annuity:** the price is the model's own fair price (mortality and the bond return; the discount rate is the sample mean bond return, but before 2026-11-26 the default 1% was mistakenly used; see 3.19); there is no actual Taiwan quote for a lifetime annuity at 65; the only products found were nominal annuities that do not accept applicants at 65.
 
-### 2.5 情境擴充
+### 2.5 Scenario extensions
 
-**醫療自付：** 手頭現金先扣醫療才決定消費。工作期每年約 0.030；65 歲約 0.067，之後每年成長 3%（85 歲約 0.121）。四個情境：無醫療、官方平均（無隨機衝擊）、加隨機（對數常態離散度 1.0）、自付加倍。
+**Out-of-pocket medical cost:** cash on hand pays medical cost first, and then consumption is decided. About 0.030 a year during working life; about 0.067 at 65, then growing 3% a year (about 0.121 at 85). Four scenarios: no medical cost, official average (no random shocks), add randomness (lognormal dispersion 1.0), doubled out-of-pocket.
 
-**長照失能：** 65 歲全部健康，之後每年有機率進入失能狀態，失能後不恢復。失能時每年付照護費用、死亡危險率放大、享受能力可能折扣。發生機率 h(a) = h0 × exp(0.08 × (a − 65))，h0 校準到 65 歲以上平均失能率 16.47%（約 0.95%）。照護費用：「官方自付」0.160（家庭自付 1,086 億 ÷ 需求人口 89.2 萬 ÷ 760,632）、「外看全額」0.331（外籍看護薪資 2.1 萬 × 12 ÷ 760,632，只含薪資）、「外看全額＋享受減半」。失能者死亡危險率基準放大 2 倍，並測 1 倍與 3 倍（每個倍數都重新校準發生機率，維持 16.47%）。付不出來的照護與醫療視為由社會安全網或家人吸收（手頭現金為 0、消費維持最低生活）。
+**LTC disability:** everyone is healthy at 65, and afterwards there is a yearly probability of entering the disabled state, from which there is no recovery. When disabled, a care cost is paid each year, the mortality hazard is amplified, and enjoyment capacity may be discounted. Onset probability h(a) = h0 × exp(0.08 × (a − 65)), with h0 calibrated to the average disability rate at 65+ of 16.47% (about 0.95%). Care costs: "official out-of-pocket" 0.160 (household out-of-pocket NT$108.6 billion ÷ needing population 892,000 ÷ 760,632), "full cost of hired caregiver" 0.331 (foreign caregiver wage NT$21,000 × 12 ÷ 760,632, wages only), "full cost + halved enjoyment". The disabled's mortality hazard is amplified 2 times at baseline, and 1 and 3 times are also tested (each multiple recalibrates the onset probability to keep 16.47%). Care and medical costs that cannot be paid are treated as absorbed by the social safety net or family (cash on hand is 0 and consumption stays at the minimum living level).
 
-**提早給子女（規則 5）：** 父母有利他動機，遺產與贈與的效用都是 b × 子女價值倍數 × log(1 + 金額)，遺產權重與贈與權重設成同一個 b。子女出生時父母 32 歲（假設），子女 26–35 歲即父母 58–67 歲，窗口內每年可把 0/5/10/20/30/50% 的財富贈與。子女價值倍數在子女 26 歲以前為 1 + boost、45 歲以後為 1，boost 是假設。詳見 3.5。
+**Early giving to children (Rule 5):** parents are altruistic; the utility of bequests and gifts is b × child-value multiplier × log(1 + amount), with the bequest weight and the gift weight set to the same b. Parents are 32 at the child's birth (assumption), the child's ages 26-35 are the parents' 58-67, and within the window each year 0/5/10/20/30/50% of wealth can be given. The child-value multiplier is 1 + boost before the child is 26 and 1 after 45; boost is an assumption. See 3.5 for details.
 
-**記憶紅利權重（規則 2）：** 把年輕時體驗權重多加的比例從 0 調到 100%，只看行為指標。詳見 3.2。
+**Memory-dividend weight (Rule 2):** the share of extra weight on experiences when young is varied from 0 to 100%, looking only at behavioral indicators. See 3.2 for details.
 
-**勞動供給與自由時間（規則 6、8）：** 每年可選全職、半職（收入 0.5）、退休，只能往退休的方向走，40 歲起可選、70 歲強制退休；自由時間用全職時享受能力乘 (1 − lam) 表示，lam 是假設。詳見 3.6。
+**Labor supply and free time (Rules 6, 8):** each year one may choose full-time, part-time (income 0.5) or retired, moving only toward retirement, with choice available from age 40 and compulsory retirement at 70; free time is represented by multiplying enjoyment capacity by (1 − lam) when working full-time, and lam is an assumption. See 3.6 for details.
 
-### 2.6 指標
+### 2.6 Metrics
 
-- **耗盡率：** 退休後任一年流動財富低於 0.05 的比例。買了年金的人會把流動財富換掉，所以有年金時耗盡率不能當風險指標。
-- **低消費占比：** 退休後存活年數中消費低於 0.5 的比例。年金替代率 0.5 時機械式為 0，不能拿來比較。
-- **福利差：** 兩種策略的一生折現效用差。不同 gamma 之間的福利不可比，要看行為指標。
-- **年金化比例：** 65 歲平均把多少比例的財富買成年金。
-- **失能年中現金不足以付最低生活：** 失能年中，付完醫療與照護後手頭現金低於最低生活消費的年份比例，用來看安全網吸收了多少。
+- **Depletion rate:** the share of people whose liquid wealth falls below 0.05 in any year after retirement. People who bought an annuity convert their liquid wealth, so with an annuity the depletion rate cannot be used as a risk indicator.
+- **Low-consumption share:** the share of surviving years after retirement with consumption below 0.5. With an annuity replacement rate of 0.5 it is mechanically 0 and cannot be used for comparison.
+- **Welfare gap:** the difference in discounted lifetime utility between two policies. Welfare is not comparable across different gamma; behavioral indicators must be used.
+- **Annuitization share:** the average share of wealth turned into an annuity at 65.
+- **Disabled years with cash insufficient for minimum living:** among disabled years, the share of years in which cash on hand after paying medical and care costs is below the minimum living consumption; it shows how much the safety net absorbs.
 
-### 2.7 穩健性檢驗
+### 2.7 Robustness checks
 
-多組隨機種子、求解情境數 120、500、1500 與精確求解的比較、三種歷史樣本長度、改變最低生活消費 cmin 來檢驗年金替代率的耗盡率谷底、失能者死亡危險率倍數 1、2、3、記憶紅利權重 0 到 100%、提早給的利他權重 b 與子女年輕加成 boost。另有數值驗證（3.13）、150 組全域敏感度（3.14）、缺口指標（3.15）、跨國長期報酬（3.16）與房產變現示範（3.17）。沒有做的敏感度：失能發生率的成長率、醫療自付成長率、起始財富、折現。
+Multiple random seeds; a comparison of solve scenario counts of 120, 500, 1500 and the exact solve; three historical sample lengths; varying the minimum living consumption cmin to test the bottom of the depletion-rate U shape against the annuity replacement rate; multiples of the disabled's mortality hazard of 1, 2, 3; memory-dividend weights from 0 to 100%; the altruism weight b and the child youth bonus boost for early giving. There are also numerical validation (3.13), 150-draw global sensitivity (3.14), the shortfall metric (3.15), cross-country long-run returns (3.16) and the illustrative housing liquidation (3.17). Sensitivities not done: the growth rate of the disability onset rate, the growth rate of out-of-pocket medical cost, initial wealth, discounting.
 
-## 3 結果
+## 3 Results
 
-除非另外說明，以下都是精確求解、22 年樣本、股票平移到 5%、年金替代率 0.30，模擬雜訊約 0.3 個百分點（種子間標準差）。這個雜訊只反映模擬路徑，不含歷史樣本本身的不確定性。本章依書中規則編排：3.1–3.6 各檢驗一到兩條規則，3.7–3.9 是書中沒討論的醫療與長照風險，3.10–3.22 是補充、穩健性、數值檢驗、示範性擴充、資料補強與委員會審查補測。
+Unless stated otherwise, everything below is an exact solve, 22-year sample, equity shifted to 5%, annuity replacement rate 0.30, with simulation noise of about 0.3 percentage points (standard deviation across seeds). This noise reflects only the simulated paths and does not include the uncertainty of the historical sample itself. This chapter is organized by the book's rules: Sections 3.1-3.6 each test one or two rules, Sections 3.7-3.9 cover the medical and LTC risks the book does not discuss, and Sections 3.10-3.22 are supplements, robustness, numerical checks, illustrative extensions, data reinforcement and follow-up tests after the committee review.
 
-### 3.1 規則 3、4：剩零對 4% 法則與股票報酬水準
+### 3.1 Rules 3 and 4: die-with-zero vs the 4% rule, and the equity return level
 
-剩零策略在股票 3%–9% 各水準的耗盡率都高於 4% 法則，但用官方樣本原始報酬 12.77% 時反而較低（1.5% 對 2.6%）；一生福利則各水準都較高，福利差隨報酬升高而擴大。股票 5% 時，約 51% 的人退休後會耗盡財富，4% 法則約 20%。
+The die-with-zero strategy has a higher depletion rate than the 4% rule at every equity level from 3% to 9%, but at the raw 12.77% return of the official sample it is lower instead (1.5% vs 2.6%); lifetime welfare is higher at every level, and the welfare gap widens as returns rise. At equity 5%, about 51% of people run out of wealth after retirement, against about 20% for the 4% rule.
 
-| 股票實質報酬 | DP 耗盡率 | 4% 法則耗盡率 | DP 低消費占比 | 4% 法則低消費占比 | 福利差 |
+| Real equity return | DP depletion rate | 4% rule depletion rate | DP low-consumption share | 4% rule low-consumption share | Welfare gap |
 | --- | --- | --- | --- | --- | --- |
 | 3% | 68.0% ± 0.3% | 27.4% ± 0.4% | 68.9% ± 0.2% | 35.5% ± 0.3% | +2.95 ± 0.01 |
 | 5% | 51.3% ± 0.3% | 19.8% ± 0.3% | 47.5% ± 0.2% | 21.5% ± 0.3% | +3.50 ± 0.02 |
 | 7% | 31.0% ± 0.6% | 13.2% ± 0.4% | 26.6% ± 0.3% | 11.7% ± 0.3% | +5.15 ± 0.03 |
 | 9% | 14.4% ± 0.2% | 8.1% ± 0.2% | 11.7% ± 0.1% | 5.7% ± 0.1% | +7.84 ± 0.03 |
-| 12.77%（官方樣本原始平均） | 1.5% | 2.6% | 1.3% | — | +14.73 |
+| 12.77% (raw mean of the official sample) | 1.5% | 2.6% | 1.3% | — | +14.73 |
 
-消費路徑也隨報酬改變。gamma=1、股票 5% 時，消費中位數 45 歲約 1.00、85 歲降到 0.31，花錢高峰在 53 歲，遺產中位數為 0。用官方樣本 12.77% 時，45 歲 1.26、85 歲 3.17，高峰在 75 歲，遺產中位數 14.22。gamma=4 時路徑平坦得多（5% 時 45 歲 0.90、85 歲 0.60）。
+The consumption path also changes with returns. At gamma=1 and equity 5%, median consumption is about 1.00 at 45 and falls to 0.31 at 85, the spending peak is at 53, and median bequest is 0. With the official sample's 12.77%, it is 1.26 at 45 and 3.17 at 85, the peak is at 75, and the median bequest is 14.22. At gamma=4 the path is much flatter (at 5%, 0.90 at 45 and 0.60 at 85).
 
-**對照書第 3 章引用的美國資料：** 書指出，美國退休者的消費隨年齡下降（BLS 2017：55–64 歲每年 6.5 萬美元、65–74 歲 5.5 萬、75 歲以上 4.2 萬，以 55–64 歲為 1 約為 1、0.85、0.65），而財富花得很慢（EBRI 2018：退休前資產 50 萬美元以上者，退休後約 20 年只花掉資產的中位數 11.8%；有退休金者花 4%，沒有者花 34%）。這是美國的資料，不是臺灣，我直接拿模型來對照（程式 book\_data\_check.py，輸出 run\_book\_data\_check\_output.txt；精確求解、22 年樣本、無年金化、單一種子）：
+**Comparison with the US data cited in Chapter 3 of the book:** the book notes that US retirees' consumption falls with age (BLS 2017: USD 65,000 a year at 55-64, USD 55,000 at 65-74, USD 42,000 at 75 and over, which with 55-64 as 1 is about 1, 0.85, 0.65), and that wealth is spent very slowly (EBRI 2018: among those with USD 500,000 or more in assets before retirement, only a median of 11.8% of assets is spent over about 20 years of retirement; those with a pension spend 4%, those without 34%). This is US data, not Taiwan's, and I compare the model with it directly (program book\_data\_check.py, output run\_book\_data\_check\_output.txt; exact solve, 22-year sample, no annuitization, a single seed):
 
-| 情境 | 消費中位數 70 歲／60 歲 | 80 歲／60 歲 | 65→85 歲存活者花掉財富的中位數 |
+| Scenario | Median consumption at 70 / at 60 | 80 / 60 | Median share of wealth spent by survivors from 65 to 85 |
 | --- | --- | --- | --- |
-| 美國資料 | 約 0.85 | 約 0.65 | 高資產者約 11.8% |
-| 股票 5%、gamma=1（無醫療／含醫療） | 0.75／0.73 | 0.43／0.27 | 100%／100% |
-| 股票 5%、gamma=4 | 0.90／0.87 | 0.77／0.76 | 73%／66% |
-| 原始 12.77%、gamma=1 | 1.27／1.29 | 1.30／1.16 | 44%／42% |
-| 原始 12.77%、gamma=4 | 1.25／1.27 | 1.39／1.46 | 17%／16% |
+| US data | about 0.85 | about 0.65 | about 11.8% for those with high assets |
+| Equity 5%, gamma=1 (no medical / with medical) | 0.75 / 0.73 | 0.43 / 0.27 | 100% / 100% |
+| Equity 5%, gamma=4 | 0.90 / 0.87 | 0.77 / 0.76 | 73% / 66% |
+| Raw 12.77%, gamma=1 | 1.27 / 1.29 | 1.30 / 1.16 | 44% / 42% |
+| Raw 12.77%, gamma=4 | 1.25 / 1.27 | 1.39 / 1.46 | 17% / 16% |
 
-- **消費隨年齡下降的方向和美國資料一致，但只有股票 5% 時才有：** gamma=4 最接近（0.87–0.90、0.76–0.77），gamma=1 下降太多；原始報酬（高報酬）時消費反而隨年齡上升。
-- **財富花得的速度，模型比美國資料快很多：** 股票 5% 時存活者 65 歲到 85 歲花掉 66%–100% 的財富，遠高於 EBRI 的 11.8%。只有「高報酬加高風險趨避」才接近（16%–17%），但那組的消費路徑卻往上。沒有一組參數同時符合這兩項美國資料。
-- **解讀：** 這與書中「真實退休者存太多、花得太慢」的說法方向一致（兩邊比較的母體與設定不同，不能算支持）：模型的最佳花法比真實行為快得多。但差距也可能來自模型沒有的因素（遺產動機、房產、家庭共同決策）、美國與臺灣的差異，以及模型參數本身。臺灣高齡者的支出見下方對照，財富（淨資產）按年齡的官方資料我沒有找到。
+- **The direction of falling consumption with age matches the US data, but only at equity 5%:** gamma=4 is the closest (0.87-0.90, 0.76-0.77), gamma=1 falls too much; under raw returns (high returns), consumption instead rises with age.
+- **The model spends wealth much faster than the US data:** at equity 5%, survivors spend 66%-100% of their wealth between 65 and 85, far above EBRI's 11.8%. Only "high returns plus high risk aversion" comes close (16%-17%), but the consumption path in that group rises. No set of parameters matches both US data points at once.
+- **Interpretation:** this is consistent in direction with the book's claim that "real retirees save too much and spend too slowly" (the populations and settings on the two sides differ, so it cannot count as support): the model's optimal spending is much faster than real behavior. But the gap may also come from factors the model lacks (bequest motive, housing, joint household decisions), from differences between the US and Taiwan, and from the model parameters themselves. For the spending of elderly people in Taiwan see the comparison below; I did not find official data on wealth (net worth) by age.
 
-**對照臺灣資料：** 主計總處《114 年家庭收支調查報告》附表 3（平均每戶家庭收支按經濟戶長年齡組別分，2025 年，[資料來源](https://www.stat.gov.tw/News_Content.aspx?n=3911&s=236589)），整理在 data/tw\_household\_by\_age\_114.csv（程式 tw\_age\_table.py）：
+**Comparison with Taiwan data:** DGBAS "ROC Year 114 Household Income and Expenditure Survey Report", Appendix Table 3 (average household income and expenditure per household by age group of the household head, 2025, [data source](https://www.stat.gov.tw/News_Content.aspx?n=3911&s=236589)), compiled in data/tw\_household\_by\_age\_114.csv (program tw\_age\_table.py):
 
-| 戶長年齡 | 戶數 | 每戶人數 | 消費／戶（元） | 消費／人（元） | 可支配所得／戶（元） | 儲蓄率 | 醫療保健／人（元） | 醫療佔消費 |
+| Household head's age | Households | Persons per household | Consumption per household (NT$) | Consumption per person (NT$) | Disposable income per household (NT$) | Saving rate | Health care per person (NT$) | Health care as share of consumption |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 總平均 | 976 萬 | 2.69 | 920,397 | 342,155 | 1,210,367 | 24.0% | 48,165 | 14.1% |
-| 未滿 30 歲 | 35 萬 | 2.74 | 904,097 | 329,962 | 1,157,695 | 21.9% | 39,948 | 12.1% |
-| 30–34 歲 | 51 萬 | 3.06 | 1,026,981 | 335,615 | 1,365,453 | 24.8% | 42,519 | 12.7% |
-| 35–39 歲 | 74 萬 | 3.18 | 1,072,068 | 337,128 | 1,364,140 | 21.4% | 41,270 | 12.2% |
-| 40–44 歲 | 100 萬 | 3.30 | 1,087,313 | 329,489 | 1,450,143 | 25.0% | 39,543 | 12.0% |
-| 45–54 歲 | 223 萬 | 3.21 | 1,073,702 | 334,487 | 1,413,327 | 24.0% | 40,127 | 12.0% |
-| 55–64 歲 | 224 萬 | 2.60 | 943,383 | 362,840 | 1,361,413 | 30.7% | 49,267 | 13.6% |
-| 65 歲及以上 | 269 萬 | 1.90 | 651,950 | 343,132 | 761,522 | 14.4% | 70,074 | 20.4% |
+| Overall average | 9.76 million | 2.69 | 920,397 | 342,155 | 1,210,367 | 24.0% | 48,165 | 14.1% |
+| Under 30 | 350,000 | 2.74 | 904,097 | 329,962 | 1,157,695 | 21.9% | 39,948 | 12.1% |
+| 30-34 | 510,000 | 3.06 | 1,026,981 | 335,615 | 1,365,453 | 24.8% | 42,519 | 12.7% |
+| 35-39 | 740,000 | 3.18 | 1,072,068 | 337,128 | 1,364,140 | 21.4% | 41,270 | 12.2% |
+| 40-44 | 1.00 million | 3.30 | 1,087,313 | 329,489 | 1,450,143 | 25.0% | 39,543 | 12.0% |
+| 45-54 | 2.23 million | 3.21 | 1,073,702 | 334,487 | 1,413,327 | 24.0% | 40,127 | 12.0% |
+| 55-64 | 2.24 million | 2.60 | 943,383 | 362,840 | 1,361,413 | 30.7% | 49,267 | 13.6% |
+| 65 and over | 2.69 million | 1.90 | 651,950 | 343,132 | 761,522 | 14.4% | 70,074 | 20.4% |
 
-- **每戶消費 65 歲以上比 55–64 歲低 31%，但大部分是家戶變小：** 每戶人數從 2.60 降到 1.90，每人消費只低 5%（0.95）。美國 BLS 的 0.85、0.65 是每戶、且分得較細；臺灣這張表只有 65 歲以上一組，無法分出 65–74 與 75 歲以上，所以不能與模型的 70／60、80／60 歲比值直接對照。
-- **65 歲以上家庭平均仍在儲蓄：** 儲蓄率 14.4%（每戶每年約 11 萬元），55–64 歲是 30.7%。這和書中「退休者花得太慢」同方向，與剩零模型預測的大幅動用財富不同。但家庭收支調查不含財富，儲蓄只是可支配所得減消費的平均差，不等於資產的變化，高齡家庭之間也有很大差異。
-- **所得來源：** 65 歲以上家庭每戶所得收入 852,646 元，其中經常移轉 387,114 元（45%）：從私人 119,666（主要是子女，55–64 歲家庭只有 52,155）、社會保險受益 181,202、從政府 82,976；財產所得 79,557；自用住宅設算租金 70,578。子女的支援對高齡家庭很重要，這是模型沒有的。
-- **醫療的校準檢查：** 65 歲以上每人醫療保健 70,074 元，約是全體每人的 1.45 倍，占消費 20.4%（全體 14.1%）。第 2.5 節的醫療設定在 65 歲以上存活者加權平均約 7.6 萬元，與調查接近，但工作年齡每人調查為 4.0–4.9 萬元，我設的 2.3 萬偏低，年齡梯度也比我假設的 2.54 倍平坦。用調查重新校準醫療後（med\_survey.py，輸出 run\_med\_survey\_output.txt），結果幾乎不變：股票 5% 的剩零耗盡率 61.5%（原 61.9%）、4% 法則 38.5%（原 36.6%），年金化比例 gamma 1、2、4 為 1%、30%、77%（NHE 校準的同一批重跑為 1%、31%、79%，年金折現率與 65 歲存活者平均修正後的新值）。
-- **限制：** 只有 2025 單一年、戶長 65 歲以上一組，以戶為單位、不含財富；我沒有找到臺灣按年齡的家庭淨資產，也沒有找到遺產或贈與按年齡的統計（財政部的遺產稅統計只有件數與金額，2024 年申報 184,262 件，約 90.7% 免稅，這是搜尋摘要引用的媒體報導，我沒有讀原始統計）。
+- **Consumption per household at 65 and over is 31% lower than at 55-64, but most of it is smaller households:** persons per household fall from 2.60 to 1.90, and consumption per person is only 5% lower (0.95). The BLS 0.85 and 0.65 are per household and cut more finely; this Taiwan table has only one group for 65 and over, and cannot separate 65-74 from 75 and over, so it cannot be compared directly with the model's 70/60 and 80/60 ratios.
+- **The average household aged 65 and over is still saving:** the saving rate is 14.4% (about NT$110,000 per household per year), against 30.7% at 55-64. This is in the same direction as the book's "retirees spend too slowly", and differs from the large drawdown of wealth predicted by the die-with-zero model. But the household survey does not include wealth, and saving is only the average gap between disposable income and consumption, which is not the same as a change in assets; there is also large variation among elderly households.
+- **Sources of income:** households aged 65 and over have income from income sources of NT$852,646 per household, of which current transfers are NT$387,114 (45%): from private sources 119,666 (mainly children; only 52,155 for households aged 55-64), social-insurance benefits 181,202, from government 82,976; property income 79,557; imputed rent on owner-occupied housing 70,578. Support from children matters a great deal to elderly households, and the model does not have this.
+- **Check of the medical calibration:** health care per person at 65 and over is NT$70,074, about 1.45 times the all-ages per-person figure, and 20.4% of consumption (14.1% overall). The medical setting in Section 2.5 gives a survivor-weighted average at 65 and over of about NT$76,000, close to the survey, but the survey's per-person figure at working ages is NT$40,000-49,000, so my 23,000 is low, and the age gradient is flatter than the 2.54 times I assumed. After recalibrating medical cost with the survey (med\_survey.py, output run\_med\_survey\_output.txt), the results hardly change: die-with-zero depletion rate at equity 5% is 61.5% (originally 61.9%), 4% rule 38.5% (originally 36.6%), and annuitization shares for gamma 1, 2, 4 are 1%, 30%, 77% (the same batch rerun with the NHE calibration gives 1%, 31%, 79%, new values after the annuity discount-rate and 65-survivor-average fixes).
+- **Limitations:** only the single year 2025, one group for household heads aged 65 and over, household as the unit, no wealth; I did not find household net worth by age in Taiwan, nor statistics on bequests or gifts by age (the Ministry of Finance's estate-tax statistics have only counts and amounts: 184,262 returns filed in 2024, about 90.7% tax-exempt; this is a media report cited in a search abstract, and I did not read the original statistics).
 
-### 3.2 規則 2：記憶紅利
+### 3.2 Rule 2: memory dividend
 
-記憶紅利越大，花錢越早，但影響很有限。把年輕時體驗權重多加的比例從 0 調到 100%（35 歲消費中位數只從 0.86 增到 0.92），花錢高峰年齡幾乎不動，但 65 歲財富中位數下降約 26%，耗盡率上升約 9 個百分點（gamma=1；gamma=4 時約 10% 與 3.6 個百分點）。程式 memory\_dividend.py，輸出 run\_memory\_dividend\_output.txt；精確求解、22 年樣本、股票 5%、無醫療、年金替代率 0.30、單一模擬種子。福利在不同記憶紅利之間不可比（權重變了），只看行為指標。
+The larger the memory dividend, the earlier the spending, but the effect is very limited. Raising the extra weight on experiences when young from 0 to 100% (median consumption at 35 only rises from 0.86 to 0.92) hardly moves the age of the spending peak, but median wealth at 65 falls by about 26% and the depletion rate rises by about 9 percentage points (gamma=1; at gamma=4 about 10% and 3.6 percentage points). Program memory\_dividend.py, output run\_memory\_dividend\_output.txt; exact solve, 22-year sample, equity 5%, no medical cost, annuity replacement rate 0.30, a single simulation seed. Welfare is not comparable across memory-dividend values (the weights change), so only behavioral indicators are examined.
 
-| gamma | 記憶紅利 | 花錢高峰 | 消費中位數 35 歲 | 45 歲 | 55 歲 | 65 歲 | 85 歲 | 65 歲財富中位數 | 耗盡率 |
+| gamma | Memory dividend | Spending peak | Median consumption at 35 | at 45 | at 55 | at 65 | at 85 | Median wealth at 65 | Depletion rate |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 0 | 54 歲 | 0.86 | 0.99 | 1.03 | 0.93 | 0.33 | 5.68 | 47.8% |
-| 1 | 0.15 | 54 歲 | 0.87 | 1.00 | 1.02 | 0.89 | 0.32 | 5.34 | 49.7% |
-| 1 | 0.30（基準） | 53 歲 | 0.89 | 1.00 | 1.03 | 0.86 | 0.31 | 5.06 | 51.3% |
-| 1 | 0.60 | 54 歲 | 0.90 | 1.01 | 1.01 | 0.88 | 0.30 | 4.63 | 54.1% |
-| 1 | 1.00 | 52 歲 | 0.92 | 1.01 | 1.02 | 0.83 | 0.30 | 4.22 | 56.7% |
-| 4 | 0 | 42 歲 | 0.89 | 0.89 | 0.87 | 0.86 | 0.64 | 9.29 | 8.1% |
-| 4 | 0.15 | 43 歲 | 0.89 | 0.89 | 0.86 | 0.86 | 0.62 | 9.09 | 8.7% |
-| 4 | 0.30（基準） | 37 歲 | 0.89 | 0.90 | 0.87 | 0.86 | 0.60 | 8.92 | 9.3% |
-| 4 | 0.60 | 42 歲 | 0.90 | 0.91 | 0.87 | 0.84 | 0.59 | 8.65 | 10.4% |
-| 4 | 1.00 | 36 歲 | 0.92 | 0.90 | 0.88 | 0.82 | 0.58 | 8.39 | 11.7% |
+| 1 | 0 | age 54 | 0.86 | 0.99 | 1.03 | 0.93 | 0.33 | 5.68 | 47.8% |
+| 1 | 0.15 | age 54 | 0.87 | 1.00 | 1.02 | 0.89 | 0.32 | 5.34 | 49.7% |
+| 1 | 0.30 (baseline) | age 53 | 0.89 | 1.00 | 1.03 | 0.86 | 0.31 | 5.06 | 51.3% |
+| 1 | 0.60 | age 54 | 0.90 | 1.01 | 1.01 | 0.88 | 0.30 | 4.63 | 54.1% |
+| 1 | 1.00 | age 52 | 0.92 | 1.01 | 1.02 | 0.83 | 0.30 | 4.22 | 56.7% |
+| 4 | 0 | age 42 | 0.89 | 0.89 | 0.87 | 0.86 | 0.64 | 9.29 | 8.1% |
+| 4 | 0.15 | age 43 | 0.89 | 0.89 | 0.86 | 0.86 | 0.62 | 9.09 | 8.7% |
+| 4 | 0.30 (baseline) | age 37 | 0.89 | 0.90 | 0.87 | 0.86 | 0.60 | 8.92 | 9.3% |
+| 4 | 0.60 | age 42 | 0.90 | 0.91 | 0.87 | 0.84 | 0.59 | 8.65 | 10.4% |
+| 4 | 1.00 | age 36 | 0.92 | 0.90 | 0.88 | 0.82 | 0.58 | 8.39 | 11.7% |
 
-- **方向與書中「越早越好」一致，幅度很小：** 第 3.1 節的消費路徑應該大部分由 log 效用的平滑性決定（推測，沒有單獨驗證），記憶紅利只是把消費往前拉一點點。
-- **代價在退休財富：** 花得比較早，65 歲手上財富較少，耗盡率就較高。
-- **花錢高峰年齡的變化不能當成趨勢：** gamma=4 時消費路徑很平，最高點在 36–43 歲之間跳動，只是幾乎沒差的數字互相比較。
-- 0.30 是我的假設值，沒有從資料估計，結果只說明它的影響大小，不能確認書中的記憶紅利有多大。
+- **The direction agrees with the book's "the earlier the better", and the magnitude is very small:** the consumption path in Section 3.1 should be determined mostly by the smoothness of log utility (a guess, not separately verified), and the memory dividend only pulls consumption forward a little.
+- **The cost is in retirement wealth:** spending earlier means less wealth at 65, and so a higher depletion rate.
+- **Changes in the age of the spending peak should not be read as a trend:** at gamma=4 the consumption path is very flat, and the highest point jumps between ages 36 and 43, which is only comparing numbers that barely differ.
+- 0.30 is my assumed value and was not estimated from data; the results only show the size of its effect and cannot confirm how large the book's memory dividend is.
 
-### 3.3 規則 4、6：風險趨避、晚年享受能力與年金需求
+### 3.3 Rules 4 and 6: risk aversion, late-life enjoyment capacity and annuity demand
 
-gamma 越高，65 歲買年金的比例越高。晚年享受能力下限從 0.3 調到 1.0（晚年不衰退）也提高年金化比例，但影響小於 gamma。
+The higher gamma is, the larger the share bought as an annuity at 65. Raising the late-life enjoyment-capacity floor from 0.3 to 1.0 (no decline in old age) also raises the annuitization share, but its effect is smaller than that of gamma.
 
-| gamma | 晚年享受下限 | 65 歲年金化比例 | 福利增加 | 低消費占比（無年金 → 有年金） |
+| gamma | Late-life enjoyment floor | Annuitization share at 65 | Welfare gain | Low-consumption share (no annuity → with annuity) |
 | --- | --- | --- | --- | --- |
 | 1 | 0.3 | 2% ± 0.1% | +0.003 ± 0.002 | 47.5% → 47.1% |
 | 1 | 1.0 | 17% ± 0.1% | +0.094 ± 0.011 | 28.3% → 23.1% |
@@ -250,274 +250,274 @@ gamma 越高，65 歲買年金的比例越高。晚年享受能力下限從 0.3 
 | 4 | 0.3 | 68% ± 0.1% | +1.331 ± 0.024 | 15.9% → 6.8% |
 | 4 | 1.0 | 78% ± 0.0% | +2.816 ± 0.026 | 8.8% → 2.2% |
 
-下限從 0.3 調到 1.0，年金化比例在 gamma 1、2、4 分別多 15、26、10 個百分點，而 gamma 從 1 到 4（下限 0.3）差 66 個百分點。注意：不同 gamma 之間的福利不可比。
+Raising the floor from 0.3 to 1.0 raises the annuitization share by 15, 26 and 10 percentage points at gamma 1, 2 and 4, while going from gamma 1 to 4 (floor 0.3) makes a difference of 66 percentage points. Note: welfare is not comparable across gamma.
 
-### 3.4 規則 4：年金價格
+### 3.4 Rule 4: annuity price
 
-價格比公平價貴時，年金需求下降，低 gamma 下最明顯。
+When the price is higher than the fair price, annuity demand falls, most noticeably at low gamma.
 
-| 年金加價 | gamma=1 | gamma=2 | gamma=4 |
+| Annuity loading | gamma=1 | gamma=2 | gamma=4 |
 | --- | --- | --- | --- |
-| 0%（公平） | 2% | 31% | 68% |
+| 0% (fair) | 2% | 31% | 68% |
 | 15% | 0% | 12% | 56% |
 | 30% | 0% | 2% | 36% |
 
-這是模型自己的公平價，不是臺灣實際報價。我查到的唯一數字是富邦「鑫安e生即期年金保險」（固定利率型，投保年齡 18–64 歲，保險期間 30 年、最低保證 25 年），[報導範例](https://udn.com/news/story/7239/9452462)為 35 歲投入 538,200 元、每月約領 2,000 元，我反推隱含年利率約 0.9% 到 2.1%，這是我的計算，不是公司公布的利率。這款不接受 65 歲投保，也不是終身給付，而且是名目年金，不隨通膨調整，與模型的實質年金不能直接對照。
+This is the model's own fair price, not an actual Taiwan quote. The only figure I found is Fubon's "Xin An e-Sheng immediate annuity insurance" (fixed-rate type, issue ages 18-64, 30-year term, minimum guarantee 25 years); a [news example](https://udn.com/news/story/7239/9452462) has a 35-year-old paying in NT$538,200 and receiving about NT$2,000 a month, and I back out an implied annual rate of about 0.9% to 2.1%, which is my own calculation and not a rate published by the company. This product does not accept applicants aged 65, is not a lifetime payout, and is a nominal annuity not adjusted for inflation, so it cannot be compared directly with the model's real annuity.
 
-### 3.5 規則 5：提早給子女
+### 3.5 Rule 5: giving to children early
 
-書中說該在子女 26 到 35 歲時給（第 5 章），並舉例說明金錢的效用隨年齡下降（30 歲的 1 元約等於 50 歲的 1.5 元），這大致相當於 boost=0.5；他也主張先把給孩子的錢分出去，其餘死前花光。這一節把「生前贈與」加進模型（程式 early\_giving.py，輸出 run\_early\_giving\_output.txt）。
+The book says to give when the children are 26 to 35 (Chapter 5), and gives an example of the utility of money falling with age (1 unit at age 30 is worth about 1.5 units at age 50), which roughly corresponds to boost=0.5; it also argues for setting aside the money for children first and spending the rest before death. This section adds "gifts during life" to the model (program early\_giving.py, output run\_early\_giving\_output.txt).
 
-**建模：**
+**Modeling:**
 
-- 父母有利他動機：遺產與贈與的效用都是 b × 子女價值倍數 × log(1 + 金額)，遺產權重與贈與權重設成同一個 b，才能公平比較。
-- 子女出生時父母 32 歲（假設），所以子女 26–35 歲對應父母 58–67 歲；窗口內每年可以把 0/5/10/20/30/50% 的財富贈與。
-- 子女價值倍數：子女 26 歲以前為 1 + boost，45 歲以後為 1，中間線性遞減。boost 是「子女年輕時多領到的錢更值錢」的假設，測 0、0.25、0.5、1、2。遺產的倍數視為 1（假設遺產多半在子女 45 歲以後才到）。
-- b 測 0.3 與 1.0。比較「只留遺產」與「可提早贈與」，福利 = 自己消費效用 + 遺產效用 + 贈與效用（都折現）。
-- 精確求解、單一模擬種子；附註：已驗證關閉贈與、b=0 時結果與先前相同（耗盡率 51.3%，前值 51.4%）。
+- Parents are altruistic: the utility of bequests and gifts is b × child-value multiplier × log(1 + amount), with the bequest weight and the gift weight set to the same b so that the comparison is fair.
+- Parents are 32 at the child's birth (assumption), so the child's ages 26-35 correspond to the parents' 58-67; within the window each year 0/5/10/20/30/50% of wealth can be given.
+- Child-value multiplier: 1 + boost before the child is 26, 1 after 45, declining linearly in between. boost is the assumption that "money received when the child is young is worth more"; 0, 0.25, 0.5, 1, 2 are tested. The multiplier for bequests is taken as 1 (assuming bequests mostly arrive after the child is 45).
+- b is tested at 0.3 and 1.0. "Bequest only" is compared with "early gifts allowed", with welfare = own consumption utility + bequest utility + gift utility (all discounted).
+- Exact solve, a single simulation seed; note: it was verified that with gifts switched off and b=0 the results equal the earlier ones (depletion rate 51.3%, earlier value 51.4%).
 
-**結果（年金替代率 0.30，無醫療）：**
+**Results (annuity replacement rate 0.30, no medical cost):**
 
-| 樣本 | 股票水準 | b | boost | 有贈與的人 | 平均贈與（年收入倍數） | 福利增加 | 耗盡率（只留遺產 → 可贈與） |
+| Sample | Equity level | b | boost | People who give | Average gift (multiple of annual income) | Welfare gain | Depletion rate (bequest only → gifts allowed) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 22 年 | 5% | 0.3 | 0 | 0% | 0.00 | +0.0000 | 47.7% → 47.7% |
-| 22 年 | 5% | 0.3 | 1 | 1% | 0.07 | +0.0018 | 47.7% → 47.6% |
-| 22 年 | 5% | 0.3 | 2 | 12% | 0.42 | +0.0200 | 47.7% → 47.6% |
-| 22 年 | 5% | 1.0 | 0 | 43% | 1.36 | +0.0992 | 30.2% → 29.9% |
-| 22 年 | 5% | 1.0 | 1 | 93% | 6.72 | +1.2370 | 30.2% → 34.6% |
-| 22 年 | 5% | 1.0 | 2 | 93% | 10.87 | +3.5207 | 30.2% → 39.0% |
-| 22 年 | 原始 12.77% | 0.3 | 0 | 33% | 4.96 | +0.0567 | 0.4% → 0.4% |
-| 22 年 | 原始 12.77% | 0.3 | 1 | 65% | 11.83 | +0.5002 | 0.4% → 0.4% |
-| 22 年 | 原始 12.77% | 0.3 | 2 | 85% | 17.78 | +1.3076 | 0.4% → 0.4% |
-| 22 年 | 原始 12.77% | 1.0 | 0 | 91% | 22.45 | +2.3745 | 0.0% → 0.0% |
-| 22 年 | 原始 12.77% | 1.0 | 1 | 93% | 35.53 | +6.9912 | 0.0% → 0.0% |
-| 22 年 | 原始 12.77% | 1.0 | 2 | 93% | 45.00 | +12.7389 | 0.0% → 0.0% |
-| 54 年 | 5% | 0.3 | 0 | 0% | 0.00 | +0.0000 | 60.3% → 60.3% |
-| 54 年 | 5% | 0.3 | 2 | 6% | 0.15 | +0.0067 | 60.3% → 60.4% |
-| 54 年 | 5% | 1.0 | 0 | 22% | 0.62 | +0.0379 | 50.8% → 51.2% |
-| 54 年 | 5% | 1.0 | 1 | 93% | 4.48 | +0.8166 | 50.8% → 55.2% |
-| 54 年 | 5% | 1.0 | 2 | 93% | 8.18 | +2.6610 | 50.8% → 59.9% |
+| 22 years | 5% | 0.3 | 0 | 0% | 0.00 | +0.0000 | 47.7% → 47.7% |
+| 22 years | 5% | 0.3 | 1 | 1% | 0.07 | +0.0018 | 47.7% → 47.6% |
+| 22 years | 5% | 0.3 | 2 | 12% | 0.42 | +0.0200 | 47.7% → 47.6% |
+| 22 years | 5% | 1.0 | 0 | 43% | 1.36 | +0.0992 | 30.2% → 29.9% |
+| 22 years | 5% | 1.0 | 1 | 93% | 6.72 | +1.2370 | 30.2% → 34.6% |
+| 22 years | 5% | 1.0 | 2 | 93% | 10.87 | +3.5207 | 30.2% → 39.0% |
+| 22 years | raw 12.77% | 0.3 | 0 | 33% | 4.96 | +0.0567 | 0.4% → 0.4% |
+| 22 years | raw 12.77% | 0.3 | 1 | 65% | 11.83 | +0.5002 | 0.4% → 0.4% |
+| 22 years | raw 12.77% | 0.3 | 2 | 85% | 17.78 | +1.3076 | 0.4% → 0.4% |
+| 22 years | raw 12.77% | 1.0 | 0 | 91% | 22.45 | +2.3745 | 0.0% → 0.0% |
+| 22 years | raw 12.77% | 1.0 | 1 | 93% | 35.53 | +6.9912 | 0.0% → 0.0% |
+| 22 years | raw 12.77% | 1.0 | 2 | 93% | 45.00 | +12.7389 | 0.0% → 0.0% |
+| 54 years | 5% | 0.3 | 0 | 0% | 0.00 | +0.0000 | 60.3% → 60.3% |
+| 54 years | 5% | 0.3 | 2 | 6% | 0.15 | +0.0067 | 60.3% → 60.4% |
+| 54 years | 5% | 1.0 | 0 | 22% | 0.62 | +0.0379 | 50.8% → 51.2% |
+| 54 years | 5% | 1.0 | 1 | 93% | 4.48 | +0.8166 | 50.8% → 55.2% |
+| 54 years | 5% | 1.0 | 2 | 93% | 8.18 | +2.6610 | 50.8% → 59.9% |
 
-- **是否提早給，主要取決於利他權重 b，不是子女年輕的加成：** b=0.3、股票 5% 時幾乎沒人給（boost 到 2 才有 12%，54 年樣本 6%），b=1.0 時即使 boost=0 也有 43%（22 年）到 22%（54 年）的人給。財富多（原始 12.77%）時 33%–91% 的人給。
-- **代價：** 自己消費效用下降（b=1.0 時 −0.41 到 −5.22），耗盡率在資產不寬裕的 5% 水準上升（22 年 30.2% 到 34.6%–39.0%；54 年 50.8% 到 55.2%–59.9%）。財富多時耗盡率幾乎不變。
-- **贈與時間：** 集中在父母 61–64 歲（子女 29–32 歲），boost 加大大致提早（b=1.0 時平均父母年齡 63.8 歲降到 61.5 歲，但 boost=2 的 61.7 歲略高於 boost=1）。
-- 含醫療自付的結果類似（例如 22 年、股票 5%、b=1.0、boost=1：福利 +1.11，耗盡率 55.4% 到 59.5%）。
+- **Whether to give early depends mainly on the altruism weight b, not on the youth bonus for children:** at b=0.3 and equity 5% almost nobody gives (only 12% at boost 2, 6% in the 54-year sample), while at b=1.0 even boost=0 has 43% (22 years) to 22% (54 years) giving. When wealth is high (raw 12.77%), 33%-91% give.
+- **The cost:** own-consumption utility falls (−0.41 to −5.22 at b=1.0), and the depletion rate rises at the 5% level where assets are not abundant (22 years 30.2% to 34.6%-39.0%; 54 years 50.8% to 55.2%-59.9%). When wealth is high the depletion rate hardly changes.
+- **Timing of gifts:** concentrated at parents' ages 61-64 (children 29-32); a larger boost moves it roughly earlier (at b=1.0 the average parent's age falls from 63.8 to 61.5, but 61.7 at boost=2 is slightly higher than at boost=1).
+- Results including out-of-pocket medical cost are similar (for example 22 years, equity 5%, b=1.0, boost=1: welfare +1.11, depletion rate 55.4% to 59.5%).
 
-**不能拿這些結果當「提早給較好」的證據，因為模型有兩個內建的偏向：**
+**These results cannot be taken as evidence that "giving early is better", because the model has two built-in biases:**
 
-1. 每筆轉移的效用是 log(1 + 金額)，把同一筆錢分成兩次給，總效用比一次給高，所以 boost=0 時仍有福利增加。
-2. 贈與效用在贈與當年計算，遺產效用在死亡時計算，折現後贈與的權重較大。
+1. The utility of each transfer is log(1 + amount), so splitting the same money into two gifts gives higher total utility than one gift, which is why there is still a welfare gain at boost=0.
+2. Gift utility is computed in the year of the gift and bequest utility at death, so after discounting the weight of gifts is larger.
 
-這兩點都偏向提早給。較可靠的發現是反面的：在這些寫法下，利他權重低、資產不寬裕的人仍幾乎不提早給。子女年輕時多領到的錢到底多值錢（boost）、父母的利他權重 b，這兩個關鍵數字都是假設，沒有官方資料可校準。此外沒有建模子女的實際需求、贈與稅、子女數量，也沒有在有年金或長照失能的模型中測試。
+Both favor early giving. The more reliable finding is the opposite one: under these formulations, people with a low altruism weight and not-abundant assets still almost never give early. How much more money received by a young child is really worth (boost) and the parents' altruism weight b are both assumptions with no official data to calibrate them. In addition, the children's actual needs, gift taxes and the number of children are not modeled, and it was not tested in models with annuities or LTC disability.
 
-### 3.6 規則 7、8、9：時間桶、淨資產高峰、冒險
+### 3.6 Rules 7, 8, 9: time buckets, net-worth peak, risk-taking
 
-**規則 7（時間桶）。** 書中的做法是把人生切成 5–10 年的時間桶，列出想要的體驗；體驗有年齡窗口，越消耗體力的越集中在年輕的一側。我的簡化模型（程式 die\_with\_zero\_buckets.py、time\_buckets.py，輸出 run\_time\_buckets\_output.txt）：從 30 歲起每 L 年一個桶，每桶有一個只能在該桶窗口內做的一次性體驗（花費 K = 0.05×L 倍年收入，體驗效用 = mu × (L/10) × 享受能力權重），窗口過了沒做就錯過。mu 是假設（mu=1 約等於體驗每一元的價值是一般消費的 2.5 倍），測 0.5、1、2。精確求解、含官方平均醫療、單一模擬種子。
+**Rule 7 (time buckets).** The book's approach is to cut life into time buckets of 5-10 years and list the experiences wanted; experiences have age windows, and the more physically demanding ones are concentrated on the younger side. My simplified model (programs die\_with\_zero\_buckets.py, time\_buckets.py, output run\_time\_buckets\_output.txt): from age 30 one bucket every L years, each bucket holding a one-off experience that can only be done within that bucket's window (cost K = 0.05×L times annual income, experience utility = mu × (L/10) × enjoyment weight), and missed if the window passes without it. mu is an assumption (mu=1 is roughly "each unit of experience is worth 2.5 times ordinary consumption"), and 0.5, 1, 2 are tested. Exact solve, official average medical cost included, a single simulation seed.
 
-| 樣本與股票水準 | 桶長 L | mu | 每人平均體驗次數 | 耗盡率（基準 → 有時間桶） | 65 歲財富中位數（基準 → 有時間桶） |
+| Sample and equity level | Bucket length L | mu | Average number of experiences per person | Depletion rate (baseline → with time buckets) | Median wealth at 65 (baseline → with time buckets) |
 | --- | --- | --- | --- | --- | --- |
-| 22 年、5% | 5 | 0.5 | 4.95 | 62.0% → 65.1% | 5.37 → 5.25 |
-| 22 年、5% | 5 | 1 | 10.89 | 62.0% → 67.9% | 5.37 → 4.98 |
-| 22 年、5% | 10 | 0.5 | 3.01 | 62.0% → 65.7% | 5.37 → 5.23 |
-| 22 年、5% | 10 | 1 | 5.62 | 62.0% → 67.6% | 5.37 → 4.69 |
-| 22 年、5% | 10 | 2 | 5.68 | 62.0% → 68.1% | 5.37 → 4.73 |
-| 22 年、5% | 20 | 0.5 | 2.03 | 62.0% → 66.8% | 5.37 → 5.11 |
-| 22 年、5% | 20 | 1 | 3.08 | 62.0% → 68.6% | 5.37 → 4.68 |
-| 22 年、原始 12.77% | 10 | 1 | 5.66 | 5.7% → 7.2% | 33.86 → 33.17 |
-| 54 年、5% | 10 | 1 | 5.63 | 70.0% → 75.3% | 3.70 → 3.12 |
+| 22 years, 5% | 5 | 0.5 | 4.95 | 62.0% → 65.1% | 5.37 → 5.25 |
+| 22 years, 5% | 5 | 1 | 10.89 | 62.0% → 67.9% | 5.37 → 4.98 |
+| 22 years, 5% | 10 | 0.5 | 3.01 | 62.0% → 65.7% | 5.37 → 5.23 |
+| 22 years, 5% | 10 | 1 | 5.62 | 62.0% → 67.6% | 5.37 → 4.69 |
+| 22 years, 5% | 10 | 2 | 5.68 | 62.0% → 68.1% | 5.37 → 4.73 |
+| 22 years, 5% | 20 | 0.5 | 2.03 | 62.0% → 66.8% | 5.37 → 5.11 |
+| 22 years, 5% | 20 | 1 | 3.08 | 62.0% → 68.6% | 5.37 → 4.68 |
+| 22 years, raw 12.77% | 10 | 1 | 5.66 | 5.7% → 7.2% | 33.86 → 33.17 |
+| 54 years, 5% | 10 | 1 | 5.63 | 70.0% → 75.3% | 3.70 → 3.12 |
 
-- **價值高時（mu≥1），幾乎每個桶都有人做，而且大多在窗口的第一兩年就做（第一個桶是例外，常最晚才做）：** 窗口內做體驗的相對時點（0=第一年）大多在 0.00–0.18，這和書中「不要拖」的說法一致。價值低時（mu=0.5），年輕的桶只有少數人負擔得起（L=10 時第一桶 8%、第二桶 41%），且在窗口後段才做。
-- **代價不在消費路徑，在退休財富：** 消費中位數幾乎不變（45/65/85 歲 0.95/0.85/0.25 到 0.90/0.80/0.25），65 歲財富中位數下降，耗盡率在資產不寬裕時上升 3 到 7 個百分點，寬裕時只升 1 到 3 個百分點。
-- **桶長影響很小：** L=5、10、20 在體驗總量相近時，耗盡率增加相近，完全沒有看到「5 年或 10 年哪個更好」的訊號。
-- **我的簡化和書不同：** 書中每個時段有多件體驗、可重複、體驗密度集中在左側的鐘形曲線，而且「可延後的程度有限但不是零」；我用的是每桶一件、硬窗口、價值假設。所以這只是示範性實驗。
+- **When the value is high (mu≥1), almost every bucket is used by someone, mostly in the first one or two years of the window (the first bucket is an exception and is often done last):** the relative timing of the experience within the window (0 = first year) is mostly 0.00-0.18, consistent with the book's "do not put it off". When the value is low (mu=0.5), only a few people can afford the young buckets (at L=10, 8% for the first bucket and 41% for the second), and they do it late in the window.
+- **The cost is not in the consumption path but in retirement wealth:** median consumption barely changes (0.95/0.85/0.25 to 0.90/0.80/0.25 at ages 45/65/85), median wealth at 65 falls, and the depletion rate rises by 3 to 7 percentage points when assets are not abundant, and by only 1 to 3 points when they are.
+- **Bucket length matters very little:** L=5, 10, 20 give similar increases in the depletion rate when the total amount of experience is similar, and there is no signal at all about whether 5 or 10 years is better.
+- **My simplification differs from the book:** in the book each period holds several experiences, repeatable, with a bell-shaped density concentrated on the left, and "how far they can be postponed is limited but not zero"; I use one experience per bucket, a hard window, and assumed values. So this is only an illustrative experiment.
 
-**規則 8（淨資產高峰）。** 書中說作者模擬了幾十個虛構人物，多數人的最佳淨資產高峰在 45 到 60 歲（健康好的晚一些，收入成長快的早一些），高峰之後花得比賺得多；年齡越大花得越少（50 多歲 > 60 多歲 > 70 多歲）。作者的模擬細節不公開。程式 book\_claims\_test.py、peak\_test.py，輸出 run\_book\_claims\_output.txt、run\_peak\_test\_output.txt（精確求解、22 年樣本、含醫療自付為官方平均，單一種子）：
+**Rule 8 (net-worth peak).** The book says the author simulated dozens of fictional people; for most the optimal net-worth peak is at ages 45 to 60 (later for those in good health, earlier for those with fast income growth), after which they spend more than they earn; the older, the less they spend (50s > 60s > 70s). The details of the author's simulation are not public. Programs book\_claims\_test.py, peak\_test.py, outputs run\_book\_claims\_output.txt, run\_peak\_test\_output.txt (exact solve, 22-year sample, out-of-pocket medical cost at the official average, a single seed):
 
-| 股票水準 | 情境 | gamma | 財富中位數高峰 | 消費中位數高峰 |
+| Equity level | Scenario | gamma | Peak of median wealth | Peak of median consumption |
 | --- | --- | --- | --- | --- |
-| 5% | 無醫療 | 1 | 65 歲 | 53 歲 |
-| 5% | 無醫療 | 4 | 65 歲 | 37 歲 |
-| 5% | 含醫療 | 1 | 65 歲 | 53 歲 |
-| 5% | 含醫療 | 4 | 65 歲 | 40 歲 |
-| 12.77% | 無醫療 | 1 | 65 歲 | 75 歲 |
-| 12.77% | 無醫療 | 4 | 73 歲 | 81 歲 |
-| 12.77% | 含醫療 | 1 | 67 歲 | 76 歲 |
-| 12.77% | 含醫療 | 4 | 70 歲 | 88 歲 |
+| 5% | No medical | 1 | age 65 | age 53 |
+| 5% | No medical | 4 | age 65 | age 37 |
+| 5% | With medical | 1 | age 65 | age 53 |
+| 5% | With medical | 4 | age 65 | age 40 |
+| 12.77% | No medical | 1 | age 65 | age 75 |
+| 12.77% | No medical | 4 | age 73 | age 81 |
+| 12.77% | With medical | 1 | age 67 | age 76 |
+| 12.77% | With medical | 4 | age 70 | age 88 |
 
-淨資產高峰對退休年齡、年金替代率、收入成長的敏感度（股票 5%、gamma=1）：
+Sensitivity of the net-worth peak to retirement age, annuity replacement rate and income growth (equity 5%, gamma=1):
 
-| 退休年齡 | 年金替代率 | 收入成長 | 財富中位數高峰 | 消費中位數高峰 |
+| Retirement age | Annuity replacement rate | Income growth | Peak of median wealth | Peak of median consumption |
 | --- | --- | --- | --- | --- |
-| 60 | 0.3 | 0% | 60 歲 | 51 歲 |
-| 65 | 0.3 | 0% | 65 歲 | 53 歲 |
-| 70 | 0.3 | 0% | 70 歲 | 56 歲 |
-| 65 | 0.5 | 0% | 65 歲 | 57 歲 |
-| 65 | 0.7 | 0% | 50 歲 | 54 歲 |
-| 70 | 0.7 | 0% | 46 歲 | 58 歲 |
-| 65 | 0.3 | 1% / 2% / 3% | 65 歲 | 53 / 57 / 56 歲 |
+| 60 | 0.3 | 0% | age 60 | age 51 |
+| 65 | 0.3 | 0% | age 65 | age 53 |
+| 70 | 0.3 | 0% | age 70 | age 56 |
+| 65 | 0.5 | 0% | age 65 | age 57 |
+| 65 | 0.7 | 0% | age 50 | age 54 |
+| 70 | 0.7 | 0% | age 46 | age 58 |
+| 65 | 0.3 | 1% / 2% / 3% | age 65 | ages 53 / 57 / 56 |
 
-- **和書中的「45–60 歲」不同：** 模型裡財富中位數幾乎都在退休那一年最高（60、65、70 歲退休就是 60、65、70 歲），只有公共年金替代率高到 0.7 時才提前到 46–50 歲（gamma=1、股票 5%、65 歲與 70 歲退休；60 歲退休仍在 60 歲）；高風險趨避加高報酬時甚至晚到 67–79 歲。原因是模型裡收入在退休年齡才停止、退休年齡是固定的，高峰被退休日綁住，而作者的模擬可能允許高峰後繼續工作但花得比賺得多、減少工作時數或提早退休；這是固定退休年齡的模型。下面加入勞動供給和自由時間後重新檢驗。
-- **花錢順序的方向一致：** 消費中位數 55 歲以後隨年齡下降（gamma=1、5% 時 55/65/85 歲約 1.03/0.86/0.31），與「50 多歲花得比 60 多歲多」的方向一致；消費高峰落在 45–60 歲只發生在 gamma=1、股票 5% 的組合（約 51–58 歲），gamma=4 時為 38–64 歲，股票 12.77% 時延後到 65 歲以後（多在 70 歲以上）。
-- **生存門檻公式：** 書中的「生存門檻 = 0.7 × 年生存成本 × 剩餘年數」沒有直接對照；不過模型裡退休年金 0.30 已經高於最低生活消費 0.25，生存門檻大約是 0，這和第 3.10 節「谷底在最低生活消費」的機制一致。
+- **Different from the book's "ages 45-60":** in the model median wealth is almost always highest in the year of retirement (retiring at 60, 65, 70 gives a peak at 60, 65, 70); only when the public-pension replacement rate is as high as 0.7 does it move forward to ages 46-50 (gamma=1, equity 5%, retiring at 65 and at 70; retiring at 60 still peaks at 60); with high risk aversion and high returns it is even as late as 67-79. The reason is that in the model income stops at the retirement age and the retirement age is fixed, so the peak is tied to the retirement date, whereas the author's simulation may allow continued work after the peak while spending more than one earns, reducing hours, or retiring early; this is a model with a fixed retirement age. Labor supply and free time are added below and the test is redone.
+- **The direction of the spending order agrees:** median consumption falls with age after 55 (about 1.03/0.86/0.31 at ages 55/65/85 for gamma=1 and 5%), in the same direction as "spend more in the 50s than in the 60s"; the consumption peak falling in ages 45-60 happens only for gamma=1 and equity 5% (about ages 51-58); for gamma=4 it is at 38-64, and at equity 12.77% it is delayed to after 65 (mostly 70 and over).
+- **The survival-threshold formula:** the book's "survival threshold = 0.7 × annual living cost × remaining years" has no direct counterpart; but in the model the retirement annuity of 0.30 is already above the minimum living consumption of 0.25, so the survival threshold is about 0, which is consistent with the mechanism in Section 3.10 that "the bottom is at the minimum living consumption".
 
-**加入勞動供給後的重新檢驗（程式 die\_with\_zero\_labor.py、labor\_supply.py，輸出 run\_labor\_output.txt）。** 每年可選全職（收入 1.0）、半職（收入 0.5，假設）、退休，只能往退休的方向走，40 歲起可選、70 歲強制退休、65 歲起有退休年金 0.30。自由時間用享受能力的折扣 lam 代表：全職時乘 (1 − lam)、半職乘 (1 − lam/2)、退休乘 1；lam 是假設，書強調時間是三個要素之一，但沒有給數字。對照組是「固定 65 歲退休」，同樣有 lam 的自由時間代價，福利才可比。精確求解、22 年樣本、含官方平均醫療、單一種子；已驗證「固定 65 歲＋lam=0」等於第 3.7 節官方平均醫療情境（耗盡率 62.0%，前值 61.9%）。
+**Re-test after adding labor supply (programs die\_with\_zero\_labor.py, labor\_supply.py, output run\_labor\_output.txt).** Each year one may choose full-time (income 1.0), part-time (income 0.5, assumption) or retired, moving only toward retirement, with choice from age 40, compulsory retirement at 70, and a retirement pension of 0.30 from 65. Free time is represented by a discount lam on enjoyment capacity: multiplied by (1 − lam) when full-time, (1 − lam/2) when part-time, 1 when retired; lam is an assumption, and the book stresses that time is one of three elements but gives no number. The control group is "fixed retirement at 65", with the same free-time cost lam so that welfare is comparable. Exact solve, 22-year sample, official average medical cost, a single seed; it was verified that "fixed 65 + lam=0" equals the official-average medical scenario in Section 3.7 (depletion rate 62.0%, earlier value 61.9%).
 
-| 股票水準 | gamma | lam | 退休年齡中位數（P10–P90） | 55 歲已退休／半職 | 財富中位數高峰 | 耗盡率 | 相對固定 65 歲的福利增加 |
+| Equity level | gamma | lam | Median retirement age (P10-P90) | Already retired / part-time at 55 | Peak of median wealth | Depletion rate | Welfare gain relative to fixed 65 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 5% | 1 | 0 | 70 | 0%／0% | 70 歲 | 57.1% | +2.05 |
-| 5% | 1 | 0.2 | 70 | 0%／0% | 70 歲 | 52.5% | +1.08 |
-| 5% | 1 | 0.4 | 66（53–70） | 15%／36% | 56 歲 | 52.8% | +1.10 |
-| 5% | 1 | 0.6 | 51（44–69） | 63%／31% | 49 歲 | 61.6% | +5.14 |
-| 5% | 4 | 0 | 70 | 0%／0% | 70 歲 | 10.1% | +6.32 |
-| 5% | 4 | 0.4 | 70（61–70） | 2%／2% | 70 歲 | 7.6% | +3.79 |
-| 5% | 4 | 0.6 | 67（56–70） | 8%／7% | 70 歲 | 6.4% | +3.18 |
-| 12.77% | 1 | 0 | 70 | 0%／0% | 70 歲 | 5.0% | +0.63 |
-| 12.77% | 1 | 0.2 | 53（46–65） | 62%／8% | 62 歲 | 5.4% | +2.39 |
-| 12.77% | 1 | 0.4 | 46（42–54） | 93%／3% | 62 歲 | 6.7% | +8.98 |
-| 12.77% | 1 | 0.6 | 43（40–48） | 99%／0% | 61 歲 | 7.5% | +17.97 |
-| 12.77% | 4 | 0.2 | 62（52–70） | 21%／19% | 74 歲 | 0.8% | +1.51 |
-| 12.77% | 4 | 0.4 | 56（48–67） | 48%／36% | 70 歲 | 1.1% | +4.11 |
-| 12.77% | 4 | 0.6 | 52（45–65） | 66%／30% | 70 歲 | 1.4% | +8.89 |
+| 5% | 1 | 0 | 70 | 0% / 0% | age 70 | 57.1% | +2.05 |
+| 5% | 1 | 0.2 | 70 | 0% / 0% | age 70 | 52.5% | +1.08 |
+| 5% | 1 | 0.4 | 66 (53-70) | 15% / 36% | age 56 | 52.8% | +1.10 |
+| 5% | 1 | 0.6 | 51 (44-69) | 63% / 31% | age 49 | 61.6% | +5.14 |
+| 5% | 4 | 0 | 70 | 0% / 0% | age 70 | 10.1% | +6.32 |
+| 5% | 4 | 0.4 | 70 (61-70) | 2% / 2% | age 70 | 7.6% | +3.79 |
+| 5% | 4 | 0.6 | 67 (56-70) | 8% / 7% | age 70 | 6.4% | +3.18 |
+| 12.77% | 1 | 0 | 70 | 0% / 0% | age 70 | 5.0% | +0.63 |
+| 12.77% | 1 | 0.2 | 53 (46-65) | 62% / 8% | age 62 | 5.4% | +2.39 |
+| 12.77% | 1 | 0.4 | 46 (42-54) | 93% / 3% | age 62 | 6.7% | +8.98 |
+| 12.77% | 1 | 0.6 | 43 (40-48) | 99% / 0% | age 61 | 7.5% | +17.97 |
+| 12.77% | 4 | 0.2 | 62 (52-70) | 21% / 19% | age 74 | 0.8% | +1.51 |
+| 12.77% | 4 | 0.4 | 56 (48-67) | 48% / 36% | age 70 | 1.1% | +4.11 |
+| 12.77% | 4 | 0.6 | 52 (45-65) | 66% / 30% | age 70 | 1.4% | +8.89 |
 
-- **自由時間沒有價值時（lam=0），工作到強制退休的 70 歲，財富高峰也在 70 歲：** 工作收入就是白賺的。
-- **淨資產高峰落在書中的 45–60 歲，要同時滿足自由時間價值高、風險趨避低：** 在股票 5%、gamma=1 時，lam=0.4 財富高峰在 56 歲、lam=0.6 在 49 歲；gamma=4 時即使 lam=0.6 仍在 70 歲（保守的人繼續工作累積）。
-- **高報酬時退休很早，高峰卻不一定早：** 股票 12.77%、gamma=1、lam ≥0.2 時退休中位數 43–53 歲，但財富高峰在 61–62 歲，可能因為退休後財富還在複利（推測）。
-- **彈性的福利增益都為正（+0.63 到 +17.97），耗盡率變化因報酬水準而異：** 在 5% 水準下 lam=0.6 時耗盡率從固定 65 歲的 45.8% 升到 61.6%。
-- **所以書中「45–60 歲」的結果只在股票 5%、gamma=1、lam≥0.4 時能在我的模型裡重現（全域敏感度只有 15%，見 3.14），而且需要我假設的 lam（自由時間價值）足夠高：** 這個參數沒有官方資料可校準，所以我不能說書中的數字成立或不成立，只能說它取決於這個未知數。書的應用程式有「自由時間」輸入，對照這點，但公式沒公開。
-- **限制：** 工作收入固定 1.0（沒有收入成長）、半職收入 0.5、退休不可逆、退休年金 65 歲起且與是否工作無關、沒有失業或健康衝擊；只用 22 年樣本和單一種子。
+- **When free time has no value (lam=0), people work until the compulsory retirement age of 70, and the wealth peak is also at 70:** the work income is simply a free gain.
+- **For the net-worth peak to fall in the book's ages 45-60, both a high value of free time and low risk aversion are needed:** at equity 5% and gamma=1, the wealth peak is at 56 for lam=0.4 and at 49 for lam=0.6; at gamma=4, even lam=0.6 still gives 70 (cautious people keep working and accumulating).
+- **With high returns people retire very early, but the peak is not necessarily early:** at equity 12.77%, gamma=1 and lam ≥0.2 the median retirement age is 43-53, but the wealth peak is at 61-62, possibly because wealth keeps compounding after retirement (a guess).
+- **The welfare gains from flexibility are all positive (+0.63 to +17.97), and the change in the depletion rate depends on the return level:** at the 5% level with lam=0.6 the depletion rate rises from 45.8% under fixed 65 to 61.6%.
+- **So the book's "ages 45-60" result can be reproduced in my model only at equity 5%, gamma=1 and lam≥0.4 (in the global sensitivity it is only 15%; see 3.14), and it requires my assumed lam (the value of free time) to be high enough:** this parameter has no official data to calibrate it, so I cannot say whether the book's number holds or not, only that it depends on this unknown. The book's app has a "free time" input, which matches this point, but the formula is not public.
+- **Limitations:** work income is fixed at 1.0 (no income growth), part-time income is 0.5, retirement is irreversible, the retirement pension starts at 65 regardless of whether one works, there is no unemployment or health shock; only the 22-year sample and a single seed are used.
 
-**規則 9（在損失最小時承擔最大風險）。** 讀過第 9 章後確認：書中指的是職涯、搬家、創業等人生選擇的不對稱風險（年輕時下行空間小、上行空間大），不是股票資產配置。我先前把它當成「股票比重隨年齡下降」來檢驗，是誤讀。本研究沒有模型職涯或創業選擇，所以沒有檢驗這條。補充（不是書中規則）：模型的最佳股票比重在 gamma=1 時各年齡都是 100%（這 22 年的股票比債券高很多，債券實質報酬只有約 0.085%），gamma=4 時約 50 歲前 100%、60 歲起降到 40%–60%，只對年齡和風險趨避的組合有意義。
+**Rule 9 (take the greatest risks when the loss is smallest).** After reading Chapter 9 it is confirmed: the book refers to the asymmetric risk of life choices such as career, moving and starting a business (little downside and large upside when young), not to stock asset allocation. I earlier tested it as "the equity share falls with age", which was a misreading. This study does not model career or startup choices, so this rule was not tested. Supplementary note (not a rule in the book): the model's optimal equity share at gamma=1 is 100% at every age (in these 22 years stocks beat bonds by a wide margin, and the real bond return is only about 0.085%), while at gamma=4 it is 100% until about age 50 and falls to 40%-60% from 60, meaningful only for the combination of age and risk aversion.
 
-### 3.7 書中沒討論的風險（一）：醫療自付支出
+### 3.7 Risks the book does not discuss (1): out-of-pocket medical cost
 
-醫療自付讓兩種策略的耗盡率都升高，4% 法則升得更多，剩零的福利差縮小但仍為正。股票 5%、年金替代率 0.30：
+Out-of-pocket medical cost raises the depletion rate of both strategies, more for the 4% rule; the welfare gap of die-with-zero shrinks but stays positive. Equity 5%, annuity replacement rate 0.30:
 
-| 樣本 | 情境 | 剩零耗盡率 | 4% 法則耗盡率 | 福利差 |
+| Sample | Scenario | Die-with-zero depletion rate | 4% rule depletion rate | Welfare gap |
 | --- | --- | --- | --- | --- |
-| 22 年 | 無醫療 | 51.4% | 19.9% | +3.50 |
-| 22 年 | 官方平均 | 61.9% | 36.6% | +2.63 |
-| 22 年 | 加隨機（sigma=1） | 62.9% | 36.5% | +2.66 |
-| 22 年 | 自付加倍 | 70.4% | 52.9% | +2.13 |
-| 54 年 | 無醫療 | 62.4% | 31.6% | +3.12 |
-| 54 年 | 官方平均 | 69.6% | 46.4% | +2.20 |
-| 54 年 | 加隨機 | 70.9% | 46.1% | +2.24 |
-| 54 年 | 自付加倍 | 77.0% | 57.8% | +1.67 |
+| 22 years | No medical | 51.4% | 19.9% | +3.50 |
+| 22 years | Official average | 61.9% | 36.6% | +2.63 |
+| 22 years | Add randomness (sigma=1) | 62.9% | 36.5% | +2.66 |
+| 22 years | Doubled out-of-pocket | 70.4% | 52.9% | +2.13 |
+| 54 years | No medical | 62.4% | 31.6% | +3.12 |
+| 54 years | Official average | 69.6% | 46.4% | +2.20 |
+| 54 years | Add randomness | 70.9% | 46.1% | +2.24 |
+| 54 years | Doubled out-of-pocket | 77.0% | 57.8% | +1.67 |
 
-原始報酬下，無醫療時剩零耗盡率為 1.5%（22 年）和 2.4%（54 年），加入官方平均醫療後分別是 5.8% 和 9.1%，高於 4% 法則的 4.7% 和 7.2%，但福利差仍為正且變化不大（22 年 +14.73 到 +14.24，54 年 +16.32 到 +15.81）。「自付加倍」在原始報酬下是 9.9%（22 年）和 14.8%（54 年）。
+Under raw returns, the die-with-zero depletion rate with no medical cost is 1.5% (22 years) and 2.4% (54 years); after adding official average medical cost it is 5.8% and 9.1%, higher than the 4% rule's 4.7% and 7.2%, but the welfare gap is still positive and changes little (22 years +14.73 to +14.24, 54 years +16.32 to +15.81). "Doubled out-of-pocket" under raw returns gives 9.9% (22 years) and 14.8% (54 years).
 
-**隨機衝擊的影響很小。** 22 年樣本加隨機幾乎沒差（61.9% 對 62.9%），因為付不出來的部分由安全網吸收。這是模型設定的結果，不能說醫療風險不重要。此外 54 年樣本（原始報酬）在年金替代率 0.4、0.5 時，加隨機與官方平均差得較多（3.6% 對 6.9%、1.9% 對 5.6%），可能與樣本波動較高有關，我沒有驗證。
+**The effect of random shocks is very small.** Adding randomness in the 22-year sample makes almost no difference (61.9% vs 62.9%), because the part that cannot be paid is absorbed by the safety net. This is a result of the model setting, and it cannot be said that medical risk is unimportant. In addition, in the 54-year sample (raw returns) at annuity replacement rates 0.4 and 0.5, adding randomness differs more from the official average (3.6% vs 6.9%, 1.9% vs 5.6%), possibly related to the higher volatility of the sample; I did not verify this.
 
-**年金替代率的 U 形仍在，谷底右移。** 無醫療時谷底在 0.25，官方平均醫療時在 0.4 附近（22 年，較早版本輸出，新版重跑為 0.3→61.9%、0.5→56.5%：0.3→62.0%、0.4→49.3%、0.5→56.6%、0.6→62.5%；54 年、平移到 5%：0.4→61.4%）。這與 3.10 的機制一致：年金必須同時蓋住最低生活和醫療。我只量到谷底移動，沒有另外做 cmin 加醫療的因果實驗。加上隨機衝擊的 54 年樣本，0.3–0.5 幾乎持平（70.9%、70.6%、67.5%），谷底不再清楚；原始報酬下耗盡率則隨替代率單調下降。這些只用 2 組種子。
+**The U shape in the annuity replacement rate remains, with the bottom moving right.** With no medical cost the bottom is at 0.25; with official average medical cost it is near 0.4 (22 years, an earlier version of the output; the rerun of the new version gives 0.3→61.9%, 0.5→56.5%: 0.3→62.0%, 0.4→49.3%, 0.5→56.6%, 0.6→62.5%; 54 years, shifted to 5%: 0.4→61.4%). This is consistent with the mechanism in 3.10: the annuity must cover both the minimum living consumption and medical cost. I only measured the movement of the bottom and did not run a separate causal experiment of cmin plus medical cost. In the 54-year sample with random shocks added, 0.3-0.5 is almost flat (70.9%, 70.6%, 67.5%), and the bottom is no longer clear; under raw returns the depletion rate falls monotonically with the replacement rate. These use only 2 seeds.
 
-**年金化比例的變化不單調。**
+**The change in the annuitization share is not monotonic.**
 
-| 樣本 | 情境 | γ1 | γ2 | γ4 | γ2、下限 1.0 |
+| Sample | Scenario | γ1 | γ2 | γ4 | γ2, floor 1.0 |
 | --- | --- | --- | --- | --- | --- |
-| 22 年 | 無醫療 | 2% | 31% | 68% | 57% |
-| 22 年 | 官方平均 | 1% | 31% | 79% | 59% |
-| 22 年 | 加隨機 | 1% | 29% | 73% | 57% |
-| 22 年 | 自付加倍 | 0% | 17% | 67% | 46% |
-| 54 年 | 無醫療 | 31% | 72% | 85% | 90% |
-| 54 年 | 官方平均 | 13% | 76% | 90% | 93% |
-| 54 年 | 加隨機 | 12% | 69% | 83% | 91% |
-| 54 年 | 自付加倍 | 3% | 51% | 86% | 89% |
+| 22 years | No medical | 2% | 31% | 68% | 57% |
+| 22 years | Official average | 1% | 31% | 79% | 59% |
+| 22 years | Add randomness | 1% | 29% | 73% | 57% |
+| 22 years | Doubled out-of-pocket | 0% | 17% | 67% | 46% |
+| 54 years | No medical | 31% | 72% | 85% | 90% |
+| 54 years | Official average | 13% | 76% | 90% | 93% |
+| 54 years | Add randomness | 12% | 69% | 83% | 91% |
+| 54 years | Doubled out-of-pocket | 3% | 51% | 86% | 89% |
 
-主要變化：22 年樣本 gamma=4 由 68% 升到 79%（官方平均）、gamma=1 約 0% 到 2%、gamma=2 不變（31%）；自付加倍時 gamma=2 降到 17%。方向不單調，我沒有驗證成因，可能是年金不能動用的流動性與抵禦醫療衝擊的保險價值互相抵消。
+Main changes: in the 22-year sample, gamma=4 rises from 68% to 79% (official average), gamma=1 is about 0% to 2%, gamma=2 is unchanged (31%); with doubled out-of-pocket, gamma=2 falls to 17%. The direction is not monotonic, and I did not verify the cause; it may be that the illiquidity of the annuity and its insurance value against medical shocks offset each other.
 
-### 3.8 書中沒討論的風險（二）：長照失能
+### 3.8 Risks the book does not discuss (2): LTC disability
 
-在醫療自付（官方平均）之外加入長照失能。失能率校準到 65 歲以上 16.47%，推出 65–74、75–84、85 歲以上失能率約 4.8%、19.4%、39.3%（年齡分布是我的假設），平均失能年數約 3 年，37.5% 的人退休後會失能。
+LTC disability is added on top of out-of-pocket medical cost (official average). The disability rate is calibrated to 16.47% at 65 and over, which implies disability rates at 65-74, 75-84 and 85 and over of about 4.8%, 19.4% and 39.3% (the age distribution is my assumption), an average of about 3 disability years, and 37.5% of people becoming disabled after retirement.
 
-**耗盡率的影響比預期小，但這不一定代表風險小。** 股票 5% 時剩零耗盡率只再升 1.1 到 5 個百分點；失能年中付完醫療與照護後手頭現金不足以付最低生活的比例在 5% 水準高達 79%–93%，這部分在模型裡由安全網或家人吸收，耗盡率不會反映這個缺口，所以耗盡率低估長照的真實財務衝擊，缺口的量化見第 3.15 節。
+**The effect on the depletion rate is smaller than expected, but this does not necessarily mean the risk is small.** At equity 5%, the die-with-zero depletion rate rises by only another 1.1 to 5 percentage points; the share of disabled years in which cash on hand after paying medical and care costs is insufficient for the minimum living consumption is as high as 79%-93% at the 5% level; in the model this part is absorbed by the safety net or family, and the depletion rate does not reflect this shortfall, so the depletion rate understates the true financial shock of LTC; the shortfall is quantified in Section 3.15.
 
-| 樣本 | 股票水準 | 情境 | 剩零耗盡率 | 4% 法則耗盡率 | 福利差 | 失能年中現金不足以付最低生活 |
+| Sample | Equity level | Scenario | Die-with-zero depletion rate | 4% rule depletion rate | Welfare gap | Disabled years with cash insufficient for minimum living |
 | --- | --- | --- | --- | --- | --- | --- |
-| 22 年 | 5% | 無長照 | 61.9% | 36.6% | +2.62 | — |
-| 22 年 | 5% | 官方自付 | 63.6% | 35.8% | +2.66 | 79.3% |
-| 22 年 | 5% | 外看全額 | 64.9% | 38.1% | +2.67 | 84.6% |
-| 22 年 | 5% | 外看全額＋享受減半 | 66.9% | 38.1% | +2.74 | 86.5% |
-| 22 年 | 原始 | 無長照 | 5.6% | 4.6% | +14.26 | — |
-| 22 年 | 原始 | 官方自付 | 9.2% | 4.4% | +14.14 | 9.6% |
-| 22 年 | 原始 | 外看全額 | 11.0% | 5.1% | +14.11 | 13.2% |
-| 22 年 | 原始 | 外看全額＋享受減半 | 13.8% | 5.1% | +13.90 | 15.8% |
-| 54 年 | 5% | 無長照 | 70.2% | 46.4% | +2.21 | — |
-| 54 年 | 5% | 官方自付 | 71.3% | 45.7% | +2.26 | 88.1% |
-| 54 年 | 5% | 外看全額 | 72.1% | 47.1% | +2.26 | 91.7% |
-| 54 年 | 5% | 外看全額＋享受減半 | 73.1% | 47.1% | +2.35 | 92.6% |
-| 54 年 | 原始 | 無長照 | 9.1% | 6.7% | +15.94 | — |
-| 54 年 | 原始 | 官方自付 | 12.3% | 6.4% | +15.89 | 14.2% |
-| 54 年 | 原始 | 外看全額 | 14.2% | 6.8% | +15.86 | 18.4% |
-| 54 年 | 原始 | 外看全額＋享受減半 | 17.0% | 6.8% | +15.79 | 21.2% |
+| 22 years | 5% | No LTC | 61.9% | 36.6% | +2.62 | — |
+| 22 years | 5% | Official out-of-pocket | 63.6% | 35.8% | +2.66 | 79.3% |
+| 22 years | 5% | Full cost of hired caregiver | 64.9% | 38.1% | +2.67 | 84.6% |
+| 22 years | 5% | Full cost + halved enjoyment | 66.9% | 38.1% | +2.74 | 86.5% |
+| 22 years | Raw | No LTC | 5.6% | 4.6% | +14.26 | — |
+| 22 years | Raw | Official out-of-pocket | 9.2% | 4.4% | +14.14 | 9.6% |
+| 22 years | Raw | Full cost of hired caregiver | 11.0% | 5.1% | +14.11 | 13.2% |
+| 22 years | Raw | Full cost + halved enjoyment | 13.8% | 5.1% | +13.90 | 15.8% |
+| 54 years | 5% | No LTC | 70.2% | 46.4% | +2.21 | — |
+| 54 years | 5% | Official out-of-pocket | 71.3% | 45.7% | +2.26 | 88.1% |
+| 54 years | 5% | Full cost of hired caregiver | 72.1% | 47.1% | +2.26 | 91.7% |
+| 54 years | 5% | Full cost + halved enjoyment | 73.1% | 47.1% | +2.35 | 92.6% |
+| 54 years | Raw | No LTC | 9.1% | 6.7% | +15.94 | — |
+| 54 years | Raw | Official out-of-pocket | 12.3% | 6.4% | +15.89 | 14.2% |
+| 54 years | Raw | Full cost of hired caregiver | 14.2% | 6.8% | +15.86 | 18.4% |
+| 54 years | Raw | Full cost + halved enjoyment | 17.0% | 6.8% | +15.79 | 21.2% |
 
-剩零的福利差在所有情境都是正的（5% 水準 +2.21 到 +2.74，原始報酬 +13.90 到 +15.94）。
+The welfare gap of die-with-zero is positive in all scenarios (+2.21 to +2.74 at the 5% level, +13.90 to +15.94 under raw returns).
 
-**年金化比例變化最明顯。**
+**The change in the annuitization share is the most pronounced.**
 
-| 樣本 | 情境 | γ1 | γ2 | γ4 | γ2、下限 1.0 |
+| Sample | Scenario | γ1 | γ2 | γ4 | γ2, floor 1.0 |
 | --- | --- | --- | --- | --- | --- |
-| 22 年 | 無長照 | 1% | 31% | 79% | 59% |
-| 22 年 | 官方自付 | 1% | 26% | 80% | 56% |
-| 22 年 | 外看全額 | 0% | 17% | 73% | 46% |
-| 22 年 | 外看全額＋享受減半 | 0% | 16% | 72% | 47% |
-| 54 年 | 無長照 | 13% | 76% | 90% | 93% |
-| 54 年 | 官方自付 | 9% | 71% | 94% | 94% |
-| 54 年 | 外看全額 | 4% | 52% | 92% | 91% |
-| 54 年 | 外看全額＋享受減半 | 3% | 56% | 90% | 90% |
+| 22 years | No LTC | 1% | 31% | 79% | 59% |
+| 22 years | Official out-of-pocket | 1% | 26% | 80% | 56% |
+| 22 years | Full cost of hired caregiver | 0% | 17% | 73% | 46% |
+| 22 years | Full cost + halved enjoyment | 0% | 16% | 72% | 47% |
+| 54 years | No LTC | 13% | 76% | 90% | 93% |
+| 54 years | Official out-of-pocket | 9% | 71% | 94% | 94% |
+| 54 years | Full cost of hired caregiver | 4% | 52% | 92% | 91% |
+| 54 years | Full cost + halved enjoyment | 3% | 56% | 90% | 90% |
 
-gamma=2 時年金化比例下降（22 年 31% 降到 16%–26%，54 年 76% 降到 52%–71%），外看全額降得比官方自付多；gamma=4 在 22 年官方自付幾乎不變（79% 對 80%）、外看情境降 6 到 7 個百分點，54 年反而升 0 到 4 個百分點。年金替代率的 U 形仍在：5% 水準下谷底在 0.4–0.5（22 年官方自付 0.4→55.0%、0.5→54.5%，其餘情境在 0.4），原始報酬下耗盡率隨替代率單調下降。
+At gamma=2 the annuitization share falls (22 years from 31% to 16%-26%, 54 years from 76% to 52%-71%), and falls more for full cost of hired caregiver than for official out-of-pocket; at gamma=4, in the 22-year sample it is almost unchanged under official out-of-pocket (79% vs 80%) and falls by 6 to 7 percentage points in the hired-caregiver scenarios, while in the 54-year sample it rises by 0 to 4 points. The U shape in the annuity replacement rate remains: at the 5% level the bottom is at 0.4-0.5 (22 years official out-of-pocket 0.4→55.0%, 0.5→54.5%, the other scenarios at 0.4), and under raw returns the depletion rate falls monotonically with the replacement rate.
 
-4% 法則的耗盡率在 22 年樣本幾乎沒變、甚至略降（36.6% 到 35.8%），這和失能者死亡危險放大有關，見 3.9。
+The depletion rate of the 4% rule in the 22-year sample is almost unchanged, even slightly lower (36.6% to 35.8%), which is related to the amplified mortality hazard of the disabled; see 3.9.
 
-### 3.9 長照假設的敏感度：失能者死亡危險率
+### 3.9 Sensitivity of the LTC assumption: mortality hazard of the disabled
 
-失能者死亡危險率放大倍數是我的假設，測 1 倍、2 倍（基準）、3 倍。每個倍數都重新校準失能發生機率（h0 = 0.0067、0.0095、0.0121），讓 65 歲以上平均失能率仍是 16.47%。倍數越高，曾失能的比例越高（29.9%、37.5%、43.2%）、平均失能年數越短（3.19、2.98、2.83 年）。
+The multiple on the disabled's mortality hazard is my assumption, and 1, 2 (baseline) and 3 times are tested. Each multiple recalibrates the disability onset probability (h0 = 0.0067, 0.0095, 0.0121) so that the average disability rate at 65 and over is still 16.47%. The higher the multiple, the higher the share ever disabled (29.9%, 37.5%, 43.2%) and the shorter the average disability years (3.19, 2.98, 2.83 years).
 
-**gamma=2 的年金化比例隨倍數升高而上升（gamma=4 在 54 年樣本為 94%、94%、93%，基本持平；股票 5%，少年金下限 0.3 與 1.0；公平價依同期群存活計算）：**
+**The gamma=2 annuitization share rises with the multiple (for gamma=4 in the 54-year sample it is 94%, 94%, 93%, basically flat; equity 5%, annuity floors 0.3 and 1.0; fair price computed from cohort survival):**
 
-| 樣本 | 情境 | 倍數 | γ2 | γ4 | γ2、下限 1.0 |
+| Sample | Scenario | Multiple | γ2 | γ4 | γ2, floor 1.0 |
 | --- | --- | --- | --- | --- | --- |
-| 22 年 | 無長照 | — | 31% | 79% | 59% |
-| 22 年 | 官方自付 | 1 | 22% | 79% | 52% |
-| 22 年 | 官方自付 | 2 | 26% | 80% | 56% |
-| 22 年 | 官方自付 | 3 | 29% | 82% | 61% |
-| 22 年 | 外看全額 | 1 | 14% | 70% | 44% |
-| 22 年 | 外看全額 | 2 | 17% | 73% | 46% |
-| 22 年 | 外看全額 | 3 | 20% | 73% | 49% |
-| 54 年 | 無長照 | — | 76% | 90% | 93% |
-| 54 年 | 官方自付 | 1 | 65% | 94% | 95% |
-| 54 年 | 官方自付 | 2 | 71% | 94% | 94% |
-| 54 年 | 官方自付 | 3 | 73% | 93% | 95% |
-| 54 年 | 外看全額 | 1 | 47% | 92% | 91% |
-| 54 年 | 外看全額 | 2 | 52% | 92% | 91% |
-| 54 年 | 外看全額 | 3 | 54% | 92% | 92% |
+| 22 years | No LTC | — | 31% | 79% | 59% |
+| 22 years | Official out-of-pocket | 1 | 22% | 79% | 52% |
+| 22 years | Official out-of-pocket | 2 | 26% | 80% | 56% |
+| 22 years | Official out-of-pocket | 3 | 29% | 82% | 61% |
+| 22 years | Full cost of hired caregiver | 1 | 14% | 70% | 44% |
+| 22 years | Full cost of hired caregiver | 2 | 17% | 73% | 46% |
+| 22 years | Full cost of hired caregiver | 3 | 20% | 73% | 49% |
+| 54 years | No LTC | — | 76% | 90% | 93% |
+| 54 years | Official out-of-pocket | 1 | 65% | 94% | 95% |
+| 54 years | Official out-of-pocket | 2 | 71% | 94% | 94% |
+| 54 years | Official out-of-pocket | 3 | 73% | 93% | 95% |
+| 54 years | Full cost of hired caregiver | 1 | 47% | 92% | 91% |
+| 54 years | Full cost of hired caregiver | 2 | 52% | 92% | 91% |
+| 54 years | Full cost of hired caregiver | 3 | 54% | 92% | 92% |
 
-**剩零與 4% 法則的耗盡率（股票 5%、官方自付）：**
+**Depletion rates of die-with-zero and the 4% rule (equity 5%, official out-of-pocket):**
 
-| 樣本 | 倍數 | 剩零耗盡率 | 4% 法則耗盡率 | 福利差 |
+| Sample | Multiple | Die-with-zero depletion rate | 4% rule depletion rate | Welfare gap |
 | --- | --- | --- | --- | --- |
-| 22 年 | 無長照 | 61.9% | 36.6% | +2.62 |
-| 22 年 | 1 | 63.8% | 39.0% | +2.62 |
-| 22 年 | 2 | 63.6% | 35.8% | +2.66 |
-| 22 年 | 3 | 63.3% | 32.9% | +2.71 |
-| 54 年 | 無長照 | 70.2% | 46.4% | +2.21 |
-| 54 年 | 1 | 71.4% | 47.8% | +2.21 |
-| 54 年 | 2 | 71.3% | 45.7% | +2.26 |
-| 54 年 | 3 | 71.0% | 43.5% | +2.30 |
+| 22 years | No LTC | 61.9% | 36.6% | +2.62 |
+| 22 years | 1 | 63.8% | 39.0% | +2.62 |
+| 22 years | 2 | 63.6% | 35.8% | +2.66 |
+| 22 years | 3 | 63.3% | 32.9% | +2.71 |
+| 54 years | No LTC | 70.2% | 46.4% | +2.21 |
+| 54 years | 1 | 71.4% | 47.8% | +2.21 |
+| 54 years | 2 | 71.3% | 45.7% | +2.26 |
+| 54 years | 3 | 71.0% | 43.5% | +2.30 |
 
-**判讀**
+**Reading**
 
-- 年金化比例隨倍數上升而上升（gamma=2，官方自付 22 年 22%、26%、29%；54 年 65%、71%、73%）。這和「失能者死亡危險高，年金對他的價值低」的直覺相反，原因是公平價依同期群的實際存活計算，失能者死得越早，年金對全體越便宜。先前（價格用健康者死亡率、高估約 6.5%）的「單調下降」是價格錯誤造成的假象，見 3.19。不論倍數，gamma=2 的年金化與無長照相比都下降（倍數 1 時 31% 降到 22%、76% 降到 65%；gamma=4 的 54 年樣本沒有下降，官方自付 94% 對無長照 90%），所以主要原因不是死亡危險；我沒有驗證成因，可能是照護費需要現金（外看全額降得更多支持這點）。
-- 4% 法則的耗盡率隨倍數上升而下降（如 22 年 39.0% 到 32.9%），倍數 1 時高於無長照（36.6%），倍數 2、3 時低於無長照。這是因為耗盡率只算存活者，失能者越早死亡越早退出計算，不能解讀成 4% 法則較能抵禦長照。剩零 DP 的耗盡率幾乎不受倍數影響（63.8%、63.6%、63.3%）。
-- gamma=4 在倍數 1 到 3 變化很小（22 年官方自付 79%–82%、外看 70%–73%，無長照為 79%；54 年 92%–94%，無長照為 90%），54 年高於無長照。
-- 剩零的福利差在所有倍數下仍為正且變化很小，結論不受影響。
+- The annuitization share rises as the multiple rises (gamma=2, official out-of-pocket, 22 years 22%, 26%, 29%; 54 years 65%, 71%, 73%). This is the opposite of the intuition that "the disabled have a high mortality hazard, so the annuity is worth less to them"; the reason is that the fair price is computed from the actual survival of the cohort, and the earlier the disabled die, the cheaper the annuity is for everyone. The earlier "monotonic fall" (when the price used healthy-person mortality and was overstated by about 6.5%) was an artifact of a pricing error; see 3.19. Whatever the multiple, the gamma=2 annuitization share falls relative to no LTC (at multiple 1, 31% falls to 22% and 76% to 65%; the 54-year sample at gamma=4 does not fall, 94% under official out-of-pocket against 90% with no LTC), so the main cause is not the mortality hazard; I did not verify the cause, and it may be that care costs require cash (the larger fall under full cost of hired caregiver supports this).
+- The depletion rate of the 4% rule falls as the multiple rises (for example 22 years 39.0% to 32.9%), higher than no LTC (36.6%) at multiple 1 and lower than no LTC at multiples 2 and 3. This is because the depletion rate counts only survivors, and the earlier the disabled die, the earlier they leave the calculation; it cannot be read as the 4% rule being better able to withstand LTC. The die-with-zero DP depletion rate is almost unaffected by the multiple (63.8%, 63.6%, 63.3%).
+- gamma=4 changes very little over multiples 1 to 3 (22 years official out-of-pocket 79%-82%, hired caregiver 70%-73%, 79% with no LTC; 54 years 92%-94%, 90% with no LTC), higher than no LTC in the 54-year sample.
+- The welfare gap of die-with-zero is still positive and changes very little at all multiples, so the conclusion is unaffected.
 
-**限制：** 只測死亡危險倍數，沒有測失能率的年齡成長率、享受能力折扣的其他水準。耗盡率、福利差都只用 2 組模擬種子。
+**Limitations:** only the mortality-hazard multiple is tested; the growth rate of the disability rate with age and other levels of the enjoyment discount are not. The depletion rates and welfare gaps use only 2 simulation seeds.
 
-### 3.10 補充：年金替代率與耗盡率的 U 形
+### 3.10 Supplement: the U shape of depletion rate against annuity replacement rate
 
-年金替代率與剩零策略耗盡率的關係是 U 形，谷底在最低生活消費 cmin（基準 0.25），不是我最初以為的 0.3。
+The relationship between the annuity replacement rate and the depletion rate of the die-with-zero strategy is U-shaped, with the bottom at the minimum living consumption cmin (baseline 0.25), not at 0.3 as I first thought.
 
-| 替代率 | 耗盡率 | 75 歲前耗盡 | 85 歲前耗盡 | 65 歲財富中位數 | 耗盡時被迫貼著最低消費 |
+| Replacement rate | Depletion rate | Depleted before 75 | Depleted before 85 | Median wealth at 65 | Forced to the minimum consumption when depleted |
 | --- | --- | --- | --- | --- | --- |
 | 0.10 | 70.0% | 41.6% | 67.1% | 5.79 | 100% |
 | 0.20 | 60.8% | 16.4% | 53.9% | 5.76 | 100% |
@@ -527,332 +527,333 @@ gamma=2 時年金化比例下降（22 年 31% 降到 16%–26%，54 年 76% 降�
 | 0.50 | 62.9% | 11.2% | 58.5% | 3.27 | 0% |
 | 0.70 | 71.6% | 37.7% | 70.5% | 1.85 | 0% |
 
-- **左半邊（替代率低於 cmin）：** 年金蓋不住最低生活，耗盡者 100% 被迫貼著下限，較早耗盡，是真實的風險。
-- **右半邊（替代率高於 cmin）：** 年金已蓋住最低生活，耗盡者的消費都高於下限，剩零策略知道花光後還有年金托底，所以把儲蓄用得更快。這是「主動花光」，不能解讀成退休生活變差。
-- **因果驗證：** 只改 cmin，谷底就跟著移動。cmin=0.15、0.25、0.35 時，耗盡率最低分別在替代率 0.15（38.1%）、0.25（47.6%）、0.35（54.9%），右半邊曲線三組重疊（0.5 都是 62.9%）。這組只用單一模擬種子。
-- 股票 12.77% 時同一形狀仍在但很淺：替代率 0.1、0.2、0.25、0.3、0.4、0.5、0.7 的耗盡率為 7.6%、3.7%、1.2%、1.5%、2.0%、2.5%、3.5%。
-- 年金替代率 0.5 的低消費占比 0.0% 是機械式的，因為低消費定義是低於 0.5。耗盡率不是福利，要判斷哪個替代率比較好要看福利與低消費占比。
+- **Left half (replacement rate below cmin):** the annuity cannot cover the minimum living level, 100% of the depleted are forced down to the floor, and depletion comes earlier; this is a real risk.
+- **Right half (replacement rate above cmin):** the annuity already covers the minimum living level, the consumption of the depleted is all above the floor, and the die-with-zero strategy knows the annuity will hold up after savings are used up, so it uses savings faster. This is "spending down on purpose" and cannot be read as a worse retirement.
+- **Causal check:** changing only cmin moves the bottom with it. With cmin=0.15, 0.25, 0.35 the lowest depletion rates are at replacement rates 0.15 (38.1%), 0.25 (47.6%) and 0.35 (54.9%), and the right-half curves of the three overlap (0.5 is 62.9% in all). This set uses a single simulation seed.
+- At equity 12.77% the same shape remains but is shallow: depletion rates at replacement rates 0.1, 0.2, 0.25, 0.3, 0.4, 0.5, 0.7 are 7.6%, 3.7%, 1.2%, 1.5%, 2.0%, 2.5%, 3.5%.
+- The low-consumption share of 0.0% at annuity replacement rate 0.5 is mechanical, because low consumption is defined as below 0.5. The depletion rate is not welfare; to judge which replacement rate is better, look at welfare and the low-consumption share.
 
-### 3.11 穩健性：求解方式
+### 3.11 Robustness: solution method
 
-用抽樣情境求解的結果不穩定，而且加大情境數不會單調地從同一方向逼近精確解；改用全部歷史年份等權重的精確求解後，雜訊才消失。1500 個情境已接近精確解（差距約 1 個百分點內）。下表 1500 情境列的耗盡率與福利差取自 3 組種子的 run\_convergence\_output.txt，年金化比例取自 5 組種子的 run\_multiseed\_nS1500\_fixalpha.txt，兩者種子數不同。
+Results solved with sampled scenarios are unstable, and increasing the number of scenarios does not approach the exact solution monotonically from one direction; the noise disappears only with the exact solve that weights all historical years equally. 1500 scenarios are already close to the exact solution (within about 1 percentage point). The depletion rates and welfare gaps in the 1500-scenario row of the table below are taken from run\_convergence\_output.txt with 3 seeds, and the annuitization shares from run\_multiseed\_nS1500\_fixalpha.txt with 5 seeds, so the number of seeds differs.
 
-| 求解方式 | 剩零耗盡率（股票 5%、替代率 0.3） | gamma=2、下限 0.3 年金化比例 | gamma=1、下限 1.0 年金化比例 |
+| Solution method | Die-with-zero depletion rate (equity 5%, replacement rate 0.3) | Annuitization share, gamma=2, floor 0.3 | Annuitization share, gamma=1, floor 1.0 |
 | --- | --- | --- | --- |
-| 120 個情境 | 58.1% ± 9.9% | 41% | 34% |
-| 500 個情境 | 46.6% ± 4.2% | 21% | 6% |
-| 1500 個情境 | 50.8% ± 1.4% | 30% | 17% |
-| 精確求解 | 51.3% ± 0.3% | 31% | 17% |
+| 120 scenarios | 58.1% ± 9.9% | 41% | 34% |
+| 500 scenarios | 46.6% ± 4.2% | 21% | 6% |
+| 1500 scenarios | 50.8% ± 1.4% | 30% | 17% |
+| Exact solve | 51.3% ± 0.3% | 31% | 17% |
 
-種子數：120 與 500 個情境 5 組、1500 個 3 組、精確求解 5 組。120 個情境偏高、500 個偏低，兩者往相反方向偏離。事前訂的收斂判準（情境數 1500 與 500 的平均差小於 500 時種子間標準差的一半）未通過：替代率 0.2、0.3、0.5 的耗盡率平均差分別是 +5.0、+6.2、+7.3 個百分點。我自己的解釋是：歷史樣本只有 22 個報酬點，從中抽樣會有抽樣誤差，不是加大 N 就單調消失，1500 接近精確解支持這個說法，但不算嚴格證明。本章其他各節的數字都是精確求解。
+Number of seeds: 5 for 120 and 500 scenarios, 3 for 1500, 5 for the exact solve. 120 scenarios are biased high and 500 low, deviating in opposite directions. The convergence criterion set beforehand (the mean difference between 1500 and 500 scenarios being smaller than half the between-seed standard deviation at 500) was not met: the mean differences in depletion rate at replacement rates 0.2, 0.3, 0.5 are +5.0, +6.2, +7.3 percentage points. My own explanation: the historical sample has only 22 return points, so sampling from it has sampling error that does not vanish monotonically as N grows; 1500 being close to the exact solution supports this, but it is not a strict proof. The numbers in all other sections of this chapter are exact solves.
 
-### 3.12 穩健性：歷史樣本長度
+### 3.12 Robustness: length of the historical sample
 
-把樣本拉長到 54 年沒有讓股票報酬變低，算術平均反而 17.9%、標準差 40.5%；高報酬主要來自 1987–1989 年的泡沫（扣掉這 3 年，算術平均從 17.9% 降到 12.5%），高波動則還包含 1972–1974 年的極端年（扣掉 1987–1989 年後標準差仍約 34%），最差的一年是 1974 年（股票約 −71%、安全資產約 −25%）。股利率假設 1%、2%、4% 時，54 年股票實質平均分別是 16.2%、16.8%、17.9%，影響不大。
+Extending the sample to 54 years did not lower equity returns; the arithmetic mean is instead 17.9% and the standard deviation 40.5%; the high return comes mainly from the 1987-1989 bubble (excluding these 3 years the arithmetic mean falls from 17.9% to 12.5%), and the high volatility also includes the extreme years 1972-1974 (after excluding 1987-1989 the standard deviation is still about 34%); the worst year is 1974 (equity about −71%, safe asset about −25%). With the dividend yield assumed at 1%, 2%, 4%, the 54-year real equity mean is 16.2%, 16.8%, 17.9%, a small effect.
 
-| 樣本 | 股票實質算術平均 | 幾何平均 | 標準差 | 安全資產平均 |
+| Sample | Real equity arithmetic mean | Geometric mean | Standard deviation | Safe-asset mean |
 | --- | --- | --- | --- | --- |
-| 22 年（2004–2025） | 12.77% | 10.00% | 24.87% | 0.085% |
-| 31 年（1995–2025） | 10.57% | 7.29% | 26.27% | 1.37% |
-| 54 年（1972–2025） | 17.93% | 10.87% | 40.48% | 1.62% |
+| 22 years (2004-2025) | 12.77% | 10.00% | 24.87% | 0.085% |
+| 31 years (1995-2025) | 10.57% | 7.29% | 26.27% | 1.37% |
+| 54 years (1972-2025) | 17.93% | 10.87% | 40.48% | 1.62% |
 
-| 項目 | 22 年 | 31 年 | 54 年 |
+| Item | 22 years | 31 years | 54 years |
 | --- | --- | --- | --- |
-| 平移到 5%：剩零耗盡率 | 51.4% | 53.3% | 62.4% |
-| 平移到 5%：4% 法則耗盡率 | 19.9% | 18.4% | 31.6% |
-| 原始報酬：剩零耗盡率 | 1.5% | 8.5% | 2.4% |
-| 原始報酬：4% 法則耗盡率 | 2.6% | 4.9% | 5.5% |
-| 年金替代率 0.2／0.3／0.5 耗盡率（5%） | 61.0／51.4／63.2% | 62.5／53.3／64.9% | 69.9／62.4／72.9% |
-| 年金替代率 0.2／0.3／0.5 耗盡率（原始） | 3.6／1.5／2.4% | 14.8／8.5／12.4% | 7.1／2.4／2.8% |
-| 年金化比例（5%，gamma 1／2／4，下限 0.3） | 2／31／68% | 19／59／81% | 31／72／85% |
-| 年金化比例（原始，gamma 1／2／4，下限 0.3） | 1／4／29% | 3／19／54% | 12／26／56% |
+| Shifted to 5%: die-with-zero depletion rate | 51.4% | 53.3% | 62.4% |
+| Shifted to 5%: 4% rule depletion rate | 19.9% | 18.4% | 31.6% |
+| Raw returns: die-with-zero depletion rate | 1.5% | 8.5% | 2.4% |
+| Raw returns: 4% rule depletion rate | 2.6% | 4.9% | 5.5% |
+| Depletion rate at annuity replacement rate 0.2 / 0.3 / 0.5 (5%) | 61.0 / 51.4 / 63.2% | 62.5 / 53.3 / 64.9% | 69.9 / 62.4 / 72.9% |
+| Depletion rate at annuity replacement rate 0.2 / 0.3 / 0.5 (raw) | 3.6 / 1.5 / 2.4% | 14.8 / 8.5 / 12.4% | 7.1 / 2.4 / 2.8% |
+| Annuitization share (5%, gamma 1 / 2 / 4, floor 0.3) | 2 / 31 / 68% | 19 / 59 / 81% | 31 / 72 / 85% |
+| Annuitization share (raw, gamma 1 / 2 / 4, floor 0.3) | 1 / 4 / 29% | 3 / 19 / 54% | 12 / 26 / 56% |
 
-方向都維持：平移到 5% 時剩零耗盡率高於 4% 法則；年金替代率的耗盡率是 U 形；年金化比例隨 gamma 上升。影響最大的仍是股票報酬水準，不是樣本長度：用 22 年原始報酬時 gamma=2 的年金化比例只有 4%，平移到 5% 則是 31%。原始報酬下剩零不再一律比 4% 法則耗盡率高（22 年與 54 年樣本裡剩零較低，31 年較高）。
+The directions all hold: when shifted to 5% the die-with-zero depletion rate is higher than that of the 4% rule; the depletion rate against the annuity replacement rate is U-shaped; the annuitization share rises with gamma. The largest effect is still the equity return level, not the sample length: with 22-year raw returns the gamma=2 annuitization share is only 4%, and shifted to 5% it is 31%. Under raw returns die-with-zero no longer always has a higher depletion rate than the 4% rule (lower in the 22- and 54-year samples, higher in the 31-year one).
 
-這裡有一個要留意的限制：平移到 5% 是平移算術平均，54 年樣本標準差高達 40%，平移後的幾何報酬遠低於 22 年樣本的 5% 組，所以兩者不能當成同一報酬水準比較，54 年耗盡率較高有一部分來自這點。
+One limitation to note here: shifting to 5% shifts the arithmetic mean, and the 54-year sample has a standard deviation as high as 40%, so its geometric return after the shift is far below that of the 22-year 5% group; the two therefore cannot be compared as the same return level, and part of the higher 54-year depletion rate comes from this.
 
-### 3.13 數值驗證
+### 3.13 Numerical validation
 
-這一節檢查求解器本身有沒有算錯，不是檢查模型假設。設定：精確求解、22 年樣本、官方平均醫療、股票平移到 5%（程式 num\_validation.py、num\_validation\_D.py）。
+This section checks whether the solver itself computes correctly; it does not check the model's assumptions. Setting: exact solve, 22-year sample, official average medical cost, equity shifted to 5% (programs num\_validation.py, num\_validation\_D.py).
 
-**A. 網格收斂。** 把財富格點由 160 加密到 320、640，消費格由 60 加到 120，財富上限由 80 加到 160，剩零耗盡率最多變動 0.06 個百分點（61.85%–61.91%），福利差維持 +2.630 到 +2.635，65 歲財富中位數 5.309 到 5.335。我事先設的標準是耗盡率變動小於 0.3 個百分點，通過。
+**A. Grid convergence.** Refining the wealth grid from 160 to 320 and 640 points, the consumption grid from 60 to 120, and the wealth cap from 80 to 160, the die-with-zero depletion rate changes by at most 0.06 percentage points (61.85%-61.91%), the welfare gap stays at +2.630 to +2.635, and median wealth at 65 is 5.309 to 5.335. The criterion I set beforehand was a depletion-rate change below 0.3 percentage points; passed.
 
-**B. Merton 解析解對照（gamma=2，無收入、無死亡、無醫療）。** 這一項只有部分通過。消費財富比與解析解的相對差在 51、54、57 歲分別是 -2.6%、-1.6%、-0.6%，離事先設的 1% 標準有差距，年輕時較大。最佳股票比重 DP 為 0.85，解析值 0.96；我認為這主要來自求解器每期只用 3,000 組報酬抽樣（解析值用 200 萬組），不是公式錯誤，第 3.20 節把抽樣加到 20,000 組後，股票比重差距消失（0.950–0.970 對 0.96）；消費財富比的差距沒有重新量。歷史報酬精確求解（所有歷史年份等權）不受這個抽樣誤差影響。
+**B. Comparison with the Merton analytic solution (gamma=2, no income, no mortality, no medical cost).** This one only partly passes. The relative difference of the consumption-to-wealth ratio from the analytic solution at ages 51, 54, 57 is -2.6%, -1.6%, -0.6%, short of the 1% criterion set beforehand, and larger when young. The optimal equity share is 0.85 from the DP and 0.96 analytically; I think this comes mainly from the solver using only 3,000 return draws per period (the analytic value uses 2 million), not from a formula error; in Section 3.20, after increasing the draws to 20,000, the equity-share gap disappears (0.950-0.970 vs 0.96); the consumption-to-wealth gap was not measured again. The exact solve with historical returns (all historical years equally weighted) is unaffected by this sampling error.
 
-**C. 跨種子穩定性（20 組模擬種子，成對）。**
+**C. Stability across seeds (20 simulation seeds, paired).**
 
-| 指標 | 平均 | 95% 信賴區間 |
+| Metric | Mean | 95% confidence interval |
 | --- | --- | --- |
-| 剩零耗盡率 | 61.74% | 61.60%–61.89% |
-| 4% 法則耗盡率 | 36.68% | 36.56%–36.80% |
-| 耗盡率差（剩零減 4% 法則） | +25.06 個百分點 | +24.94 到 +25.19 |
-| 福利差（剩零減 4% 法則） | +2.618 | +2.610 到 +2.626 |
+| Die-with-zero depletion rate | 61.74% | 61.60%-61.89% |
+| 4% rule depletion rate | 36.68% | 36.56%-36.80% |
+| Depletion-rate gap (die-with-zero minus 4% rule) | +25.06 percentage points | +24.94 to +25.19 |
+| Welfare gap (die-with-zero minus 4% rule) | +2.618 | +2.610 to +2.626 |
 
-這個區間只反映模擬路徑雜訊，不含歷史樣本不確定性。
+This interval reflects only the noise of the simulated paths and does not include the uncertainty of the historical sample.
 
-**D. 求解與模擬一致性（醫療衝擊 sigma=1）。** 醫療衝擊的 Gauss-Hermite 點數由 5 增到 7、9 點（3 組模擬種子；以 run\_num\_validation\_D\_output.txt 為準，run\_num\_validation\_output.txt 內的 D 段是較早的錯誤輸出），耗盡率分別高 0.20、0.24 個百分點；模擬時用連續對數常態或離散點，差異在 0.06 個百分點內。
+**D. Solve/simulate consistency (medical shock sigma=1).** Increasing the Gauss-Hermite points for the medical shock from 5 to 7 and 9 (3 simulation seeds; run\_num\_validation\_D\_output.txt prevails, and the D section inside run\_num\_validation\_output.txt is an earlier, wrong output) raises the depletion rate by 0.20 and 0.24 percentage points respectively; simulating with continuous lognormal or discrete points differs by less than 0.06 percentage points.
 
-**E. 回歸檢查。** 官方平均醫療的耗盡率重現 61.97%（舊結果 61.97%），無醫療為 51.26%（舊結果約 51.4%），新增功能沒有改動舊結果。
+**E. Regression check.** The depletion rate with official average medical cost reproduces 61.97% (old result 61.97%), and with no medical cost it is 51.26% (old result about 51.4%); the added features did not change the old results.
 
-**限制：** 這些檢查證明求解器在數值上穩定，不證明模型貼近真實；分支模型（勞動供給、長照、提早給子女、時間桶）沒有逐一做網格收斂檢查。
+**Limitations:** these checks show that the solver is numerically stable, not that the model is close to reality; the branch models (labor supply, LTC, early giving to children, time buckets) did not each get a grid-convergence check.
 
-### 3.14 全域敏感度：結論在多大的參數範圍內成立
+### 3.14 Global sensitivity: over how wide a parameter range do the conclusions hold
 
-前面各節都是在單一參數點上比較。這一節把未校準的參數同時在假設範圍內取 150 組拉丁超立方樣本（22 年樣本、官方平均醫療乘上倍數、精確求解、每組一個模擬種子），數出各結論成立的比例。範圍是我設的假設，不是估計，所以比例代表「在這個假設範圍內」，不是真實世界的機率。
+The sections above all compare at single parameter points. This section draws 150 Latin hypercube samples of the uncalibrated parameters at once within assumed ranges (22-year sample, official average medical cost times a multiplier, exact solve, one simulation seed per draw), and counts the share in which each conclusion holds. The ranges are my assumptions, not estimates, so the shares mean "within this assumed range", not real-world probabilities.
 
-參數範圍：gamma 1–4；股票實質報酬 3%–9%；年金替代率 0.2–0.6；最低生活消費 0.15–0.35；晚年享受下限 0.3–1.0；記憶紅利 0–1；醫療自付倍數 0.5–2；自由時間折扣 lam 0–0.6；利他權重 b 0.3–1.0；子女年輕加成 0–2。
+Parameter ranges: gamma 1-4; real equity return 3%-9%; annuity replacement rate 0.2-0.6; minimum living consumption 0.15-0.35; late-life enjoyment floor 0.3-1.0; memory dividend 0-1; out-of-pocket multiplier 0.5-2; free-time discount lam 0-0.6; altruism weight b 0.3-1.0; child youth bonus 0-2.
 
-| 結論 | 成立比例 | 主要依賴的參數 |
+| Conclusion | Share in which it holds | Main parameters it depends on |
 | --- | --- | --- |
-| C1 剩零一生福利高於 4% 法則（模型內一致性） | 100%（150/150） | 無，全部樣本成立 |
-| C3 公平價年金下 65 歲年金化比例超過 30% | 63%（95/150） | gamma（低、中、高三分位 16%、78%、96%）、股票報酬（76%、64%、50%） |
-| C2 剩零耗盡率高於 4% 法則 | 22%（33/150） | gamma（低 54%、中 8%、高 4%）、最低生活消費（16%、12%、38%） |
-| C5 提早贈與者超過 50% | 31%（46/150） | 股票報酬、利他權重 b、子女年輕加成 |
-| C4 彈性退休下財富中位數高峰在 45–60 歲 | 15%（23/150） | lam（低 0%、中 4%、高 42%）、gamma（低 34%、中 12%、高 0%） |
+| C1 Die-with-zero lifetime welfare is higher than the 4% rule (internal consistency of the model) | 100% (150/150) | None; holds in all draws |
+| C3 Annuitization share at 65 exceeds 30% with a fairly priced annuity | 63% (95/150) | gamma (low, middle, high tercile 16%, 78%, 96%), equity return (76%, 64%, 50%) |
+| C2 Die-with-zero depletion rate is higher than the 4% rule | 22% (33/150) | gamma (low 54%, middle 8%, high 4%), minimum living consumption (16%, 12%, 38%) |
+| C5 More than 50% give early | 31% (46/150) | equity return, altruism weight b, child youth bonus |
+| C4 Under flexible retirement the median wealth peak is at ages 45-60 | 15% (23/150) | lam (low 0%, middle 4%, high 42%), gamma (low 34%, middle 12%, high 0%) |
 
-其他摘要：福利差最小 +1.34、中位數 +4.49、最大 +53.17；耗盡率差（剩零減 4% 法則）最小 -47.6 個百分點、中位數 -13.5、最大 +32.6；年金化比例中位數 44%；財富高峰年齡中位數 70 歲。
+Other summaries: welfare gap minimum +1.34, median +4.49, maximum +53.17; depletion-rate gap (die-with-zero minus 4% rule) minimum -47.6 percentage points, median -13.5, maximum +32.6; median annuitization share 44%; median age of the wealth peak 70.
 
-**這改變了前面的說法。** 前面單點結果（gamma=1、股票 5%）剩零耗盡率遠高於 4% 法則，但在整個假設範圍內只有 22% 的樣本如此，中位數反而是剩零耗盡率較低。這個單點結論主要來自低 gamma 與高最低生活消費，不能當成一般結論。只有「剩零的一生福利較高」在所有樣本都成立，但這是以剩零策略自己的效用函數衡量，4% 法則本來就不是為這個目標設計的，所以這個比較對 4% 法則並不公平。
+**This changes the earlier statement.** The single-point result above (gamma=1, equity 5%) has a die-with-zero depletion rate far above the 4% rule, but across the whole assumed range only 22% of draws are like this, and the median is actually a lower die-with-zero depletion rate. This single-point conclusion comes mainly from low gamma and high minimum living consumption and cannot be taken as a general conclusion. Only "die-with-zero lifetime welfare is higher" holds in all draws, but it is measured with the die-with-zero strategy's own utility function, and the 4% rule was never designed for this objective, so the comparison is unfair to the 4% rule.
 
-**C1 重述：對同一效用下最佳化的基準（sens\_global\_ce.py）。** 上表的 C1 是模型內一致性：剩零策略就是在這個效用函數下最佳化的結果，任何規則都不會比它好，所以 150 組全部成立不提供資訊。改用同一組 150 個樣本，比較「基準策略每年消費需乘 (1+CE) 才追得上剩零的一生效用」（CE，等價年消費差），基準為該樣本內格點搜尋出的最佳固定規則（提領率 3%、4%、6%、8%、股票 60% 或 100%）與最佳攤提式（股票 40%–100%）。
+**C1 restated: against the benchmark optimized under the same utility (sens\_global\_ce.py).** C1 in the table above is internal consistency of the model: the die-with-zero strategy is the optimum under this utility function and no rule can beat it, so holding in all 150 draws carries no information. Using the same 150 draws, we instead compare the factor (1+CE) by which the benchmark's annual consumption must be multiplied to catch up with die-with-zero's lifetime utility (CE, the equivalent-annual-consumption gap), where the benchmark is the best fixed rule found by grid search within that draw (withdrawal rate 3%, 4%, 6%, 8%, equity 60% or 100%) and the best amortization rule (equity 40%-100%).
 
-| 基準 | CE 中位數 | CE 最小 | CE 最大 | CE ≥1% | CE ≥3% | CE ≥5% |
+| Benchmark | CE median | CE minimum | CE maximum | CE ≥1% | CE ≥3% | CE ≥5% |
 | --- | --- | --- | --- | --- | --- | --- |
-| 4% 法則 | +8.3% | +2.9% | +35.6% | 100% | 99% | 87% |
-| 最佳固定規則 | +6.9% | +2.9% | +29.5% | 100% | 99% | 75% |
-| 最佳攤提式 | +5.2% | +2.1% | +24.6% | 100% | 94% | 54% |
-| 兩種最佳化基準中較強者 | +5.2% | — | — | 100% | 94% | 52% |
+| 4% rule | +8.3% | +2.9% | +35.6% | 100% | 99% | 87% |
+| Best fixed rule | +6.9% | +2.9% | +29.5% | 100% | 99% | 75% |
+| Best amortization rule | +5.2% | +2.1% | +24.6% | 100% | 94% | 54% |
+| The stronger of the two optimized benchmarks | +5.2% | — | — | 100% | 94% | 52% |
 
-讀法：對同一效用下最佳化的基準，剩零的一生效用優勢在 150 組假設參數下都為正，中位數約是年消費的 5.2%，較強基準下 94% 的樣本至少 3%、52% 的樣本至少 5%。大小主要隨股票報酬越高而越大（Spearman +0.63，股票報酬低、中、高三分位的中位數 +3.7%、+4.8%、+6.6%），其次是年金替代率（-0.29，公共年金越高越小）。所以正確的講法是：在剩零自己的效用函數下，它比較好的幅度以等價年消費計、中位數約 5.2%，而不是「福利差 +1.34 到 +4.49」這種不好解讀的數字；這個優勢仍是以模型內的享受權重衡量，不是真實的福祉。限制：基準只搜尋有限格點，可能還有更好的基準（所以 CE 偏高）；單一模擬種子；兩種最佳化基準都沒有年金化。
+Reading: against a benchmark optimized under the same utility, the lifetime-utility advantage of die-with-zero is positive in all 150 assumed parameter draws, with a median of about 5.2% of annual consumption, and against the stronger benchmark 94% of draws are at least 3% and 52% at least 5%. The size grows mainly with higher equity returns (Spearman +0.63; medians of +3.7%, +4.8%, +6.6% for the low, middle and high equity-return terciles), and next with the annuity replacement rate (-0.29; the higher the public pension, the smaller). So the correct way to say it is: under die-with-zero's own utility function it is better by a median of about 5.2% in equivalent annual consumption, rather than a hard-to-interpret number such as "welfare gap +1.34 to +4.49"; this advantage is still measured by the model's enjoyment weights and is not real wellbeing. Limitations: the benchmark searches only a finite grid, and a better benchmark may exist (so CE is biased high); one simulation seed; neither optimized benchmark includes annuitization.
 
-**依賴程度分級（本研究的結論標示）：**
+**Grading by degree of dependence (how the conclusions of this study are labeled):**
 
-| 等級 | 結論 | 依據 |
+| Tier | Conclusion | Basis |
 | --- | --- | --- |
-| 穩健 | 剩零的等價年消費優於最佳化基準（原「福利高於 4% 法則」屬模型內一致性） | 150/150 |
-| 有條件 | 年金化比例高；剩零耗盡率較高 | 取決於 gamma、最低生活消費；成立比例 63%、22% |
-| 有條件，需要較極端的參數 | 淨資產高峰在 45–60 歲；提早給子女 | 需要高 lam 且低 gamma；需要高 b、高股票報酬、有年輕加成；成立比例 15%、31% |
+| Robust | Die-with-zero is better in equivalent annual consumption than the optimized benchmark (the original "welfare higher than the 4% rule" is internal consistency of the model) | 150/150 |
+| Conditional | A high annuitization share; a higher die-with-zero depletion rate | Depends on gamma and the minimum living consumption; shares 63%, 22% |
+| Conditional, needs more extreme parameters | A net-worth peak at ages 45-60; early giving to children | Needs high lam and low gamma; needs high b, high equity returns and a youth bonus; shares 15%, 31% |
 
-限制：全域敏感度已用 3 個模擬種子重跑（結論成立比例幾乎不變，取樣點與範圍固定）；結論的比例會隨我設定的範圍而變；這一節沒有檢驗醫療衝擊 sigma、長照與歷史樣本長度。
+Limitations: the global sensitivity was rerun with 3 simulation seeds (the shares in which the conclusions hold are almost unchanged, with the sampling points and ranges fixed); the shares change with the ranges I set; this section did not test medical shock sigma, LTC or the length of the historical sample.
 
-### 3.15 缺口指標：付完醫療後連最低生活都付不起
+### 3.15 Shortfall metric: unable to pay even minimum living after medical costs
 
-前面的耗盡率看不到「財富用完之後」的情形：模型讓手頭現金不足的人仍能消費 cmin，缺的部分由安全網或家人靜默吸收。這一節把它量出來：缺口 = max(cmin − (財富 + 當年收入 + 年金 − 醫療 − 照護), 0)，逐年加總（未折現），單位是年收入倍數（程式 gap\_metric.py）。精確求解、剩零策略、年金替代率 0.30。
+The depletion rate above cannot see what happens "after wealth is used up": the model lets people whose cash on hand is insufficient still consume cmin, and the missing part is silently absorbed by the safety net or family. This section measures it: shortfall = max(cmin − (wealth + this year's income + annuity − medical − care), 0), summed year by year (undiscounted), in multiples of annual income (program gap\_metric.py). Exact solve, die-with-zero policy, annuity replacement rate 0.30.
 
-股票平移到 5%：
 
-| 情境 | 22 年：有缺口者占比 | 22 年：平均缺口 / 全體 P90 | 54 年：有缺口者占比 | 54 年：平均缺口 / 全體 P90 |
+Equity shifted to 5%:
+
+| Scenario | 22 years: share with a shortfall | 22 years: average shortfall / P90 of all | 54 years: share with a shortfall | 54 years: average shortfall / P90 of all |
 | --- | --- | --- | --- | --- |
-| 無醫療 | 0.0% | 0.00 / 0.00 | 0.0% | 0.00 / 0.00 |
-| 官方平均醫療 | 62.0% | 0.56 / 1.63 | 69.9% | 0.68 / 1.79 |
-| 官方醫療＋sigma 1 | 61.9% | 0.65 / 1.86 | 69.9% | 0.79 / 2.08 |
-| 長照（官方自付） | 63.6% | 0.87 / 2.44 | 71.2% | 1.01 / 2.66 |
-| 長照（外看全額） | 64.9% | 1.34 / 4.08 | 72.1% | 1.50 / 4.40 |
+| No medical | 0.0% | 0.00 / 0.00 | 0.0% | 0.00 / 0.00 |
+| Official average medical | 62.0% | 0.56 / 1.63 | 69.9% | 0.68 / 1.79 |
+| Official medical + sigma 1 | 61.9% | 0.65 / 1.86 | 69.9% | 0.79 / 2.08 |
+| LTC (official out-of-pocket) | 63.6% | 0.87 / 2.44 | 71.2% | 1.01 / 2.66 |
+| LTC (full cost of hired caregiver) | 64.9% | 1.34 / 4.08 | 72.1% | 1.50 / 4.40 |
 
-註：平均缺口是全體平均；P90 欄是全體第 90 百分位（程式輸出）。原始報酬下結果小很多：22 年樣本有缺口者占比 5.8%（官方醫療）到 11.3%（長照外看全額），54 年樣本 9.5% 到 14.5%，平均缺口 0.03 到 0.26 倍年收入。
+Note: the average shortfall is the average over everyone; the P90 column is the 90th percentile over everyone (program output). Under raw returns the results are much smaller: in the 22-year sample the share with a shortfall is 5.8% (official medical) to 11.3% (LTC, full cost of hired caregiver), in the 54-year sample 9.5% to 14.5%, and the average shortfall is 0.03 to 0.26 times annual income.
 
-**讀法：** 無醫療時模型結果是沒有缺口（我沒有拆解原因）；加入醫療後，股票 5% 時約 62% 到 72% 的人在某些年份付不起最低生活。有缺口的存活年數占比是 10% 到 18%，缺口會在耗盡之後持續發生。把缺口算出來後，長照外看全額的平均缺口是官方醫療的 2.4 倍（22 年），這部分是前面耗盡率沒有反映的真實財務衝擊。缺口數字沒有折現，單位是年收入倍數，不是金額；它也只代表模型假設的醫療與照護分布。
+**Reading:** with no medical cost the model result is no shortfall (I did not break down the reason); after adding medical cost, at equity 5% about 62% to 72% of people cannot afford the minimum living in some years. The share of surviving years with a shortfall is 10% to 18%, and the shortfall continues after depletion. Once the shortfall is computed, the average shortfall for LTC with full cost of hired caregiver is 2.4 times that of official medical cost (22 years); this is the real financial shock that the depletion rate above does not reflect. The shortfall figures are not discounted and are in multiples of annual income, not amounts of money; they also represent only the medical and care distributions assumed in the model.
 
-### 3.16 跨國長期報酬與失能年齡結構
+### 3.16 Cross-country long-run returns and the age structure of disability
 
-**跨國報酬。** 臺灣 22 年與 54 年樣本太短，這一節改用 [Jordà、Schularick 與 Taylor 的總體歷史資料庫 R6](https://www.macrohistory.net/database/)（18 國、約 150 年）檢查結論對報酬分布的敏感程度。實質報酬 = (1+名目總報酬)/(1+通膨)-1，股票用 eq\_tr、債券用 bond\_tr（含價格變動，與前面臺灣債券「只算票息」不同）。精確求解、其餘設定同 3.1（gamma=1、官方平均醫療關閉、年金替代率 0.30），年金化比例則在 gamma=2 下算。程式 jst\_returns.py。
+**Cross-country returns.** The Taiwan 22-year and 54-year samples are too short, so this section uses the [Jorda-Schularick-Taylor Macrohistory Database R6](https://www.macrohistory.net/database/) (18 countries, about 150 years) to check how sensitive the conclusions are to the return distribution. Real return = (1+nominal total return)/(1+inflation)-1; equities use eq\_tr and bonds bond\_tr (including price changes, unlike the "coupon only" Taiwan bonds above). Exact solve, other settings as in 3.1 (gamma=1, official average medical cost switched off, annuity replacement rate 0.30), and the annuitization share is computed at gamma=2. Program jst\_returns.py.
 
-| 樣本 | 股票實質報酬（算術 / 幾何） | 原始：剩零耗盡 / 4% 法則 / 福利差 | 平移到 5%：剩零耗盡 / 4% 法則 / 福利差 | gamma=2 年金化（原始 / 5%） |
+| Sample | Real equity return (arithmetic / geometric) | Raw: die-with-zero depletion / 4% rule / welfare gap | Shifted to 5%: die-with-zero depletion / 4% rule / welfare gap | gamma=2 annuitization (raw / 5%) |
 | --- | --- | --- | --- | --- |
-| 美國 1900–2020 | 8.5% / 6.7% | 10.7% / 4.3% / +7.27 | 44.6% / 12.2% / +3.16 | 20% / 65% |
-| 英國 1900–2020 | 6.6% / 4.9% | 25.7% / 10.1% / +4.90 | 44.3% / 14.7% / +3.35 | 41% / 61% |
-| 日本 1900–2020 | 7.7% / 4.0% | 27.9% / 16.3% / +5.82 | 53.2% / 22.6% / +3.47 | 36% / 54% |
-| 德國 1950–2020 | 11.4% / 8.4% | 4.5% / 1.8% / +10.29 | 46.7% / 14.0% / +2.70 | 35% / 86% |
-| 17 國 1950–2020（抽 300 個國家年） | 8.7% / 5.7% | 17.5% / 7.5% / +6.36 | 50.0% / 16.6% / +2.82 | 54% / 83% |
-| 17 國 1900–2020（抽 300 個國家年） | 6.2% / 2.7% | 41.0% / 18.3% / +4.18 | 52.7% / 21.5% / +3.35 | 53% / 60% |
+| US 1900-2020 | 8.5% / 6.7% | 10.7% / 4.3% / +7.27 | 44.6% / 12.2% / +3.16 | 20% / 65% |
+| UK 1900-2020 | 6.6% / 4.9% | 25.7% / 10.1% / +4.90 | 44.3% / 14.7% / +3.35 | 41% / 61% |
+| Japan 1900-2020 | 7.7% / 4.0% | 27.9% / 16.3% / +5.82 | 53.2% / 22.6% / +3.47 | 36% / 54% |
+| Germany 1950-2020 | 11.4% / 8.4% | 4.5% / 1.8% / +10.29 | 46.7% / 14.0% / +2.70 | 35% / 86% |
+| 17 countries 1950-2020 (300 country-years drawn) | 8.7% / 5.7% | 17.5% / 7.5% / +6.36 | 50.0% / 16.6% / +2.82 | 54% / 83% |
+| 17 countries 1900-2020 (300 country-years drawn) | 6.2% / 2.7% | 41.0% / 18.3% / +4.18 | 52.7% / 21.5% / +3.35 | 53% / 60% |
 
-**讀法。** 從這些跨國樣本看，剩零的福利差都為正，耗盡率也都高於 4% 法則（gamma=1），與臺灣樣本方向一致。耗盡率的大小主要隨股票報酬水準而變：同樣是歷史報酬，德國 1950 年後（算術 11.4%）只有 4.5%，英國（6.6%）則是 25.7%；平移到 5% 後各國都在 44%–53%。gamma=2 的年金化比例也隨報酬水準大幅變動（原始 20%–54%、平移後 54%–86%），所以較穩定的結論是方向，不是數字。臺灣原始 22 年樣本的報酬（12.77%）落在這些樣本的高端，耗盡率 1.5% 比 JST 各樣本的原始耗盡率（最低 4.5%）都低。
+**Reading.** In these cross-country samples the welfare gap of die-with-zero is always positive and the depletion rate is always above that of the 4% rule (gamma=1), consistent in direction with the Taiwan samples. The size of the depletion rate varies mainly with the equity return level: with historical returns, Germany after 1950 (arithmetic 11.4%) has only 4.5% and the UK (6.6%) has 25.7%; after shifting to 5% all countries are at 44%-53%. The gamma=2 annuitization share also varies greatly with the return level (raw 20%-54%, after the shift 54%-86%), so the more stable conclusion is the direction, not the numbers. The return of the raw Taiwan 22-year sample (12.77%) is at the high end of these samples, and its depletion rate of 1.5% is lower than the raw depletion rate of every JST sample (lowest 4.5%).
 
-**限制。** 模型假設報酬年年獨立（iid），這裡只改變報酬分布，沒有做區塊自助法，也沒有處理報酬的序列相關；合併樣本為了省計算只抽 300 個國家年（單一抽樣），包含兩次大戰等極端年份；債券總報酬在通膨劇烈時期很負。跨國報酬不是臺灣的未來報酬預測。
+**Limitations.** The model assumes returns are independent year to year (iid); here only the return distribution is changed, no block bootstrap was done, and serial correlation of returns is not handled; to save computation the pooled samples draw only 300 country-years (a single draw), and include extreme years such as the two world wars; bond total returns are very negative in periods of severe inflation. Cross-country returns are not a forecast of Taiwan's future returns.
 
-**失能年齡結構。** 模型的失能率只校準到 65 歲以上整體 16.47%，這裡用調查的年齡別數字檢查：民國 102 年國民健康訪問調查（自述任一 ADL 有困難）為 65–74 歲 7.0%、75–84 歲 21.6%、85 歲以上 44.2%（整體 15.7%）；2010 年國民長期照護需要調查為 7.29% 到 48.59%。模型現行成長率 8%（h0=0.0095）的對應值是 4.8%、19.4%、39.3%；成長率 10% 則是 4.1%、18.5%、43.2%。兩者都把最老的年齡層估得接近，卻把 65–74 歲估低（調查 7.0%），所以現行設定大致合理，但沒有跟年齡分布完全匹配（程式 ltc\_age\_check.py）。兩次調查的定義也和 16.47% 的失能定義不一定相同。
+**Age structure of disability.** The model's disability rate is calibrated only to the overall 16.47% at 65 and over; here it is checked against age-specific survey figures: the ROC year 102 (2013) National Health Interview Survey (self-reported difficulty with any ADL) gives 7.0% at 65-74, 21.6% at 75-84 and 44.2% at 85 and over (overall 15.7%); the 2010 National Long-Term Care Needs Survey gives 7.29% to 48.59%. The corresponding values of the model's current growth rate of 8% (h0=0.0095) are 4.8%, 19.4%, 39.3%; a growth rate of 10% gives 4.1%, 18.5%, 43.2%. Both estimate the oldest age group closely but underestimate 65-74 (survey 7.0%), so the current setting is roughly reasonable but does not match the age distribution exactly (program ltc\_age\_check.py). The definitions of disability in the two surveys are also not necessarily the same as that of the 16.47%.
 
-**沒有找到的資料。** 即期年金實際報價：富邦鑫安e生即期年金投保年齡上限 64 歲，沒有 65 歲的公開給付試算，所以年金價格（公平價加價）仍是假設。反推校準（用實際家庭資產分布反推 gamma）也沒有做。
+**Data not found.** Actual quotes for immediate annuities: Fubon's Xin An e-Sheng immediate annuity has an upper issue age of 64, with no public payout illustration for 65, so the annuity price (fair price plus loading) remains an assumption. Inverse calibration (backing out gamma from the actual distribution of household assets) was not done either.
 
-### 3.17 房產作為晚年流動性（示範性）
+### 3.17 Housing as late-life liquidity (illustrative)
 
-模型原本沒有房產。這一節加一個最簡單的版本：在 house\_age 歲年初把房產淨值 H（年收入倍數）一次轉成現金，代表縮小居住或以房養老，求解和模擬都納入。設定：精確求解、22 年樣本、股票平移到 5%、官方平均醫療、gamma=1，只看剩零策略（程式 housing\_test.py）。**H 與轉現年齡都是假設，我沒有找到臺灣按年齡的房產淨值官方統計。**
+The model originally had no housing. This section adds the simplest version: at the start of age house\_age, net housing equity H (multiple of annual income) is converted into cash all at once, representing downsizing or a reverse mortgage, and included in both the solve and the simulation. Setting: exact solve, 22-year sample, equity shifted to 5%, official average medical cost, gamma=1, looking only at the die-with-zero policy (program housing\_test.py). **H and the conversion age are both assumptions; I did not find official statistics on net housing equity by age in Taiwan.**
 
-| 房產 H（年收入倍數） | 轉現年齡 | 耗盡率 | 平均缺口 | 85 歲消費中位數 |
+| Housing H (multiple of annual income) | Conversion age | Depletion rate | Average shortfall | Median consumption at 85 |
 | --- | --- | --- | --- | --- |
-| 0（基準） | — | 61.9% | 0.56 | 0.25 |
+| 0 (baseline) | — | 61.9% | 0.56 | 0.25 |
 | 3 | 65 / 75 / 85 | 59.2% / 56.1% / 60.6% | 0.52 / 0.43 / 0.37 | 0.25 / 0.25 / 0.85 |
 | 6 | 65 / 75 / 85 | 56.5% / 50.3% / 59.5% | 0.49 / 0.33 / 0.30 | 0.25 / 0.55 / 1.25 |
 | 10 | 65 / 75 / 85 | 51.8% / 44.4% / 58.7% | 0.43 / 0.25 / 0.26 | 0.25 / 0.71 / 1.93 |
 
-**讀法。** 房產變現能減少缺口、抬高晚年消費；轉現得越晚，缺口大致越小（H=10 時 85 歲轉現的平均缺口 0.26 略高於 75 歲的 0.25）、晚年消費越高，但 85 歲才轉現時耗盡率幾乎沒降，因為耗盡率的定義是退休後任一年年初財富低於 0.05，轉現前已經計入。缺口和 85 歲消費才是更合適的比較指標。這個版本把房產當一次性現金，沒有居住效用、租金、房價波動、交易成本與還款，也沒有對 4% 法則同樣處理。
+**Reading.** Converting housing to cash reduces the shortfall and raises late-life consumption; the later the conversion, the smaller the shortfall roughly (at H=10 the average shortfall of 0.26 for conversion at 85 is slightly above the 0.25 for 75) and the higher the late-life consumption, but with conversion at 85 the depletion rate hardly falls, because the depletion rate is defined as wealth at the start of any year after retirement being below 0.05, which was already counted before the conversion. The shortfall and consumption at 85 are the more suitable comparison metrics. This version treats housing as one-off cash, without the utility of living there, rent, house-price volatility, transaction costs or repayments, and the 4% rule was not treated the same way.
 
-**配偶。** 配偶（聯合存活、遺屬年金、家庭規模經濟）需要改狀態空間，我沒有做；前面的結果都是單人。
+**Spouse.** A spouse (joint survival, survivor annuity, economies of scale in household size) requires changing the state space; I did not do it, and all results above are for a single person.
 
-### 3.18 用資料補假設：找到什麼、沒找到什麼
+### 3.18 Using data to replace assumptions: what was and was not found
 
-這一節逐項找資料來取代前面的假設數值。先說明證據品質：下表多數數字來自新聞、部落格或網路整理，我沒有讀到原始表格，只能當數量級參考；主計總處與衛福部的原始 PDF 有一份抓取失敗（連線被拒），另一輪子代理人讀到的只有目錄頁。
+This section looks item by item for data to replace the assumed values above. First, a note on the quality of evidence: most numbers in the table below come from news, blogs or web compilations; I did not read the original tables and they can serve only as orders of magnitude; one fetch of the original DGBAS and MOHW PDFs failed (connection refused), and another round of subagents read only the table-of-contents page.
 
-| 假設 | 找到的資料 | 對模型的意義 |
+| Assumption | Data found | Meaning for the model |
 | --- | --- | --- |
-| 房產淨值 H（示範用 3、6、10 倍年收入） | 主計總處家庭財富分配：2021 年平均家庭財富 1,638 萬、中位數 894 萬；房地產占家庭部門淨值約 30%（113 年底 29.96%、111 年底 32.11%，二手整理）。按戶長年齡的財富或房產：**沒找到** | 全體家庭房地產平均約 490 萬（我用 1,638 萬乘 30% 粗估），約等於模型工作期年收入 760,632 元的 6.4 倍，落在示範用的 6–10 倍之間；但 65 歲以上家庭沒有直接數字，且近半數高齡家庭落在最低所得組，所以 10 倍可能高估 |
-| 外看照護費用（現行 0.331 倍年收入） | 網路整理的雇用外籍家庭看護每月約 20,906 到 26,152 元（含法定開支，不含伙食），對應 0.33 到 0.41 倍年收入；住宿式機構月費平均：**沒找到**（只找到 115 年起住宿式服務補助每人每月最高 1.5 萬元） | 現行 0.331 是區間低端。把費用改成 0.413（每月 26,152 元）重跑，見下方 |
-| 即期年金價格 | 富邦即期年金投保年齡 18–64 歲（不適用 65 歲）；台灣人壽舊版吉享利即期年金 DM 範例：70 歲投保躉繳約 1,003 萬、每月給付 5 萬（每年約 6.0%，我自己換算，產品是否仍在售、是否含保證期不明）。**65 歲現行報價沒找到** | 沒有可用來校準加價率的數字，年金價格仍是假設，3.4 節的加價敏感度仍需保留 |
-| 失能年齡結構 | 民國 102 年調查 7.0%、21.6%、44.2%（第 3.16 節）；失智 65 歲以上盛行率 7.99%（112 年社區調查，約 35 萬人）；2010 年人口普查失能率 12.7%（舊）。失能者死亡率、平均失能年數：**沒找到** | 年齡結構大致合理；失能者死亡倒數（2 倍）仍無資料，繼續保留 1、2、3 倍的敏感度 |
-| 配偶 | 內政部統計：男性結婚時與配偶的年齡差從 26–30 歲的約 0.25 歲增加到 51 歲以上的約 6.61 歲（112–113 年）；內政部有 65 歲以上分性別的有偶與喪偶表，但我沒取得原始數值；2022 年老人狀況調查：約 1/3 長者獨居或僅與配偶同住，獨居 9.11% | 仍沒有建模配偶；資料的下一步是取得內政部婚姻狀況表並用它算聯合存活 |
+| Net housing equity H (3, 6, 10 times annual income used in the demonstration) | DGBAS household wealth distribution: in 2021 average household wealth NT$16.38 million, median NT$8.94 million; real estate is about 30% of household-sector net worth (29.96% at the end of 2024, 32.11% at the end of 2022; secondary compilation). Wealth or housing by age of the household head: **not found** | Average real estate of all households about NT$4.9 million (my rough estimate from 16.38 million times 30%), about 6.4 times the model's working-life annual income of NT$760,632, which falls within the 6-10 times of the demonstration; but there is no direct figure for households aged 65 and over, and nearly half of elderly households fall in the lowest income group, so 10 times may be overstated |
+| Cost of a hired foreign caregiver (current 0.331 times annual income) | Web compilation: hiring a foreign home caregiver costs about NT$20,906 to 26,152 a month (including statutory expenses, excluding meals), corresponding to 0.33 to 0.41 times annual income; average monthly fee of residential institutions: **not found** (only found that from 2026 the residential-service subsidy is at most NT$15,000 per person per month) | The current 0.331 is the low end of the range. The cost was changed to 0.413 (NT$26,152 a month) and rerun; see below |
+| Immediate annuity price | Fubon immediate annuity issue ages 18-64 (not applicable at 65); Taiwan Life's older "Ji Xiang Li" immediate annuity brochure example: age 70, single premium about NT$10.03 million, NT$50,000 a month (about 6.0% a year, my own conversion; whether the product is still on sale and whether it includes a guarantee period is unclear). **A current quote at 65 was not found** | There is no number usable to calibrate the loading rate; the annuity price remains an assumption, and the loading sensitivity in 3.4 must be kept |
+| Age structure of disability | ROC year 102 (2013) survey 7.0%, 21.6%, 44.2% (Section 3.16); dementia prevalence at 65 and over 7.99% (ROC year 112 community survey, about 350,000 people); 2010 census disability rate 12.7% (old). Mortality of the disabled and average disability years: **not found** | The age structure is roughly reasonable; the mortality hazard multiple of the disabled (2 times) still has no data, so the sensitivity of 1, 2, 3 times is kept |
+| Spouse | Ministry of the Interior statistics: the age gap between men and their spouses at marriage rises from about 0.25 years at ages 26-30 to about 6.61 years at 51 and over (ROC years 112-113); the Ministry has tables of married and widowed people aged 65 and over by sex, but I did not obtain the original values; 2022 survey of the elderly: about one third of the elderly live alone or only with a spouse, 9.11% live alone | The spouse is still not modeled; the next step for the data is to obtain the Ministry of the Interior's marital-status table and use it to compute joint survival |
 
-**用 0.413 重跑長照費用（ltc\_cost\_check.py）。** 22 年樣本、股票 5%、gamma=2、公平價年金、長照校準到 16.47%，單一模擬種子：
+**Rerun with an LTC cost of 0.413 (ltc\_cost\_check.py).** 22-year sample, equity 5%, gamma=2, fairly priced annuity, LTC calibrated to 16.47%, a single simulation seed:
 
-| 長照費用（倍年收入） | gamma=2 年金化 | 耗盡率 | 有缺口者占比 | 平均缺口 |
+| LTC cost (multiple of annual income) | gamma=2 annuitization | Depletion rate | Share with a shortfall | Average shortfall |
 | --- | --- | --- | --- | --- |
-| 0.160（官方自付） | 26% | 47.0% | 32.8% | 0.42 |
-| 0.331（現行外看） | 17% | 46.3% | 41.7% | 0.81 |
-| 0.413（每月 26,152 元） | 14% | 47.4% | 44.5% | 1.01 |
+| 0.160 (official out-of-pocket) | 26% | 47.0% | 32.8% | 0.42 |
+| 0.331 (current hired caregiver) | 17% | 46.3% | 41.7% | 0.81 |
+| 0.413 (NT$26,152 a month) | 14% | 47.4% | 44.5% | 1.01 |
 
-費用從 0.331 調到 0.413 時，年金化從 17% 降到 14%，平均缺口從 0.81 增加到 1.01，方向和前面一致。這組設定（醫療不加隨機衝擊、單一種子）與 3.8 的表不同，所以絕對數字不能與 3.8 直接對照。
+When the cost goes from 0.331 to 0.413, annuitization falls from 17% to 14% and the average shortfall rises from 0.81 to 1.01, in the same direction as above. This setting (medical cost without random shocks, a single seed) differs from the table in 3.8, so the absolute numbers cannot be compared directly with 3.8.
 
-**結論。** 這一輪找到的資料只能支持兩件事：房產 6–10 倍年收入在全體家庭的量級上不離譜；外看費用 0.33–0.41 的範圍。年金價格、失能者死亡倒數、按年齡的房產與財富、配偶的聯合存活都還是沒有資料，這些假設仍然是假設。
+**Conclusion.** The data found in this round support only two things: housing of 6-10 times annual income is not unreasonable in order of magnitude for all households; and a range of 0.33-0.41 for the cost of a hired caregiver. The annuity price, the mortality hazard of the disabled, housing and wealth by age, and joint survival of spouses still have no data, and these assumptions remain assumptions.
 
-### 3.19 委員會審查、補測與年金折現率修正
+### 3.19 Committee review, follow-up tests and the annuity discount-rate fix
 
-**修訂紀錄。** 這一節記錄委員會審查後對程式、結論的修正，下表先列出時間、內容與影響，細節在下面各段。
+**Revision log.** This section records the fixes to the programs and conclusions after the committee review; the table below first lists the date, content and impact, with details in the paragraphs that follow.
 
-| 日期 | 修正 | 影響 |
+| Date | Fix | Impact |
 | --- | --- | --- |
-| 2026-11-26 | 年金定價折現率：原本誤用預設 1%，改用樣本債券平均報酬 | 年金化比例全部重算 |
-| 2026-11-27 | 年金化比例平均：原本連 65 歲前已死者一起平均，改只算 65 歲仍存活者 | 年金化比例原本偏低，已重算 |
-| 2026-11-30 | 長照年金公平價：原本用健康者死亡率，改用 65 歲全健康同期群的實際存活（價格因子 21.52 降為 20.20） | 長照章節年金化比例變高；「年金化隨失能死亡倒數升高而下降」反轉（第 3.9 節） |
-| 2026-11-30 | 遺產效用折現少折一期（bq\_u） | 只影響 early\_giving.py 與 check\_code\_issues.py 讀取的診斷量，策略不變 |
-| 2026-12-01 | 新增設定穩健性與補測（第 3.20–3.22 節）；全域敏感度的 C1 降級為模型內一致性（第 3.14 節） | 耗盡率結論需連同報酬水準與缺口價值讀 |
+| 2026-11-26 | Annuity pricing discount rate: the default 1% was wrongly used; changed to the sample mean bond return | All annuitization shares recomputed |
+| 2026-11-27 | Averaging of the annuitization share: those who died before 65 were averaged in; changed to count only those alive at 65 | Annuitization shares were too low and have been recomputed |
+| 2026-11-30 | Fair price of the LTC annuity: healthy-person mortality was used; changed to the actual survival of the cohort fully healthy at 65 (price factor 21.52 reduced to 20.20) | Annuitization shares in the LTC sections rise; the conclusion "annuitization falls as the disabled's mortality multiple rises" reverses (Section 3.9) |
+| 2026-11-30 | Bequest utility discounted one period too few (bq\_u) | Affects only diagnostic quantities read by early\_giving.py and check\_code\_issues.py; the policy is unchanged |
+| 2026-12-01 | Added configuration robustness and follow-up tests (Sections 3.20-3.22); C1 of the global sensitivity downgraded to internal consistency (Section 3.14) | The depletion-rate conclusion must be read together with the return level and the value of shortfall |
 
-報告寫完 3.1–3.18 之後，我請五位委員（現實檢驗者、財務分析師、投資研究員、代碼審查員、軟體架構師）分別找系統漏洞。他們是 AI 代理人，意見是推理加部分讀程式，不是人類專家審查；下面只列我自己驗證過或重跑過的項目。
+After writing Sections 3.1-3.18, I asked five committee members (a reality checker, a financial analyst, an investment researcher, a code reviewer and a software architect) to look for flaws in the system. They are AI agents, and their opinions are reasoning plus partial reading of the code, not review by human experts; below I list only the items I verified or reran myself.
 
-**確認的 bug：年金定價折現率。** annuity\_factor 原本一律用 Params.mu\_b（預設 1%）當折現率，沒有跟歷史樣本的債券報酬一致。22 年樣本債券平均只有約 0.085%，年金被當成便宜；54 年樣本 1.62%，年金被當成貴。修正（有歷史報酬時用樣本債券平均）後，依賴年金化比例的節（3.3、3.4、3.7、3.8、3.9、3.12、3.14 的 C3、3.16、3.18）已全部用修正後程式重跑並更新。股票 5%、年金公平價、晚年享受下限 0.3：
+**Confirmed bug: annuity pricing discount rate.** annuity\_factor always used Params.mu\_b (default 1%) as the discount rate, inconsistent with the bond returns of the historical sample. In the 22-year sample the mean bond return is only about 0.085%, so the annuity was treated as cheap; in the 54-year sample it is 1.62%, so the annuity was treated as expensive. After the fix (use the sample mean bond return when historical returns are given), the sections that depend on the annuitization share (3.3, 3.4, 3.7, 3.8, 3.9, 3.12, C3 of 3.14, 3.16, 3.18) have all been rerun and updated with the fixed program. Equity 5%, fairly priced annuity, late-life enjoyment floor 0.3:
 
-| 樣本 | 修正前 gamma 1／2／4 | 修正後 gamma 1／2／4 |
+| Sample | gamma 1 / 2 / 4 before the fix | gamma 1 / 2 / 4 after the fix |
 | --- | --- | --- |
-| 22 年 | 7／43／67% | 1／28／60% |
-| 31 年 | 8／47／67% | 16／52／71% |
-| 54 年 | 11／51／71% | 27／63／75% |
+| 22 years | 7 / 43 / 67% | 1 / 28 / 60% |
+| 31 years | 8 / 47 / 67% | 16 / 52 / 71% |
+| 54 years | 11 / 51 / 71% | 27 / 63 / 75% |
 
-不受影響的結果：不買年金的耗盡率、福利差、缺口、數值驗證、房產實驗。這個修正順便說明：年金化比例對價格的設定很敏感，報告中任何年金化比例都應視為「在所用價格與報酬樣本下」的結果。
+Results not affected: the depletion rate without annuities, the welfare gap, the shortfall, the numerical validation, and the housing experiment. This fix also shows that the annuitization share is very sensitive to the price setting; any annuitization share in the report should be read as a result "under the price and return sample used".
 
-**確認的 bug（第二個）：年金化比例的平均包含 65 歲前已死者。** simulate\_ann 與 simulate\_ltc 回傳的 alpha（與年金年領額 g）原本是全部 20000 條路徑的陣列，65 歲前已死亡者的 alpha 是 0 卻也被平均進去，所以所有年金化比例都低估約 12%（65 歲存活率 88.2%；gamma=2 是 27.7% 對 31.5%（review\_checks.py，含官方醫療；下方 22 年的數字來自無醫療的 long\_sample 輸出，設定不同））。修正後只含 65 歲仍存活者（另回傳 alive65 遮罩）。所有年金化比例的節都用修正後的程式再重跑並更新。股票 5%、年金公平價、晚年享受下限 0.3，gamma 1／2／4：22 年 1／28／60% → 2／31／68%；31 年 16／52／71% → 19／59／81%；54 年 27／63／75% → 31／72／85%。3.14 的 C3 由 59%（89/150）變成 63%（95/150），三個模擬種子都一樣，其他四項結論的成立比例不變。方向和主要結論沒有改變，只是所有年金化比例的數字變高。
+**Confirmed bug (second): the average annuitization share included those who died before 65.** The alpha (and annual annuity payment g) returned by simulate\_ann and simulate\_ltc was an array over all 20,000 paths; the alpha of those who died before 65 is 0 and was averaged in anyway, so all annuitization shares were understated by about 12% (survival to 65 is 88.2%; for gamma=2 it is 27.7% vs 31.5% (review\_checks.py, with official medical cost; the 22-year numbers below come from the no-medical long\_sample output, a different setting)). After the fix only those alive at 65 are included (an alive65 mask is also returned). All sections with annuitization shares were rerun with the fixed program and updated. Equity 5%, fairly priced annuity, late-life enjoyment floor 0.3, gamma 1 / 2 / 4: 22 years 1 / 28 / 60% → 2 / 31 / 68%; 31 years 16 / 52 / 71% → 19 / 59 / 81%; 54 years 27 / 63 / 75% → 31 / 72 / 85%. C3 of 3.14 changes from 59% (89/150) to 63% (95/150), the same for all three simulation seeds, and the shares of the other four conclusions are unchanged. The direction and main conclusions did not change; only all the annuitization numbers rise.
 
-**確認的 bug（第三個）：長照情境的年金公平價用健康者死亡率。** die\_with\_zero\_ltc.py 的 LTCPolicy 原本直接用 annuity\_factor（健康者存活）算價格因子 F，但 65 歲同期群有人失能、失能者死亡率較高，實際公平價較低。實測（check\_code\_issues.py，22 年樣本、ltc\_h0=0.0095）：原 F=21.52、同期群 F=20.20，原寫法高估 6.5%。修正後（改用 annuity\_factor\_ltc）重跑 ltc\_rerun.py、ltc\_mort\_sens.py、ltc\_cost\_check.py，長照章的年金化比例變高：gamma=2、官方自付 22 年 16% → 26%、54 年 53% → 71%，外看全額 8% → 17%、32% → 52%；“年金化隨失能者死亡危險倍數升高而下降”的結論反轉（現在是略升）。不買年金的耗盡率、福利差、缺口、第 3.8 節的耗盡率與狀況表、其它章節不受影響。第 3.18 節的長照費用表同步更新。額外實測（同一腳本）：年金給付上限 2.0、財富格點上限 80、消費格 nC 60→180 都可忽略（V(w0) 變動約 0.03%）。
+**Confirmed bug (third): the fair price of the annuity in the LTC scenario used healthy-person mortality.** LTCPolicy in die\_with\_zero\_ltc.py originally used annuity\_factor (healthy survival) directly to compute the price factor F, but in the cohort at 65 some become disabled and the disabled have higher mortality, so the actual fair price is lower. Measured (check\_code\_issues.py, 22-year sample, ltc\_h0=0.0095): the original F=21.52, the cohort F=20.20, so the original formulation overstated it by 6.5%. After the fix (using annuity\_factor\_ltc), ltc\_rerun.py, ltc\_mort\_sens.py and ltc\_cost\_check.py were rerun and the annuitization shares in the LTC chapter rise: gamma=2, official out-of-pocket, 22 years 16% → 26%, 54 years 53% → 71%; hired caregiver at full cost 8% → 17%, 32% → 52%; the conclusion that "annuitization falls as the disabled's mortality-hazard multiple rises" reverses (it is now slightly rising). The depletion rate without annuities, the welfare gap, the shortfall, the depletion-rate and status table of Section 3.8, and other chapters are not affected. The LTC-cost table in Section 3.18 was updated at the same time. Additional measurement (same script): the annuity payment cap of 2.0, the wealth-grid cap of 80, and the consumption grid nC 60→180 are all negligible (V(w0) changes by about 0.03%).
 
-**補測一：基準策略、中性效用與耗盡率分母（baseline\_check.py）。** 22 年、股票 5%、官方平均醫療、無年金化、單一模擬種子。「效用差」= 基準策略每年消費需要乘上多少，一生效用才追上剩零（等價年消費百分比，不含遺產效用，因為 b=0）。固定規則在同一效用下對提領率 2%–8%、股票比重 40%–100% 格點最佳化；攤提式 = 年金 + 現有財富 ÷ (95−年齡)。
+**Follow-up test 1: benchmark strategies, neutral utility and the depletion-rate denominator (baseline\_check.py).** 22 years, equity 5%, official average medical cost, no annuitization, a single simulation seed. "Utility gap" = the factor by which the benchmark strategy's annual consumption must be multiplied for lifetime utility to catch up with die-with-zero (equivalent annual consumption percentage, excluding bequest utility since b=0). Fixed rules are optimized under the same utility on a grid of withdrawal rates 2%-8% and equity shares 40%-100%; amortization = annuity + current wealth ÷ (95 − age).
 
-| 變體 | 基準 | 效用差 | 耗盡率（世代／65 歲存活者） | 有缺口者 | 平均遺產 |
+| Variant | Benchmark | Utility gap | Depletion rate (cohort / survivors to 65) | Share with a shortfall | Average bequest |
 | --- | --- | --- | --- | --- | --- |
-| A 基準（gamma=1，含享受權重與記憶紅利） | 剩零 DP | — | 62.0%／70.3% | 62.0% | 1.45 |
-| A | 4% 法則 | +8.1% | 36.7%／41.6% | 36.9% | 4.91 |
-| A | 最佳固定規則（提領 8%、股 100%） | +4.6% | 61.6%／69.8% | 61.6% | 7.13 |
-| A | 最佳攤提式（股 100%） | +5.4% | 26.5%／30.1% | 27.1% | 8.43 |
-| B 中性效用（享受權重=1、記憶紅利=0） | 剩零 DP | — | 40.1%／45.5% | 40.2% | 4.54 |
-| B | 4% 法則 | +8.9% | 36.7%／41.6% | 36.9% | 4.91 |
-| B | 最佳固定規則（提領 6%、股 100%） | +5.2% | 51.1%／58.0% | 51.2% | 11.28 |
-| B | 最佳攤提式（股 100%） | +3.7% | 26.5%／30.1% | 27.1% | 8.43 |
-| C gamma=2 | 剩零 DP | — | 42.1%／47.7% | 42.1% | 2.43 |
-| C | 4% 法則 | +5.6% | 36.7%／41.6% | 36.9% | 4.91 |
-| C | 最佳固定規則（提領 5%、股 80%） | +4.8% | 44.4%／50.3% | 44.5% | 7.33 |
-| C | 最佳攤提式（股 100%） | +4.4% | 26.5%／30.1% | 27.1% | 8.43 |
+| A baseline (gamma=1, with enjoyment weights and memory dividend) | Die-with-zero DP | — | 62.0% / 70.3% | 62.0% | 1.45 |
+| A | 4% rule | +8.1% | 36.7% / 41.6% | 36.9% | 4.91 |
+| A | Best fixed rule (withdrawal 8%, equity 100%) | +4.6% | 61.6% / 69.8% | 61.6% | 7.13 |
+| A | Best amortization (equity 100%) | +5.4% | 26.5% / 30.1% | 27.1% | 8.43 |
+| B neutral utility (enjoyment weight=1, memory dividend=0) | Die-with-zero DP | — | 40.1% / 45.5% | 40.2% | 4.54 |
+| B | 4% rule | +8.9% | 36.7% / 41.6% | 36.9% | 4.91 |
+| B | Best fixed rule (withdrawal 6%, equity 100%) | +5.2% | 51.1% / 58.0% | 51.2% | 11.28 |
+| B | Best amortization (equity 100%) | +3.7% | 26.5% / 30.1% | 27.1% | 8.43 |
+| C gamma=2 | Die-with-zero DP | — | 42.1% / 47.7% | 42.1% | 2.43 |
+| C | 4% rule | +5.6% | 36.7% / 41.6% | 36.9% | 4.91 |
+| C | Best fixed rule (withdrawal 5%, equity 80%) | +4.8% | 44.4% / 50.3% | 44.5% | 7.33 |
+| C | Best amortization (equity 100%) | +4.4% | 26.5% / 30.1% | 27.1% | 8.43 |
 
-**讀法。** (1) 剩零的一生效用優勢仍在，但對同一效用下最佳化的規則只有約 3.7%–5.4% 的年消費，對 4% 法則為 5.6%–8.9%；前面的「福利差」數字不該拿來下結論說「大幅優於」。(2) 拿掉享受權重與記憶紅利的中性效用下，剩零耗盡率從 62.0% 降到 40.1%，和 4% 法則的 36.7% 接近，所以前面「剩零耗盡率遠高於 4% 法則」大半是我設的享受權重（越老越不值錢）的產物。(3) 耗盡率以 65 歲存活者為分母時比以出生世代為分母高約 4–8 個百分點，前面報告用的是世代分母。(4) 缺口：在原享受權重下剩零有缺口者 62.0%、平均缺口 0.56，4% 法則是 36.9%、0.29，代價是剩零少留遺產（平均 1.45 對 4.91）。(5) 攤提式規則的缺口最少（27.1%），一生效用只比剩零低 3.7%–5.4%，是較強的基準。限制：用格點找「最佳」規則，變體 A 的最佳提領率落在格點邊界 8%，可能還有更好的；單一種子；基準規則與 DP 同樣用 22 年報酬（樣本內）。
+**Reading.** (1) The lifetime-utility advantage of die-with-zero remains, but against rules optimized under the same utility it is only about 3.7%-5.4% of annual consumption, and 5.6%-8.9% against the 4% rule; the "welfare gap" numbers above should not be used to conclude "far better". (2) Under the neutral utility with the enjoyment weights and memory dividend removed, the die-with-zero depletion rate falls from 62.0% to 40.1%, close to the 4% rule's 36.7%, so most of the earlier "die-with-zero depletion rate far above the 4% rule" is a product of the enjoyment weights I set (the older, the less valuable). (3) With survivors to 65 as the denominator the depletion rate is about 4-8 percentage points higher than with the birth cohort as denominator; the earlier report used the cohort denominator. (4) Shortfall: under the original enjoyment weights die-with-zero has 62.0% with a shortfall and an average shortfall of 0.56, the 4% rule 36.9% and 0.29, the price being less bequest left by die-with-zero (average 1.45 vs 4.91). (5) The amortization rule has the fewest shortfalls (27.1%) and its lifetime utility is only 3.7%-5.4% below die-with-zero, making it a stronger benchmark. Limitations: the "best" rule is found on a grid, and in variant A the best withdrawal rate falls on the grid boundary of 8%, so a better one may exist; a single seed; the benchmark rules and the DP both use the 22-year returns (in-sample).
 
-**補測二：缺口指標的 4% 法則對照。** 3.15 原本只報剩零，這裡補上（見上表 A 組）：4% 法則有缺口者 36.9%，約是剩零（62.0%）的一半。所以 3.15 的「62%–72%」要和這個基準一起讀。
+**Follow-up test 2: the 4% rule as a comparison for the shortfall metric.** Section 3.15 originally reported only die-with-zero; it is added here (see group A of the table above): the share of the 4% rule with a shortfall is 36.9%, about half that of die-with-zero (62.0%). So the "62%-72%" in 3.15 must be read together with this benchmark.
 
-**委員提出的疑似問題的核對結果（review\_checks.py 與程式碼閱讀）：**
+**Results of checking the suspected problems raised by the committee (review\_checks.py and reading of the code):**
 
-- 耗盡率在 α=1 買年金當年就計為耗盡：已核對，屬實但影響小。α≥0.95 者在 gamma=4 只占 2.2%（gamma=1、2 為 0%），這群人的耗盡率 85.8% 對其餘約 45%，整體耗盡率約被推高 1 個百分點；沒有改程式，年金組的耗盡率讀作偏高的上限。
-- simulate\_ltc 每年多抽一個隨機數 u\_dis：確認屬實，影響小。長照模型內的剩零 DP 與 4% 法則仍共用同一組隨機數（配對不受影響），只有「長照 vs 無長照」的跨模型比較不是同一批路徑，差異屬模擬雜訊（約 0.3 個百分點），沒有改程式。
-- 年金化比例的平均沒有排除 65 歲前已死者：確認並已修正（見上面的第二個 bug）。
-- 遺產效用折現差一年（bq\_u 少折一期，約 2%）只有 early\_giving.py 使用，不影響策略，已修正並重跑 early\_giving.py（表中「福利增加」只在第 4 位小數變動（最大約千分之一），結論不變）；solve 與 simulate 的贈與、房產轉現順序不同，但目前贈與窗口（父母 58–67 歲）與房產年齡（75 歲）沒有重疊，沒有影響。贈與與房產轉現的順序沒改，將來若改房產年齡要先改順序。
-- 4% 基準不含房產現金：屬實，但 housing\_test.py 只報 DP 在有／無房產下的比較，沒有拿 4% 法則比，所以沒有影響；將來要比較時，4% 規則要把 75 歲的房產現金納入提領基準。
-- 負效用情況下（gamma>1、消費低）享受折扣乘在負數上反而加分：核對後不是問題。效用位移 A 在每一年對所有狀態都是同一個常數（死亡是外生的），不改變最佳消費的 argmax；把 A 調到所有消費的效用都為正（gamma=2 為 3.5、gamma=4 為 21.5），剩零耗盡率、4% 法則耗盡率、平均遺產、年金化比例逐位數完全相同。
-- JST 平移後毛報酬是否為負：沒有，所有樣本平移到 5% 後最小毛報酬都大於 0（日本 0.07、17 國 1900–2020 的 0.08）。合併樣本僅一次抽樣：確認有影響。對 17 國 1950–2020 與 1900–2020 各換 4 個抽樣種子（平移到 5%），剩零耗盡率 48%–52%、4% 法則 14%–21%、福利差 +2.9 到 +3.4、gamma=2 年金化 51%–83%。耗盡率與福利差的方向不變、波動小；年金化比例波動大，第 3.16 節的單一抽樣數字只能當作區間的一點。
-- 全域敏感度的參數範圍是假設（已用種子 100、101、102 各跑 150 個樣本（年金折現率修正後），五項結論成立比例幾乎相同：C1 100%、C2 22%、C3 63%、C4 15%／17%／17%、C5 31%，各參數 Spearman 相關相差不超過 0.06；但這只檢查模擬抽樣的雜訊，沒有檢查參數範圍與取樣點（拉丁超立方的 150 點固定）的影響）；未進行多重比較修正。
-- 程式已用 git 管理（只有本機倉庫），舊 .bak 備份移到 archive/；報告數字仍是人工轉寫，但有對帳腳本（README.md）。一鍵重跑 run\_all.py 與「章節→腳本→輸出」對照表見 REPRODUCE.md，已實測 gap\_metric.py、geo\_block.py、annuity\_stress.py、safety\_net.py、sens\_global\_ce.py、baseline\_check.py 的重跑輸出與現行輸出檔逐行相同，其餘腳本尚未逐一重跑驗證；multiseed.py、sens\_global\_seed.py、tw\_age\_table.py、build\_twse\_csv.py 需要手動改設定或外部原始檔，無法一鍵重現；有些舊輸出檔比後來改過的程式舊（受年金折現率修正影響的都已重跑，其餘從後續重跑與新定為回歸檢查的比對看一致）。
+- Depletion is counted in the very year an annuity is bought with α=1: checked, true but with a small effect. Those with α≥0.95 are only 2.2% at gamma=4 (0% at gamma=1 and 2); the depletion rate of this group is 85.8% against about 45% for the rest, raising the overall depletion rate by about 1 percentage point; the program was not changed, and the depletion rate of annuity groups should be read as a high upper bound.
+- simulate\_ltc draws one extra random number u\_dis each year: confirmed, with a small effect. Within the LTC model, the die-with-zero DP and the 4% rule still share the same random numbers (the pairing is unaffected); only the cross-model comparison "LTC vs no LTC" is not on the same paths, and the difference is simulation noise (about 0.3 percentage points); the program was not changed.
+- The annuitization average did not exclude those who died before 65: confirmed and fixed (see the second bug above).
+- The bequest utility was discounted one year too few (bq\_u one period short, about 2%), used only by early\_giving.py and not affecting the policy; fixed and early\_giving.py rerun (the "welfare gain" in the table changes only in the fourth decimal place (at most about one thousandth), and the conclusion is unchanged); the order of gifts and housing conversion differs between solve and simulate, but the current gift window (parents 58-67) and housing age (75) do not overlap, so there is no effect. The order of gifts and housing conversion was not changed; if the housing age is changed in future, the order must be changed first.
+- The 4% benchmark does not include housing cash: true, but housing\_test.py only reports the DP with and without housing and does not compare with the 4% rule, so there is no effect; in a future comparison, the 4% rule must include the housing cash at 75 in its withdrawal base.
+- With negative utility (gamma>1, low consumption) the enjoyment discount multiplied on a negative number adds instead: checked and it is not a problem. The utility shift A is the same constant in every year for all states (death is exogenous) and does not change the argmax of optimal consumption; when A is raised so that the utility of all consumption is positive (3.5 for gamma=2, 21.5 for gamma=4), the die-with-zero depletion rate, 4% rule depletion rate, average bequest and annuitization share are identical to the last digit.
+- Whether the gross return is negative after the JST shift: it is not; the minimum gross return of every sample after shifting to 5% is above 0 (Japan 0.07, 17 countries 1900-2020 0.08). The pooled sample has only one draw: confirmed to matter. For the 17-country samples 1950-2020 and 1900-2020 with 4 different sampling seeds each (shifted to 5%), the die-with-zero depletion rate is 48%-52%, the 4% rule 14%-21%, the welfare gap +2.9 to +3.4, and gamma=2 annuitization 51%-83%. The direction of the depletion rate and welfare gap is unchanged and the fluctuation is small; the annuitization share fluctuates a lot, and the single-draw numbers in Section 3.16 can only be taken as one point in a range.
+- The parameter ranges of the global sensitivity are assumptions (150 draws were run with each of the seeds 100, 101, 102 (after the annuity discount-rate fix), and the shares in which the five conclusions hold are almost the same: C1 100%, C2 22%, C3 63%, C4 15% / 17% / 17%, C5 31%, with Spearman correlations of the parameters differing by no more than 0.06; but this checks only the noise of the simulation draws, not the effect of the parameter ranges and sampling points (the 150 points of the Latin hypercube are fixed)); no multiple-comparison correction was made.
+- The programs are now managed with git (local repository only), and old .bak backups were moved to archive/; report numbers are still transcribed by hand, but there are reconciliation scripts (README.md). The one-step rerun run\_all.py and the "chapter → script → output" table are in REPRODUCE.md; the reruns of gap\_metric.py, geo\_block.py, annuity\_stress.py, safety\_net.py, sens\_global\_ce.py and baseline\_check.py were measured to be line-by-line identical to the current output files, and the other scripts have not been rerun and verified one by one; multiseed.py, sens\_global\_seed.py, tw\_age\_table.py and build\_twse\_csv.py need manual changes of settings or external raw files and cannot be reproduced in one step; some old output files are older than the later-changed programs (all those affected by the annuity discount-rate fix have been rerun, and the rest are consistent as seen from later reruns and the comparison newly designated as a regression check).
 
-### 3.20 報酬設定穩健性與 Merton 對照補測（geo\_block.py、merton\_diag.py）
+### 3.20 Robustness of the return settings and the Merton comparison follow-up (geo\_block.py, merton\_diag.py)
 
-這一節回應委員會提出的兩個疑慮：報告的「股票平移到 5%」只鎖算術平均，幾何報酬其實低很多；以及模擬路徑假設每年獨立。設定：精確求解、無醫療、種子 100 與 101 平均。**注意：本節基準是無醫療，報告主要結果用官方平均醫療，所以絕對數字不能和前面各節直接比，只看方向與相對大小。**
+This section responds to two concerns raised by the committee: the report's "equity shifted to 5%" only locks the arithmetic mean while the geometric return is in fact much lower; and the simulated paths assume independence across years. Setting: exact solve, no medical cost, average of seeds 100 and 101. **Note: the baseline of this section is no medical cost, while the report's main results use official average medical cost, so the absolute numbers cannot be compared directly with the sections above; look only at direction and relative size.**
 
-**A. 鎖幾何平均。** 把股票簡單報酬加一個常數，使幾何平均等於指定值（對照組是原本鎖算術平均 5%）。剩零耗盡率、4% 法則與福利差用 gamma=1、年金替代率 0.30；年金化欄 gamma 為 1、2、4。
+**A. Locking the geometric mean.** A constant is added to the simple equity return so that the geometric mean equals the specified value (the control is the original lock of the arithmetic mean at 5%). The die-with-zero depletion rate, the 4% rule and the welfare gap use gamma=1 and annuity replacement rate 0.30; the annuitization column has gamma 1, 2, 4.
 
-| 平移方式 | 樣本 | 算術平均 | 標準差 | 幾何平均 | 剩零耗盡率 | 4% 法則耗盡率 | 福利差 | 年金化 gamma=1／2／4 |
+| Shift method | Sample | Arithmetic mean | Standard deviation | Geometric mean | Die-with-zero depletion rate | 4% rule depletion rate | Welfare gap | Annuitization gamma=1 / 2 / 4 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 鎖算術 5%（原本） | 22 年 | 5.00% | 24.3% | 1.99% | 51.4% | 19.9% | +3.50 | — |
-| 鎖算術 5%（原本） | 54 年 | 5.00% | 40.1% | -3.35% | 62.4% | 31.6% | +3.12 | — |
-| 鎖幾何 3% | 22 年 | 5.98% | 24.3% | 3.00% | 41.6% | 16.6% | +4.17 | 1%／26%／63% |
-| 鎖幾何 5% | 22 年 | 7.92% | 24.3% | 5.00% | 22.8% | 10.9% | +6.25 | 1%／15%／54% |
-| 鎖幾何 3% | 54 年 | 10.70% | 40.1% | 3.00% | 27.1% | 17.1% | +6.54 | 16%／49%／74% |
-| 鎖幾何 5% | 54 年 | 12.52% | 40.1% | 5.00% | 17.0% | 13.3% | +8.65 | 13%／42%／69% |
+| Lock arithmetic 5% (original) | 22 years | 5.00% | 24.3% | 1.99% | 51.4% | 19.9% | +3.50 | — |
+| Lock arithmetic 5% (original) | 54 years | 5.00% | 40.1% | -3.35% | 62.4% | 31.6% | +3.12 | — |
+| Lock geometric 3% | 22 years | 5.98% | 24.3% | 3.00% | 41.6% | 16.6% | +4.17 | 1% / 26% / 63% |
+| Lock geometric 5% | 22 years | 7.92% | 24.3% | 5.00% | 22.8% | 10.9% | +6.25 | 1% / 15% / 54% |
+| Lock geometric 3% | 54 years | 10.70% | 40.1% | 3.00% | 27.1% | 17.1% | +6.54 | 16% / 49% / 74% |
+| Lock geometric 5% | 54 years | 12.52% | 40.1% | 5.00% | 17.0% | 13.3% | +8.65 | 13% / 42% / 69% |
 
-讀法：(1) 報告原本的「股票 5%」在 22 年樣本的幾何報酬只有 1.99%，在 54 年樣本是 -3.35%（標準差大，算術與幾何差很多），所以它不是中性水準，而是偏悲觀的設定；前面各節的剩零耗盡率（約 51%–73%）有一部分來自這個設定。(2) 改鎖幾何 3%–5% 後，22 年樣本剩零耗盡率降到 41.6% 與 22.8%，54 年樣本降到 27.1% 與 17.0%；4% 法則也同步下降，剩零一生福利高於 4% 法則的結論在四組都維持（福利差皆為正）。(3) gamma=2 的年金化比例在 22 年樣本由第 3.3 節的 31% 降到 26% 與 15%，54 年樣本由 72% 降到 49% 與 42%；股票報酬越高，年金越不划算，方向合理。(4) 這些只是改變報酬水準的敏感度，沒有哪一個水準是「正確」的；臺灣股票的長期幾何報酬沒有可靠樣本外估計。
+Reading: (1) The report's original "equity 5%" has a geometric return of only 1.99% in the 22-year sample and -3.35% in the 54-year sample (the standard deviation is large, so arithmetic and geometric means differ greatly), so it is not a neutral level but a pessimistic setting; part of the die-with-zero depletion rates in the sections above (about 51%-73%) comes from this setting. (2) After switching to a geometric lock of 3%-5%, the die-with-zero depletion rate in the 22-year sample falls to 41.6% and 22.8%, and in the 54-year sample to 27.1% and 17.0%; the 4% rule also falls, and the conclusion that die-with-zero lifetime welfare is higher than the 4% rule holds in all four groups (all welfare gaps positive). (3) The gamma=2 annuitization share in the 22-year sample falls from the 31% of Section 3.3 to 26% and 15%, and in the 54-year sample from 72% to 49% and 42%; the higher the equity return, the less attractive the annuity, a reasonable direction. (4) These are only sensitivities to the return level, and no level is "correct"; there is no reliable out-of-sample estimate of the long-run geometric return of Taiwan equities.
 
-**B. 區塊自助法（序列相關）。** 求解仍假設每年獨立，只把模擬路徑換成平穩自助法，平均區塊長 L；L=1 等於原本的獨立抽樣。股票平移到算術 5%。
+**B. Block bootstrap (serial correlation).** The solve still assumes independence across years, and only the simulated paths are replaced with a stationary bootstrap with mean block length L; L=1 equals the original independent draws. Equity shifted to an arithmetic 5%.
 
-| 樣本 | L | 剩零耗盡率 | 4% 法則耗盡率 | 福利差 |
+| Sample | L | Die-with-zero depletion rate | 4% rule depletion rate | Welfare gap |
 | --- | --- | --- | --- | --- |
-| 22 年 | 1 | 51.4% | 19.9% | +3.50 |
-| 22 年 | 3 | 53.5% | 15.7% | +2.65 |
-| 22 年 | 5 | 54.2% | 14.4% | +2.48 |
-| 54 年 | 1 | 62.4% | 31.6% | +3.12 |
-| 54 年 | 3 | 63.0% | 31.9% | +2.92 |
-| 54 年 | 5 | 63.6% | 32.0% | +2.85 |
+| 22 years | 1 | 51.4% | 19.9% | +3.50 |
+| 22 years | 3 | 53.5% | 15.7% | +2.65 |
+| 22 years | 5 | 54.2% | 14.4% | +2.48 |
+| 54 years | 1 | 62.4% | 31.6% | +3.12 |
+| 54 years | 3 | 63.0% | 31.9% | +2.92 |
+| 54 years | 5 | 63.6% | 32.0% | +2.85 |
 
-讀法：加入序列相關後，22 年樣本剩零耗盡率小幅上升、4% 法則耗盡率反而下降，福利差縮小但仍為正；54 年樣本幾乎不變。限制：策略仍是在獨立假設下求出的，沒有針對連續低報酬調整，所以這裡量到的是「模型假設錯了」的代價，不是考慮序列相關後的最佳策略。
+Reading: after adding serial correlation, in the 22-year sample the die-with-zero depletion rate rises slightly while the 4% rule depletion rate instead falls, and the welfare gap shrinks but stays positive; the 54-year sample is almost unchanged. Limitation: the strategies are still solved under the independence assumption and are not adjusted for consecutive low returns, so what is measured here is the cost of "the model assumption being wrong", not the optimal strategy once serial correlation is considered.
 
-**C. Merton 股票比重差距的診斷（merton\_diag.py）。** 第 3.13 節 B 的股票比重差距（DP 0.85、解析值 0.96），我原本推測來自求解器每期只用 3,000 組報酬抽樣。這次在同一個無收入、無死亡、無醫療的 gamma=2 設定下改變抽樣組數與股票比重格點數：
+**C. Diagnosis of the equity-share gap versus Merton (merton\_diag.py).** The equity-share gap in Section 3.13 B (DP 0.85, analytic 0.96) I originally guessed to come from the solver using only 3,000 return draws per period. This time, in the same no-income, no-mortality, no-medical gamma=2 setting, the number of draws and the number of equity-share grid points were varied:
 
-| 求解抽樣 | 股票比重格點 | DP 51 歲股票比重 | DP 57 歲股票比重 | 解析值 |
+| Solve draws | Equity-share grid points | DP equity share at 51 | DP equity share at 57 | Analytic |
 | --- | --- | --- | --- | --- |
 | 3,000 | 21 | 0.850 | 0.850 | 0.96 |
 | 3,000 | 101 | 0.850 | 0.850 | 0.96 |
 | 20,000 | 21 | 0.950 | 0.950 | 0.96 |
 | 20,000 | 101 | 0.970 | 0.970 | 0.96 |
 
-讀法：加密股票比重格點在 3,000 組抽樣下沒有改變結果（0.850），抽樣組數增加到 20,000 組後差距消失（0.950–0.970 對 0.96），所以股票比重的差距主要是求解抽樣誤差，之前的推測得到支持；歷史報酬精確求解（所有歷史年份等權）不受這個誤差影響。限制：(1) 這次只看股票比重，消費財富比的 -2.6%、-1.6%、-0.6% 沒有重新量；(2) 第五組（更密的財富與消費格點）因記憶體不足沒有跑完；(3) 診斷程式另外印出的「同一抽樣的最佳比重」欄全為 0.000，原因是程式對 gamma>1 用了錯的極值方向（應取 E\[R^(1-gamma)\]/(1-gamma) 的最大值），已修正；改用另一支小程式 merton\_same\_sample.py 單獨算這一欄：同一組抽樣下的單期最佳股票比重，3,000 組為 0.853、20,000 組為 0.970，和上表 DP 的 0.850 與 0.970 幾乎一致，亦即 DP 找到的就是那組抽樣的最佳值，差距來自抽樣誤差。每個設定仍只有一個求解種子（solve\_seed=0），修正後的 merton\_diag.py 未重跑完整版（最密格點的第五組會占用數 GB 到 19 GiB 記憶體，已從腳本拿掉）。
+Reading: refining the equity-share grid does not change the result at 3,000 draws (0.850), and the gap disappears when the draws are increased to 20,000 (0.950-0.970 vs 0.96), so the equity-share gap is mainly solver sampling error and the earlier guess is supported; the exact solve with historical returns (all historical years equally weighted) is unaffected by this error. Limitations: (1) This time only the equity share was examined; the consumption-to-wealth gaps of -2.6%, -1.6%, -0.6% were not measured again; (2) the fifth configuration (finer wealth and consumption grids) did not finish for lack of memory; (3) the "optimal share on the same sample" column additionally printed by the diagnostic program is all 0.000 because the program used the wrong direction of extremum for gamma>1 (the maximum of E\[R^(1-gamma)\]/(1-gamma) should be taken), which has been fixed; another small program, merton\_same\_sample.py, computes this column alone: the single-period optimal equity share on the same sample is 0.853 with 3,000 draws and 0.970 with 20,000, almost identical to the DP's 0.850 and 0.970 in the table above, that is, the DP finds the optimum of that sample and the gap comes from sampling error. Each setting still has only one solve seed (solve\_seed=0), and the fixed merton\_diag.py was not rerun in full (the fifth, densest configuration would take several GB up to 19 GiB of memory and was removed from the script).
 
-**對結論的影響。** 剩零的一生福利高於 4% 法則在所有報酬設定下都成立，但這是模型內一致性（見 3.14），不是對現實的檢驗；耗盡率的絕對水準（含「剩零耗盡率高於 4% 法則」）高度依賴報酬水準與是否計入序列相關，第 4.1 節與摘要的耗盡率數字要連同「股票 5% 是算術平均、幾何偏低」一起讀。
+**Impact on the conclusions.** Die-with-zero lifetime welfare being higher than the 4% rule holds under all return settings, but this is internal consistency of the model (see 3.14), not a test against reality; the absolute level of the depletion rate (including "die-with-zero depletion rate above the 4% rule") depends heavily on the return level and on whether serial correlation is counted, and the depletion-rate numbers in Section 4.1 and the abstract must be read together with "equity 5% is an arithmetic mean and the geometric return is low".
 
-### 3.21 年金定價壓力測試（annuity\_stress.py）
+### 3.21 Annuity pricing stress test (annuity\_stress.py)
 
-第 3.3、3.4 節只測了加價 15%、30%。這一節把加價格點擴大，並換算折現率與死亡率改善相當於多少加價。設定同第 3.3 節：精確求解、股票平移到算術 5%、年金替代率 0.30、晚年享受下限 0.3，種子 100、101 平均；年金化比例以 65 歲存活者計。福利增加是對同 gamma、同樣本、不能買年金的比較，單位是效用，不可跨 gamma 比。
+Sections 3.3 and 3.4 tested only loadings of 15% and 30%. This section widens the loading grid and converts discount rates and mortality improvement into equivalent loadings. Setting as in Section 3.3: exact solve, equity shifted to an arithmetic 5%, annuity replacement rate 0.30, late-life enjoyment floor 0.3, average of seeds 100 and 101; the annuitization share is measured among survivors to 65. The welfare gain is the comparison with the same gamma and the same sample when annuities cannot be bought, in utility units, and is not comparable across gamma.
 
-**A. 加價格。** 每格為「年金化比例／福利增加」。
+**A. Loading grid.** Each cell is "annuitization share / welfare gain".
 
-| 樣本 | gamma | 0% | 10% | 20% | 30% | 40% | 60% | 80% |
+| Sample | gamma | 0% | 10% | 20% | 30% | 40% | 60% | 80% |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 22 年 | 1 | 2%／+0.003 | 0%／+0.001 | 0%／+0.000 | 0%／+0.000 | 0%／+0.000 | 0%／+0.000 | 0%／+0.000 |
-| 22 年 | 2 | 31%／+0.144 | 19%／+0.057 | 7%／+0.016 | 2%／+0.004 | 1%／+0.000 | 0%／+0.000 | 0%／+0.000 |
-| 22 年 | 4 | 68%／+1.345 | 59%／+0.883 | 49%／+0.518 | 36%／+0.259 | 25%／+0.105 | 2%／+0.003 | 0%／+0.000 |
-| 54 年 | 1 | 31%／+0.061 | 10%／+0.012 | 1%／+0.002 | 0%／+0.000 | 0%／+0.000 | 0%／+0.000 | 0%／+0.000 |
-| 54 年 | 2 | 72%／+0.501 | 55%／+0.265 | 37%／+0.111 | 16%／+0.031 | 2%／+0.004 | 0%／+0.000 | 0%／+0.000 |
-| 54 年 | 4 | 85%／+2.368 | 78%／+1.755 | 71%／+1.216 | 59%／+0.765 | 48%／+0.417 | 20%／+0.041 | 0%／+0.000 |
+| 22 years | 1 | 2% / +0.003 | 0% / +0.001 | 0% / +0.000 | 0% / +0.000 | 0% / +0.000 | 0% / +0.000 | 0% / +0.000 |
+| 22 years | 2 | 31% / +0.144 | 19% / +0.057 | 7% / +0.016 | 2% / +0.004 | 1% / +0.000 | 0% / +0.000 | 0% / +0.000 |
+| 22 years | 4 | 68% / +1.345 | 59% / +0.883 | 49% / +0.518 | 36% / +0.259 | 25% / +0.105 | 2% / +0.003 | 0% / +0.000 |
+| 54 years | 1 | 31% / +0.061 | 10% / +0.012 | 1% / +0.002 | 0% / +0.000 | 0% / +0.000 | 0% / +0.000 | 0% / +0.000 |
+| 54 years | 2 | 72% / +0.501 | 55% / +0.265 | 37% / +0.111 | 16% / +0.031 | 2% / +0.004 | 0% / +0.000 | 0% / +0.000 |
+| 54 years | 4 | 85% / +2.368 | 78% / +1.755 | 71% / +1.216 | 59% / +0.765 | 48% / +0.417 | 20% / +0.041 | 0% / +0.000 |
 
-**B. 折現率與死亡率改善的等價加價。** 保險公司用較低的折現率或較樂觀的死亡率定價，價格因子 F 就變大，對買方的效果等同加價。下表是 F 比公平價高多少。22 年樣本的債券平均只有 0.09%，所以「低 1%」代表負的實質折現率。
+**B. Equivalent loading of the discount rate and mortality improvement.** If the insurer prices with a lower discount rate or more optimistic mortality, the price factor F rises, which for the buyer has the same effect as a loading. The table below shows how much higher F is than the fair price. In the 22-year sample the mean bond return is only 0.09%, so "1% lower" means a negative real discount rate.
 
-| 定價假設 | 22 年樣本 | 54 年樣本 |
+| Pricing assumption | 22-year sample | 54-year sample |
 | --- | --- | --- |
-| 定價折現率低 1% | +13.6% | +12.1% |
-| 定價折現率低 2% | +30.3% | +26.8% |
-| 保險公司假設死亡改善（多活 2 年） | +7.3% | +6.2% |
-| 保險公司假設死亡改善（多活 5 年） | +17.5% | +14.9% |
-| 折現率低 1% 加多活 2 年 | +22.8% | +19.9% |
+| Pricing discount rate 1% lower | +13.6% | +12.1% |
+| Pricing discount rate 2% lower | +30.3% | +26.8% |
+| Insurer assumes mortality improvement (2 extra years of life) | +7.3% | +6.2% |
+| Insurer assumes mortality improvement (5 extra years of life) | +17.5% | +14.9% |
+| Discount rate 1% lower plus 2 extra years | +22.8% | +19.9% |
 
-**讀法。** (1) 年金需求對價格很敏感：gamma=2 在 22 年樣本，加價 20% 就只剩 7%、加價 40% 剩 1%；54 年樣本撐到加價 40%（2%）。gamma=4 最耐貴，22 年樣本加價 60% 還有 2%，54 年樣本還有 20%，80% 才歸零。gamma=1 在 22 年樣本公平價就只有 2%，加價 10% 就是 0%。(2) 把折現率與死亡率換算成加價後，假設折現率低 1%、死亡改善多活 2 年（等價加價 22.8%，這組假設是我設的，沒有臺灣報價可對照）就足以讓 22 年樣本的 gamma=2 年金化降到個位數、54 年樣本的 gamma=2 介於 37%（加價 20%）與 16%（加價 30%）之間。所以第 3.3 節「gamma=2 年金化 31%／72%」是公平價下的上限，不是預期的實際購買量。(3) 損益兩平：因為模型允許 alpha=0，買年金的福利增加不會是負的，所謂損益兩平就是年金化比例降到 1% 以下的最小加價，按上表讀：22 年樣本 gamma 1、2、4 約為 10%、40%、80%，54 年樣本約為 30%、60%、80%（格點間距 10–20 個百分點，不是精確值）。(4) 福利增加在加價 20% 以上多數已小於 0.1，與模擬雜訊相比很小，只有 gamma=4 仍明顯。
+**Reading.** (1) Annuity demand is very sensitive to price: at gamma=2 in the 22-year sample, a 20% loading leaves only 7% and a 40% loading 1%; the 54-year sample holds up to a 40% loading (2%). gamma=4 tolerates high prices best: in the 22-year sample a 60% loading still leaves 2%, and in the 54-year sample 20%, reaching zero only at 80%. At gamma=1 in the 22-year sample the fair price already gives only 2%, and a 10% loading gives 0%. (2) After converting discount rates and mortality into loadings, assuming a discount rate 1% lower and mortality improvement of 2 extra years (an equivalent loading of 22.8%; this set of assumptions is mine, with no Taiwan quote to compare against) is enough to bring the gamma=2 annuitization in the 22-year sample to single digits and the gamma=2 in the 54-year sample to between 37% (loading 20%) and 16% (loading 30%). So the "gamma=2 annuitization 31% / 72%" of Section 3.3 is an upper bound at the fair price, not the expected actual purchase. (3) Break-even: because the model allows alpha=0, the welfare gain from buying an annuity cannot be negative, and break-even means the smallest loading at which the annuitization share falls below 1%; reading the table above, about 10%, 40%, 80% for gamma 1, 2, 4 in the 22-year sample, and about 30%, 60%, 80% in the 54-year sample (grid spacing 10-20 percentage points; not exact values). (4) At loadings of 20% and above the welfare gain is mostly below 0.1, small compared with simulation noise; only gamma=4 remains clearly positive.
 
-&#91;embedded content: annuity\_stress.py，輸出 run\_annuity\_stress.txt（gamma=2，兩個模擬種子平均）\]
+&#91;embedded content: annuity\_stress.py, output run\_annuity\_stress.txt (gamma=2, average of two simulation seeds)\]
 
-**限制。** 只改價格，沒有改年金給付型態：這裡是實質（隨物價調整）終身年金，臺灣可查到的商品是名目年金（第 3.18 節），實質價值會被通膨侵蝕，相當於再多一層隱性加價。沒有考慮買年金者通常比平均長壽（自我選擇，對買方有利）、稅負與保險公司破產風險。死亡改善用「多活 N 年」的整體平移近似，不是分年齡的改善趨勢。年金替代率 0.30 的公共年金與其他情境（醫療、長照）沒有重做這組加價格點，長照情境的加價測試維持原有的章節結果。種子只有兩個，福利增加的小數第三位是雜訊（表中 -0.000 即為雜訊）。
+**Limitations.** Only the price is changed, not the form of the annuity payment: this is a real (inflation-adjusted) lifetime annuity, while the products found in Taiwan are nominal annuities (Section 3.18), whose real value is eroded by inflation, equivalent to another layer of hidden loading. Not considered: that annuity buyers usually live longer than average (self-selection, favorable to the buyer), taxes, and insurer insolvency risk. Mortality improvement is approximated by an overall shift of "N extra years", not an age-specific improvement trend. This loading grid was not redone for the public pension at replacement rate 0.30 and other scenarios (medical, LTC), and the loading tests in the LTC scenario keep the existing chapter results. There are only two seeds, and the third decimal place of the welfare gain is noise (the -0.000 in the table is noise).
 
-### 3.22 安全網納入決策的變體（safety\_net.py）
+### 3.22 Variant with the safety net inside the decision (safety\_net.py)
 
-委員會指出：原模型手頭現金不足最低生活消費時，缺口由安全網免費補足，而且缺口不進決策，等於免費保險，前面的耗盡率與缺口比較因此失真。這一節讓缺口進入效用：每年缺口 = 最低生活消費扣掉付完醫療後的手頭現金（不足才算），效用扣 kappa 乘缺口；kappa=0 就是原模型。DP 重新求解，會為了避免缺口多存；模擬的福利一律扣同樣的懲罰，所以 DP、4% 法則、攤提式都用同一個含懲罰的效用比較。kappa 沒有臺灣資料可校準，只是範圍：gamma=1 時最低生活消費處的邊際效用大約是 4 乘以享受權重，而且懲罰沒有乘享受權重，老年的邊際效用大約只有 65 歲的一半；所以 kappa 約 2 到 4 相當於 65 歲左右「補的錢對你幾乎沒有價值」，kappa=4、8 對老年已比完全沒有安全網更重，可視為含污名或審查成本。這個解讀只對 gamma=1 成立，gamma=2 時邊際效用更大。設定：22 年樣本、股票平移到算術 5%、官方平均醫療、精確求解、年金替代率 0.30、無年金化，種子 100、101 平均。
+The committee pointed out that in the original model, when cash on hand is below the minimum living consumption, the shortfall is filled for free by the safety net and does not enter the decision, which amounts to free insurance and distorts the depletion-rate and shortfall comparisons above. This section lets the shortfall enter utility: each year shortfall = minimum living consumption minus cash on hand after paying medical cost (counted only when positive), and utility is reduced by kappa times the shortfall; kappa=0 is the original model. The DP is re-solved and saves more to avoid a shortfall; the simulated welfare always subtracts the same penalty, so the DP, the 4% rule and the amortization rule are all compared with the same penalized utility. kappa has no Taiwan data to calibrate it and is only a range: at gamma=1 the marginal utility at the minimum living consumption is about 4 times the enjoyment weight, and the penalty is not multiplied by the enjoyment weight, and old-age marginal utility is only about half that at 65; so kappa of about 2 to 4 corresponds to "the money filled in has almost no value to you" around 65, and kappa=4, 8 is for old age already heavier than having no safety net at all, which can be read as including stigma or screening cost. This interpretation holds only for gamma=1; at gamma=2 the marginal utility is larger. Setting: 22-year sample, equity shifted to an arithmetic 5%, official average medical cost, exact solve, annuity replacement rate 0.30, no annuitization, average of seeds 100 and 101.
 
-| gamma | kappa | DP(kappa) 耗盡率 | DP(kappa) 有缺口者 | DP(kappa) 平均遺產 | 原模型 DP(0) 有缺口者 | 福利差 DP(kappa)−DP(0) | DP(kappa)− 4% 法則 | DP(kappa)− 最佳攤提式 | 4% 法則耗盡率 |
+| gamma | kappa | DP(kappa) depletion rate | DP(kappa) share with a shortfall | DP(kappa) average bequest | Original model DP(0) share with a shortfall | Welfare gap DP(kappa)−DP(0) | DP(kappa)− 4% rule | DP(kappa)− best amortization | 4% rule depletion rate |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 0 | 61.9% | 61.9% | 1.46 | 61.9% | +0.000 | +2.630 | +1.816 | 36.6% |
 | 1 | 2 | 41.6% | 42.6% | 1.82 | 61.9% | +0.067 | +2.519 | +1.639 | 36.6% |
@@ -863,135 +864,135 @@ gamma=2 時年金化比例下降（22 年 31% 降到 16%–26%，54 年 76% 降�
 | 2 | 4 | 30.9% | 31.6% | 2.75 | 42.2% | +0.069 | +2.300 | +1.710 | 36.6% |
 | 2 | 8 | 20.3% | 21.8% | 2.96 | 42.2% | +0.270 | +2.448 | +1.727 | 36.6% |
 
-**讀法。** (1) 「剩零耗盡率高於 4% 法則」對缺口有多少代價高度敏感：gamma=1 時 kappa=0 的 61.9% 在 kappa=2 降到 41.6%、kappa=4 降到 25.3%，已經低於 4% 法則的 36.6%；gamma=2 在 kappa=4 才稍微低於 4% 法則（30.9%）。所以前面「剩零耗盡率高於 4% 法則」的一部分來自「安全網是免費保險」這個假設，委員會的懷疑部分得到支持（kappa 沒有校準，kappa=4、8 比完全沒有安全網更重）。(2) 讓缺口進決策後，DP 的一生效用仍高於 4% 法則和最佳攤提式（福利差全為正），但這是用包含懲罰的 DP 自己的效用函數衡量，屬模型內一致性（見 3.14）。(3) 「知道缺口有代價」的價值（DP(kappa) 對照原模型 DP(0) 的福利差）隨 kappa 增加：gamma=1 從 +0.067（kappa=2）到 +0.870（kappa=8），原模型的策略在 kappa 大時明顯忽略了這個風險（有缺口者仍是 61.9%）。(4) 代價是平均遺產變多（gamma=1 從 1.46 到 2.11（kappa=4）），也就是少花一點；越怕缺口，越不「剩零」。
+**Reading.** (1) "Die-with-zero depletion rate above the 4% rule" is highly sensitive to how much the shortfall costs: at gamma=1 the 61.9% at kappa=0 falls to 41.6% at kappa=2 and 25.3% at kappa=4, already below the 4% rule's 36.6%; at gamma=2 it is only slightly below the 4% rule at kappa=4 (30.9%). So part of the earlier "die-with-zero depletion rate above the 4% rule" comes from the assumption that "the safety net is free insurance", and the committee's suspicion is partly supported (kappa is not calibrated, and kappa=4, 8 is heavier than having no safety net at all). (2) After the shortfall enters the decision, the DP's lifetime utility is still above the 4% rule and the best amortization rule (all welfare gaps positive), but this is measured with the penalized DP's own utility function and is internal consistency of the model (see 3.14). (3) The value of "knowing the shortfall is costly" (the welfare gap of DP(kappa) against the original model DP(0)) rises with kappa: at gamma=1 from +0.067 (kappa=2) to +0.870 (kappa=8), and the original model's policy clearly ignores this risk when kappa is large (the share with a shortfall is still 61.9%). (4) The cost is a larger average bequest (at gamma=1 from 1.46 to 2.11 (kappa=4)), that is, spending a little less; the more one fears a shortfall, the less one "dies with zero".
 
-&#91;embedded content: safety\_net.py，輸出 run\_safety\_net.txt（22 年樣本、股票算術 5%、兩個模擬種子平均）\]
+&#91;embedded content: safety\_net.py, output run\_safety\_net.txt (22-year sample, equity arithmetic 5%, average of two simulation seeds)\]
 
-**限制。** kappa 沒有資料可校準；懲罰與缺口成比例（線性），沒有模擬資產審查（需先花光資產才能領）、家人支援或補助有上限；4% 法則與攤提式沒有重新最佳化成「知道缺口有代價」的版本（只在比較時扣同樣懲罰），所以 DP 對它們的差距偏高；只在無年金化、單一樣本設定下測；兩個模擬種子。
+**Limitations.** kappa has no data to calibrate it; the penalty is proportional to the shortfall (linear), and there is no simulation of means testing (assets must be used up first to receive aid), family support, or caps on assistance; the 4% rule and the amortization rule were not re-optimized to a version that "knows the shortfall is costly" (they are only charged the same penalty in the comparison), so the DP's gap over them is biased high; tested only without annuitization and in a single sample setting; two simulation seeds.
 
-## 4 討論
+## 4 Discussion
 
-在這個模型裡，《別把你的錢留到死》的主張只在一部分條件下成立。依 3.14 的全域敏感度分三級：穩健的是「剩零在自己的效用函數下優於同一效用下最佳化的基準規則」（150 組參數的等價年消費差都為正，中位數約 5.2%；原先「福利高於 4% 法則」屬模型內一致性）；有條件的是「年金化比例高」（63%）與「剩零耗盡率高於 4% 法則」（22%），主要取決於 gamma 與最低生活消費；需要較極端參數的是「淨資產高峰在 45–60 歲」（15%）與「提早給子女」（31%）。這些比例是我設的假設範圍內的結果，不是真實世界的機率。
+In this model, the claims of *Die with Zero* hold only under some conditions. By the global sensitivity of 3.14, three tiers: the robust one is "die-with-zero beats the benchmark rule optimized under the same utility, under its own utility function" (the equivalent-annual-consumption gap is positive across 150 parameter draws, median about 5.2%; the earlier "welfare higher than the 4% rule" is internal consistency of the model); the conditional ones are "a high annuitization share" (63%) and "die-with-zero depletion rate above the 4% rule" (22%), depending mainly on gamma and the minimum living consumption; the ones that need more extreme parameters are "a net-worth peak at ages 45-60" (15%) and "early giving to children" (31%). These shares are results within the assumed ranges I set and are not real-world probabilities.
 
-### 4.1 主要發現
+### 4.1 Main findings
 
-1. **RQ1：** 剩零策略在本研究測過的所有報酬水準、樣本長度與醫療、長照情境下，一生福利都高於 4% 法則（這是模型內一致性；全域敏感度 150 組對最佳化基準的等價年消費差也都為正，中位數約 5.2%；股票 5% 時 +2.2 到 +3.5，原始報酬 +13.9 到 +16.3），但股票 5% 時約 51%（22 年）到 62%（54 年）的人退休後會耗盡財富，比 4% 法則的 20%–32% 高很多；不過這只是單點結果，全域敏感度裡只有 22% 的參數組合出現剩零耗盡率較高（第 3.14 節），而且對安全網是否免費、享受權重與報酬的幾何水準高度敏感（第 3.19、3.20、3.22 節；例如缺口有代價且 kappa=4 時，gamma=1 的剩零耗盡率降到 25.3%，低於 4% 法則的 36.6%）。上述單點數字為 gamma=1，gamma=2 時為 42.2% 對 36.6%。臺灣原始報酬（12.77%、17.9%）下兩者的耗盡率都低（幾乎都在 10% 內），結論就沒有這麼尖銳；跨國長期報酬較低，剩零耗盡率為 4.5%–41%（第 3.16 節）。
-2. **RQ2：** 年金需求主要由 gamma 決定：公平價、晚年享受下限 0.3 時 gamma 1、2、4 的年金化比例在 22 年樣本約 2%、31%、68%，54 年樣本約 31%、72%、85%（第 3.3 節；年金定價折現率已修正，見 3.19）。價格貴 30% 時 gamma=2 在 22 年樣本降到約 2%（54 年樣本為 16%，見第 3.21 節）。晚年享受能力不衰退（下限 0.3 調到 1.0）在 22 年樣本會多 10 到 26 個百分點，影響小於 gamma。
-3. **RQ3：** 淨資產高峰多半落在退休日而不是書中的 45–60 歲（全域敏感度只有 15% 的組合出現在 45–60 歲，需要高 lam 與低 gamma），花錢高峰取決於報酬和 gamma，見 3.6。記憶紅利只讓消費稍微提前（35 歲 +0.06），耗盡率卻升約 9 個百分點（規則 2，3.2）；提早給子女主要取決於利他權重，且模型偏向提早給（規則 5，3.5）。
-4. **RQ4：** 醫療自付讓剩零耗盡率升 7 到 11 個百分點、4% 法則升 15 到 17 個百分點；長照失能再加 1.1 到 5 個百分點，但失能年中有 79%–93% 的年份手頭現金不足以付最低生活，這部分由安全網或家人吸收；第 3.15 節的缺口指標把它量出來：股票 5% 加入醫療後約 62% 到 72% 的人有付不起最低生活的年份，長照外看全額時平均缺口是官方醫療的 2.4 倍（22 年）。長照失能最明顯的影響在 gamma=2 的年金化比例（22 年 31%→26%、54 年 76%→71%；外看全額為 17%、52%），照護費用越高降越多；失能者死亡危險倍數越高，公平價年金反而買得略多。
-5. **RQ5：** 抽樣求解不穩定且不單調收斂，精確求解才穩定；樣本拉長到 54 年不改變方向，但拉高了報酬的波動，影響最大的仍是股票報酬水準。
+1. **RQ1:** Under every return level, sample length and medical and LTC scenario tested in this study, the lifetime welfare of the die-with-zero strategy is higher than that of the 4% rule (this is internal consistency of the model; in the global sensitivity the equivalent-annual-consumption gap against the optimized benchmark is also positive in all 150 draws, median about 5.2%; at equity 5% it is +2.2 to +3.5, under raw returns +13.9 to +16.3), but at equity 5% about 51% (22 years) to 62% (54 years) of people run out of wealth after retirement, much higher than the 20%-32% of the 4% rule; yet this is a single-point result, and in the global sensitivity only 22% of the parameter combinations show a higher die-with-zero depletion rate (Section 3.14), and it is highly sensitive to whether the safety net is free, to the enjoyment weights and to the geometric level of returns (Sections 3.19, 3.20, 3.22; for example, when the shortfall has a cost and kappa=4, the die-with-zero depletion rate at gamma=1 falls to 25.3%, below the 4% rule's 36.6%). The single-point figures above are for gamma=1; for gamma=2 they are 42.2% vs 36.6%. Under raw Taiwan returns (12.77%, 17.9%) the depletion rates of both are low (almost all within 10%), and the conclusion is not as sharp; with the lower cross-country long-run returns the die-with-zero depletion rate is 4.5%-41% (Section 3.16).
+2. **RQ2:** Annuity demand is determined mainly by gamma: with a fair price and a late-life enjoyment floor of 0.3, the annuitization shares for gamma 1, 2, 4 are about 2%, 31%, 68% in the 22-year sample and about 31%, 72%, 85% in the 54-year sample (Section 3.3; the annuity pricing discount rate has been fixed, see 3.19). With a price 30% higher, gamma=2 falls to about 2% in the 22-year sample (16% in the 54-year sample; see Section 3.21). With no decline of late-life enjoyment capacity (floor raised from 0.3 to 1.0) it is 10 to 26 percentage points higher in the 22-year sample, a smaller effect than gamma.
+3. **RQ3:** The net-worth peak mostly falls on the retirement date rather than the book's ages 45-60 (in the global sensitivity only 15% of combinations have it at 45-60, which needs high lam and low gamma), and the spending peak depends on returns and gamma; see 3.6. The memory dividend only brings consumption forward a little (+0.06 at 35) while the depletion rate rises by about 9 percentage points (Rule 2, 3.2); early giving to children depends mainly on the altruism weight, and the model favors early giving (Rule 5, 3.5).
+4. **RQ4:** Out-of-pocket medical cost raises the die-with-zero depletion rate by 7 to 11 percentage points and the 4% rule's by 15 to 17 percentage points; LTC disability adds another 1.1 to 5 points, but in 79%-93% of disabled years cash on hand is insufficient to pay the minimum living, which is absorbed by the safety net or family; the shortfall metric in Section 3.15 measures this: at equity 5% with medical cost added, about 62% to 72% of people have years in which they cannot afford the minimum living, and with hired caregivers at full cost the average shortfall is 2.4 times that of official medical cost (22 years). The most noticeable effect of LTC disability is on the gamma=2 annuitization share (22 years 31%→26%, 54 years 76%→71%; 17% and 52% at full cost of hired caregiver), and the higher the care cost, the more it falls; the higher the multiple of the disabled's mortality hazard, the more, if anything, a fairly priced annuity is bought, slightly.
+5. **RQ5:** Sampled solves are unstable and do not converge monotonically, and only the exact solve is stable; extending the sample to 54 years does not change the direction but raises the volatility of returns, and the largest influence remains the equity return level.
 
-### 4.2 書中規則逐項評估
+### 4.2 Item-by-item assessment of the book's rules
 
-| 書中規則 | 評估 | 依據 |
+| The book's rule | Assessment | Basis |
 | --- | --- | --- |
-| 1 最大化體驗 | 模型的前提，沒有檢驗 | 享受權重是假設，文獻支持體驗消費較快樂，但那是問卷 |
-| 2 記憶紅利 | 方向一致，幅度小 | 記憶紅利從 0 到 100%：35 歲消費 +0.06、65 歲財富 −26%、耗盡率 +9 個百分點（第 3.2 節） |
-| 3、4 剩零、少花也是浪費 | 福利面成立（模型內一致性；對最佳化基準的優勢中位數約 5.2%）；耗盡率的差距有條件 | 福利差在所有情境為正；耗盡率高於 4% 法則只在 22% 的全域樣本成立，主要取決於 gamma 與最低生活消費（第 3.14 節），且對安全網是否免費高度敏感（第 3.22 節） |
-| 4 怕沒錢就買年金 | 有條件成立 | 由 gamma 主導；價格貴、長照失能會降低 gamma=2 的需求 |
-| 5 提早給子女 | 有條件、示範性實驗：結果取決於利他權重 b，且模型偏向提早給 | b=0.3 且資產不寬裕時幾乎沒人給；b=1.0 時 22%–93% 的人給（第 3.5 節） |
-| 6 不要把生活過得習以為常（享受能力隨年齡下降） | 有條件成立 | 下限影響小於 gamma |
-| 7 時間桶 | 示範性實驗，高度簡化 | 價值高時幾乎每桶都做、且在窗口第一兩年做；5% 水準耗盡率 +3 到 +7 個百分點（第 3.6 節） |
-| 8 淨資產高峰在 45–60 歲 | 與書中不同；只在較極端參數下出現（全域樣本 15%） | 模型的高峰在退休日（60、65、70 歲），只有公共年金替代率 0.7 時提前到 46–50 歲；加入勞動供給後，自由時間價值夠高（lam≥0.4）且 gamma=1 時提前到 49–56 歲（第 3.6 節） |
-| 9 損失小時承擔最大風險（人生選擇的不對稱風險） | 未檢驗 | 書指的是職涯、搬家等人生選擇，不是股票配置；先前誤讀已更正 |
+| 1 Maximize experiences | A premise of the model; not tested | The enjoyment weights are an assumption; the literature supports experiential consumption being happier, but that is from questionnaires |
+| 2 Memory dividend | Direction consistent, small magnitude | Memory dividend from 0 to 100%: consumption at 35 +0.06, wealth at 65 −26%, depletion rate +9 percentage points (Section 3.2) |
+| 3, 4 Die with zero; underspending is also waste | Holds on welfare (internal consistency of the model; advantage over the optimized benchmark median about 5.2%); the depletion-rate gap is conditional | The welfare gap is positive in all scenarios; a depletion rate above the 4% rule holds in only 22% of the global draws, depending mainly on gamma and the minimum living consumption (Section 3.14), and is highly sensitive to whether the safety net is free (Section 3.22) |
+| 4 Buy an annuity if you fear running out | Holds conditionally | Dominated by gamma; a high price and LTC disability lower the gamma=2 demand |
+| 5 Give to children early | Conditional, an illustrative experiment: the result depends on the altruism weight b, and the model favors early giving | At b=0.3 with unabundant assets almost nobody gives; at b=1.0 22%-93% give (Section 3.5) |
+| 6 Do not let life become routine (enjoyment capacity falls with age) | Holds conditionally | The effect of the floor is smaller than that of gamma |
+| 7 Time buckets | An illustrative experiment, highly simplified | When the value is high almost every bucket is used, in the first one or two years of the window; the depletion rate at the 5% level is +3 to +7 percentage points (Section 3.6) |
+| 8 Net-worth peak at ages 45-60 | Different from the book; appears only under more extreme parameters (15% of global draws) | The model's peak is at the retirement date (60, 65, 70), and only at a public-pension replacement rate of 0.7 does it move forward to ages 46-50; after adding labor supply, with a high enough value of free time (lam≥0.4) and gamma=1 it moves forward to 49-56 (Section 3.6) |
+| 9 Take the greatest risks when the loss is smallest (asymmetric risk of life choices) | Not tested | The book refers to life choices such as career and moving, not equity allocation; the earlier misreading has been corrected |
 
-### 4.3 與文獻的關係
+### 4.3 Relation to the literature
 
-- **老年人為什麼不花光：** De Nardi 等人強調醫療支出風險是退休者保留財富的主因。本研究與這個方向一致，醫療自付會抬高耗盡率，但幅度較小，原因之一是我把付不出來的部分交給安全網，這會低估醫療與長照對儲蓄的影響，所以我不能拿這些結果反駁或支持他們。
-- **年金謎題：** 模型在 gamma 較高時預測大量買年金（gamma=4 在 22 年樣本約 68%、54 年樣本約 85%），和實際很少人買年金的現象對照，這從一個角度說明 gamma 的測量和價格是關鍵。我沒有臺灣的實際年金報價，也沒有建模遺產動機。
+- **Why the elderly do not spend down:** De Nardi et al. stress that medical-spending risk is the main reason retirees hold on to wealth. This study is consistent in direction: out-of-pocket medical cost raises the depletion rate, but by a smaller amount, partly because I hand the part that cannot be paid to the safety net, which underestimates the effect of medical and LTC costs on saving, so I cannot use these results to refute or support them.
+- **The annuity puzzle:** at higher gamma the model predicts heavy annuity buying (gamma=4 about 68% in the 22-year sample and about 85% in the 54-year sample); compared with the fact that few people actually buy annuities, this shows from one angle that the measurement of gamma and the price are the key. I have no actual Taiwan annuity quotes and did not model the bequest motive.
 
-### 4.4 限制
+### 4.4 Limitations
 
-- **官方資料體系：** 校準參數裡有媒體轉述（退休年金、平均薪資），長照失能資料以搜尋摘要為主；85 歲以上死亡率是外推。
-- **報酬樣本：** 22 年太短且偏高，54 年包含推算序列與泡沫期；債券只算票息；「股票 5%」只鎖算術平均，22 年樣本的幾何報酬約 1.99%（第 3.20 節）。跨國 JST 樣本（3.16）只抽 300 個國家年、假設報酬 iid（區塊自助法只在第 3.20 節對 22、54 年樣本做過）；17 國合併樣本換 4 個抽樣種子後，剩零耗盡率 48%–52%、gamma=2 年金化 51%–83%（第 3.19 節）。
-- **模型：** 只模擬一個人，沒有收入波動、匯率（房產只有 3.17 的一次性變現示範）、長照保險、子女與配偶，不允許借錢。付不出來的醫療與照護由安全網免費吸收，而且原模型的缺口不進決策；第 3.22 節讓缺口有代價後，剩零耗盡率高於 4% 法則的結果對這個假設高度敏感。
-- **假設：** 起始財富、時間偏好、享受能力曲線、記憶紅利、gamma、醫療自付的年齡分布與離散度、失能率的年齡分布、失能者死亡危險。
-- **未校準參數與數值檢驗：** gamma、自由時間折扣 lam、利他權重、失能參數都沒有臺灣資料，3.14 的範圍是假設，全域敏感度已用 3 個模擬種子重跑（結論成立比例幾乎不變，取樣點與範圍固定），其他實驗僅單一種子；分支模型（勞動供給、長照、提早給、時間桶）沒有逐一做網格收斂檢查；Merton 對照的消費比誤差年輕時超過 1%（3.13）。
-- **對書的理解：** 已讀完書的正文與註釋；附錄提到的滿足感計算程式沒有取得，無法對照；作者「最佳淨資產高峰」的模擬細節不公開。
-- 這是教育與研究用的模型，不構成投資建議。
+- **Official data system:** the calibration parameters include media-reported figures (retirement annuity, average salary), and the LTC disability data are mainly from search abstracts; mortality at 85 and above is extrapolated.
+- **Return samples:** 22 years is too short and on the high side, 54 years includes a reconstructed series and a bubble period; bonds count only the coupon; "equity 5%" locks only the arithmetic mean, and the geometric return in the 22-year sample is about 1.99% (Section 3.20). The cross-country JST samples (3.16) draw only 300 country-years and assume iid returns (the block bootstrap was done only for the 22- and 54-year samples in Section 3.20); with 4 different sampling seeds for the pooled 17-country sample, the die-with-zero depletion rate is 48%-52% and gamma=2 annuitization 51%-83% (Section 3.19).
+- **Model:** only one person is simulated, with no income volatility, no exchange rates (housing is only the one-off conversion demonstration of 3.17), no long-term-care insurance, no children or spouse, and no borrowing. Medical and care costs that cannot be paid are absorbed free by the safety net, and in the original model the shortfall does not enter the decision; after the shortfall is made costly in Section 3.22, the result that the die-with-zero depletion rate is above the 4% rule is highly sensitive to this assumption.
+- **Assumptions:** initial wealth, time preference, the enjoyment-capacity curve, memory dividend, gamma, the age distribution and dispersion of out-of-pocket medical cost, the age distribution of the disability rate, and the mortality hazard of the disabled.
+- **Uncalibrated parameters and numerical validation:** gamma, the free-time discount lam, the altruism weight and the disability parameters have no Taiwan data; the ranges in 3.14 are assumptions; the global sensitivity was rerun with 3 simulation seeds (the shares in which the conclusions hold are almost unchanged, with sampling points and ranges fixed), and the other experiments use a single seed; the branch models (labor supply, LTC, early giving, time buckets) did not each get a grid-convergence check; the consumption-ratio error in the Merton comparison exceeds 1% when young (3.13).
+- **Understanding of the book:** the body text and notes of the book were read in full; the fulfillment-score program mentioned in the appendix was not obtained and cannot be compared; the details of the author's "optimal net-worth peak" simulation are not public.
+- This is a model for education and research and is not investment advice.
 
-### 4.5 未來研究
+### 4.5 Future research
 
-1. **提早給子女（規則 5）：** 把「生前贈與」加進模型，用書中第 5 章的 26–35 歲當贈與時點假設，檢驗提早給是否真的贏過留到最後。第 3.5 節已做示範性實驗，但子女年輕加成與利他權重都是假設，且模型偏向提早給；下一步要用臺灣的生育年齡與贈與稅資料校準，並在有年金、長照的模型中重跑。
-2. **時間桶（規則 7）：** 第 3.6 節已做示範性實驗，但高度簡化：每桶只有一件體驗、窗口是硬的、體驗價值 mu 是假設，也沒有把桶的數量、花費與窗口寬度用資料校準。下一步：允許每桶多件、可重複的體驗，窗口改成「可延後程度有限但不是零」的軟窗口，體驗密度用左側集中的鐘形曲線（書中的說法）；用問卷題組（4.6）調查人們實際列出的體驗清單與年齡，來估 mu 與窗口；並在有年金、長照的模型中重跑，因為目前的耗盡率增加（4 到 7 個百分點）只在單一模擬種子下量到。
-3. **找原書細節：** 讀書中註釋引用的研究原文（Finkelstein 等 2013、Hurd 1992、Chou 等 2003、EBRI 2018 等）。
-4. **醫療與長照的更真實建模：** 不讓安全網自動吸收缺口（3.15 只是事後量化缺口，3.22 已測缺口進入效用的變體，但沒有資產審查與補助上限），加長照保險，查臺灣可用的商品報價與 65 歲終身年金報價。
-5. **更完整的敏感度：** 第 3.14 節已做 10 個參數的全域敏感度，第 4.6 節提出校準問卷設計（尚未實施）；需要的資料見 3.18：即期年金 65 歲報價、失能者死亡率、按年齡財富與房產、內政部婚姻狀況表原始數值；尚未納入失能率的年齡成長率、醫療自付成長率、起始財富、折現，實際年金報價也還沒取得（區塊自助法只在第 3.20 節做過簡化版）。
+1. **Early giving to children (Rule 5):** add "gifts during life" to the model, using the book's Chapter 5 ages of 26-35 as the gift-timing assumption, to test whether giving early really beats leaving it to the end. Section 3.5 has done an illustrative experiment, but the child youth bonus and the altruism weight are assumptions and the model favors early giving; the next step is to calibrate with Taiwan's birth-age and gift-tax data and to rerun it in models with annuities and LTC.
+2. **Time buckets (Rule 7):** Section 3.6 has done an illustrative experiment, but it is highly simplified: only one experience per bucket, a hard window, an assumed experience value mu, and no calibration of the number of buckets, costs and window width with data. Next: allow several, repeatable experiences per bucket, change the window to a soft window where "how far it can be postponed is limited but not zero", and use a bell-shaped density concentrated on the left for experiences (as the book says); use the questionnaire (4.6) to survey the lists of experiences and ages people actually write down, to estimate mu and the window; and rerun in models with annuities and LTC, because the current increase in the depletion rate (4 to 7 percentage points) was measured with only a single simulation seed.
+3. **Find the book's details:** read the original texts of the studies cited in the book's notes (Finkelstein et al. 2013, Hurd 1992, Chou et al. 2003, EBRI 2018, etc.).
+4. **More realistic modeling of medical and LTC costs:** do not let the safety net absorb the shortfall automatically (3.15 only measures the shortfall after the fact; 3.22 tested the variant where the shortfall enters utility, but without means testing or assistance caps), add long-term-care insurance, and look up the quotes available for products in Taiwan and for a lifetime annuity at 65.
+5. **More complete sensitivity:** Section 3.14 has done a 10-parameter global sensitivity, and Section 4.6 proposes a calibration questionnaire design (not yet implemented); the data needed are in 3.18: a quote for an immediate annuity at 65, mortality of the disabled, wealth and housing by age, the original values of the Ministry of the Interior's marital-status table; not yet included are the growth rate of the disability rate with age, the growth rate of out-of-pocket medical cost, initial wealth and discounting, and actual annuity quotes have not been obtained either (the block bootstrap was done only in a simplified version in Section 3.20).
 
-### 4.6 校準問卷設計（提案，尚未實施）
+### 4.6 Calibration questionnaire design (a proposal, not yet implemented)
 
-最影響結論的 gamma、自由時間折扣 lam、利他權重 b 和失能參數，以及時間桶的體驗價值 mu 與窗口，都沒有臺灣資料。下表是我提議的問卷題組與對應參數，題目尚未經過前測，也沒有找原始量表文獻核對。
+The parameters that most affect the conclusions, gamma, the free-time discount lam, the altruism weight b and the disability parameters, together with the experience value mu and window of the time buckets, have no Taiwan data. The table below is my proposed question set and the parameters each maps to; the questions have not been pretested, and I did not check them against the original scale literature.
 
-| 題組 | 問什麼 | 對應參數 |
+| Question set | What is asked | Corresponding parameter |
 | --- | --- | --- |
-| 貨幣賭局 | 假設性「終身收入 50% 機會加倍、其餘減少」的連續選擇，由粗到細追問到無差異點 | gamma（可以用來檢查 1–4 的範圍是否合理） |
-| 退休與自由時間 | 「如果多退休一年，願意放棄年收入的多少」，以及部分工時的選擇 | lam（自由時間折扣） |
-| 遺產與給子女 | 在自己花費和留給子女之間的假設交換比，以及實際已給、預計給的金額與年齡 | b、子女年輕加成 |
-| 失能與照護 | ADL/IADL 困難、經歷年數、實際照護花費和家人照護時數 | 失能率年齡成長、照護費用、失能者死亡倒數 |
-| 房產與家庭 | 自住、房產淨值、是否願意縮小居住或以房養老、配偶年齡與收入 | 3.17 的 H 與轉現年齡、未來的配偶模型 |
-| 體驗清單 | 請受訪者列出想做的體驗（旅行、體能活動、陪伴家人等），每件記錄預計花費、最晚願意拖到什麼年齡、體能要求，以及以前有沒有延後過；另問「若現在不做，五年後從這件事得到的滿足感減少多少」 | 時間桶的 mu、窗口寬度與可延後程度、體驗花費 K、桶的數量（規則 7）；也可用來估記憶紅利權重（規則 2） |
+| Monetary gambles | A continuous series of hypothetical choices "50% chance of doubling lifetime income, otherwise reduced", probed from coarse to fine until the indifference point | gamma (can be used to check whether the 1-4 range is reasonable) |
+| Retirement and free time | "If you retired one more year earlier, how much of annual income would you give up", and choices on part-time work | lam (free-time discount) |
+| Bequests and giving to children | The hypothetical exchange ratio between own spending and leaving to children, and the amounts and ages actually given or planned | b, child youth bonus |
+| Disability and care | Difficulty with ADL/IADL, years experienced, actual care spending and hours of family care | Growth of the disability rate with age, care cost, mortality of the disabled |
+| Housing and family | Owner-occupied, net housing equity, willingness to downsize or use a reverse mortgage, spouse's age and income | H and the conversion age in 3.17, a future spouse model |
+| List of experiences | Ask respondents to list the experiences they want (travel, physical activities, time with family, etc.), recording for each the expected cost, the latest age they would be willing to postpone to, the physical demands, and whether they have postponed it before; also ask "if you do not do it now, how much less satisfaction would you get from it five years later" | mu of the time buckets, window width and degree of postponability, experience cost K, number of buckets (Rule 7); can also be used to estimate the memory-dividend weight (Rule 2) |
 
-**反推校準。** 問卷得到的模型參數有表達誤差，所以建議同時用客觀資料反推：選參數使模型產生的年齡別財富、消費、年金購買率距離實際統計最近。目前臺灣按年齡的財富統計沒找到，只有按年齡的所得消費（家庭收支調查），所以目前最多能用消費曲線反推，識別力很弱，gamma 與 beta 很難分開。
+**Inverse calibration.** The model parameters obtained from a questionnaire have expression error, so it is advisable to also back them out from objective data: choose parameters so that the model's age-specific wealth, consumption and annuity purchase rate are closest to actual statistics. I have not found wealth statistics by age in Taiwan, only income and consumption by age (the household survey), so for now at most the consumption curve can be used for the inversion, with very weak identification, and gamma and beta are hard to separate.
 
-**樣本與分析。** 建議按 40–70 歲分層抽樣，每層至少數百人；先用小樣本前測檢查題目是否看得懂；報告每個參數的分布而不只是平均，然後把分布直接代入 3.14 的全域敏感度，取代目前自設的範圍。這是設計提案，樣本數沒有做功效計算。
+**Sample and analysis.** Stratified sampling by ages 40-70 is recommended, with at least several hundred people per stratum; first use a small sample to pretest whether the questions are understood; report the distribution of each parameter and not just the mean, and then plug the distributions directly into the global sensitivity of 3.14 in place of the current self-set ranges. This is a design proposal, and no power calculation of the sample size was done.
 
-## 5 結論
+## 5 Conclusion
 
-以臺灣官方資料校準的生命週期模型來看，《別把你的錢留到死》的主張只在部分條件下成立。穩健的結果是：剩零在自己的效用函數下，一生效用高於同一效用下最佳化的基準規則（150 組未校準參數的等價年消費差都為正，中位數約 5.2%，但這是以剩零自己的效用函數衡量，不是對真實福祉的檢驗；對 4% 法則的福利差屬模型內一致性）。有條件的結果是：退休後耗盡財富的機率高於 4% 法則（單點股票 5% 時約 51%，加入醫療後約 62%，但全域敏感度只有 22% 的組合如此；缺口有代價、拿掉享受權重或改鎖幾何報酬時差距縮小或反轉，見第 3.19、3.20、3.22 節），以及年金化比例高（63%，由 gamma 主導）。付完醫療後連最低生活都付不起的缺口很大（股票 5% 時約 62% 到 72% 的人有這樣的年份），這部分原本被安全網吸收，耗盡率看不到。所有結論都只在我設定的假設範圍內成立，gamma、自由時間價值與失能參數都沒有資料可校準。
+In a life-cycle model calibrated to official Taiwan data, the claims of *Die with Zero* hold only under some conditions. The robust result is that die-with-zero, under its own utility function, has higher lifetime utility than the benchmark rule optimized under the same utility (the equivalent-annual-consumption gap is positive across 150 uncalibrated parameter draws, median about 5.2%, but this is measured with die-with-zero's own utility function and is not a test against real wellbeing; the welfare gap against the 4% rule is internal consistency of the model). The conditional results are that the probability of depleting wealth after retirement is higher than for the 4% rule (about 51% at a single point of equity 5%, and about 62% after adding medical cost, but only 22% of the combinations in the global sensitivity are like this; when the shortfall has a cost, when the enjoyment weights are removed, or when the geometric return is locked, the gap shrinks or reverses; see Sections 3.19, 3.20, 3.22), and that the annuitization share is high (63%, dominated by gamma). The shortfall by which people cannot afford even the minimum living after paying medical costs is large (at equity 5%, about 62% to 72% of people have such years), a part that was originally absorbed by the safety net and is invisible in the depletion rate. All conclusions hold only within the assumed ranges I set, and gamma, the value of free time and the disability parameters have no data to calibrate them.
 
-書中的「最佳淨資產高峰在 45–60 歲」在模型裡只有退休較早、公共年金很高，或自由時間價值很高且風險趨避低時才出現，否則落在退休日；「損失小時承擔最大風險」指人生選擇，本研究沒有檢驗；「時間桶」與「提早給子女」只是示範性實驗（時間桶高度簡化；提早給的結果主要取決於利他權重，且模型偏向提早給）。跨國長期報酬下方向一致、數字隨報酬水準而變；房產晚年變現能明顯減少缺口（示範性，數值為假設），配偶尚未建模；即期年金的實際報價沒有找到，年金價格仍是假設；第 3.18 節用資料補假設，只有外看費用與房產量級找到可參考的數字，且多為二手整理。這是教育與研究用的模型，不是依任何人的資產與年齡計算，不構成投資建議。
+The book's "optimal net-worth peak at ages 45-60" appears in the model only with earlier retirement and a very high public pension, or a very high value of free time together with low risk aversion, and otherwise falls on the retirement date; "take the greatest risks when the loss is smallest" refers to life choices and was not tested in this study; "time buckets" and "early giving to children" are only illustrative experiments (time buckets are highly simplified; the early-giving result depends mainly on the altruism weight, and the model favors early giving). Under cross-country long-run returns the direction is consistent and the numbers vary with the return level; converting housing to cash late in life can clearly reduce the shortfall (illustrative, with assumed values), and a spouse is not yet modeled; actual quotes for immediate annuities were not found and the annuity price remains an assumption; Section 3.18 used data to fill in assumptions, and only the cost of a hired caregiver and the order of magnitude of housing yielded figures worth referencing, mostly secondhand compilations. This is a model for education and research; it is not computed from anyone's assets and age and is not investment advice.
 
-## 名詞表
+## Glossary
 
-| 名詞 | 意思 |
+| Term | Meaning |
 | --- | --- |
-| 剩零（die with zero） | 模型中「最大化一生效用、遺產效用權重 b=0」的最佳消費策略（動態規劃求解） |
-| 4% 法則 | 65 歲起每年提領 65 歲財富的 4%（實質定額）、股票 60% 的傳統規則 |
-| 精確求解 | 求解時直接用全部歷史報酬年份（等權重），不從分布抽樣，消除求解雜訊 |
-| gamma | 相對風險趨避係數（CRRA）；1 為對數效用，越大越想平滑消費 |
-| 享受權重 | 越老享受能力越低的權重（下限由 health\_floor 設），加上年輕時的記憶紅利 |
-| 耗盡率 | 退休後某年手頭財富低於 0.05（年收入倍數）的比例；預設以出生世代為分母 |
-| 缺口 | 付完醫療後的手頭現金不足最低生活消費的部分，由安全網補足 |
-| 安全網 | 模型假設保障最低生活消費，缺口免費補足（第 3.22 節讓缺口有代價） |
-| 公平價／加價 load | 按模型死亡率與債券報酬算出的年金價格為公平價；加價是保險公司加收的比例 |
-| 年金化比例 | 65 歲時拿多少比例財富買終身實質年金（以 65 歲存活者計） |
-| 等價年消費差（CE） | 基準策略每年消費需乘 (1+CE) 才能追上剩零的一生效用 |
-| 算術平均／幾何平均 | 報酬的算術平均和複利平均；標準差越大，幾何平均越低於算術平均 |
-| 模型內一致性 | 結果由模型的設定必然推得，不屬於對現實的檢驗（例：最佳化的策略在自己的效用下不輸任何規則） |
-| 區塊自助法 | 模擬時以平穩自助法抽歷史年份（平均區塊長 L、環狀接續），保留序列相關；求解仍假設每年獨立（第 3.20 節） |
-| 全域敏感度 | 在假設的參數範圍內取 150 組拉丁超立方樣本，數結論成立的比例 |
+| Die with zero (剩零) | In the model, the optimal consumption strategy that "maximizes lifetime utility with bequest utility weight b=0" (solved by dynamic programming) |
+| 4% rule | The conventional rule of withdrawing 4% of wealth at 65 each year (fixed in real terms) from age 65, with 60% equities |
+| Exact solve | Solving directly with all historical return years (equally weighted), without sampling from a distribution, which removes solver noise |
+| gamma | Relative risk-aversion coefficient (CRRA); 1 is log utility, and the larger it is, the more one wants to smooth consumption |
+| Enjoyment weight | The weight by which enjoyment capacity falls with age (the floor is set by health\_floor), plus the memory dividend when young |
+| Depletion rate | The share of people whose cash on hand falls below 0.05 (multiple of annual income) in some year after retirement; by default the birth cohort is the denominator |
+| Shortfall | The part by which cash on hand after paying medical costs is insufficient for the minimum living consumption, which is filled by the safety net |
+| Safety net | The model assumes minimum living consumption is guaranteed and the shortfall is filled for free (Section 3.22 gives the shortfall a cost) |
+| Fair price / loading | The annuity price computed from the model's mortality and bond return is the fair price; the loading is the percentage the insurer adds |
+| Annuitization share | The share of wealth used to buy a lifetime real annuity at 65 (measured among survivors to 65) |
+| Equivalent annual consumption gap (CE) | The factor (1+CE) by which the benchmark strategy's annual consumption must be multiplied to catch up with die-with-zero's lifetime utility |
+| Arithmetic / geometric mean | The arithmetic mean and the compound mean of returns; the larger the standard deviation, the further the geometric mean falls below the arithmetic mean |
+| Internal consistency of the model | A result that follows necessarily from the model's setup and is not a test against reality (example: an optimized strategy cannot lose to any rule under its own utility) |
+| Block bootstrap | Drawing historical years in simulation with a stationary bootstrap (mean block length L, circular continuation), preserving serial correlation; the solve still assumes independence across years (Section 3.20) |
+| Global sensitivity | Drawing 150 Latin hypercube samples within assumed parameter ranges and counting the share in which a conclusion holds |
 
-## 資料來源與可重現性
+## Data sources and reproducibility
 
-資料取得日 2026-11-25。所有程式與輸出都在專案資料夾；精確求解沒有隨機性，固定隨機種子重跑會得到逐行相同的結果；不同模擬種子之間的雜訊約 0.3 個百分點。
+Data were obtained on 2026-11-25. All programs and outputs are in the project folder; the exact solve has no randomness, and rerunning with fixed random seeds gives line-by-line identical results; the noise between different simulation seeds is about 0.3 percentage points.
 
-### 官方資料
+### Official data
 
-| 資料 | 來源 |
+| Data | Source |
 | --- | --- |
-| 簡易生命表（113 年） | 內政部統計處「歷年簡易生命表」電子書 |
-| CPI | 行政院主計總處《物價統計月報》第 670 期 |
-| 十年期公債殖利率、重貼現率 | 中央銀行利率統計 |
-| 發行量加權股價報酬指數 | 臺灣證券交易所 API |
-| 加權股價指數年底收盤（1967–2024） | 維基百科轉載，只用證交所特刊核對兩年 |
-| 醫療自付 | 衛福部《中華民國 113 年國民醫療保健支出》（2026-02）、主計總處國情統計通報第 231 號 |
-| 長照失能 | 衛福部次長 2025 年 6 月說明、勞動部移工調查（搜尋摘要） |
-| 退休年金、平均薪資 | 勞保局與主計總處（媒體轉述，沒讀原始檔） |
+| Abridged life table (ROC year 113) | Ministry of the Interior, Department of Statistics, "Abridged Life Tables" e-book |
+| CPI | DGBAS Price Statistics Monthly, No. 670 |
+| 10-year government bond yield, rediscount rate | Central Bank interest-rate statistics |
+| Capitalization-weighted total return index | Taiwan Stock Exchange API |
+| Year-end close of the capitalization-weighted price index (1967-2024) | Reproduced by Wikipedia; only two years were checked against a TWSE special issue |
+| Out-of-pocket medical cost | MOHW "National Health Expenditure, ROC Year 113" (2026-02), DGBAS National Statistics Bulletin No. 231 |
+| LTC disability | Statement of a MOHW deputy minister in June 2025, Ministry of Labor migrant-worker survey (search abstracts) |
+| Retirement annuity, average salary | Bureau of Labor Insurance and DGBAS (as reported by the media; original files not read) |
 
-另有主計總處《114 年家庭收支調查報告》附表 3（按經濟戶長年齡組別分，[stat.gov.tw](https://www.stat.gov.tw/News_Content.aspx?n=3911&s=236589)，整理在 data/tw\_household\_by\_age\_114.csv）；財富與遺產按年齡的臺灣官方統計沒有找到。跨國報酬用 Jordà、Schularick 與 Taylor 的總體歷史資料庫 R6（macrohistory.net，下載至 data/jst/，原檔為 Stata 格式）；房產、外看費用、即期年金與失能年齡的資料見 3.16 與 3.18。
+There is also DGBAS "ROC Year 114 Household Income and Expenditure Survey Report", Appendix Table 3 (by age group of the household head, [stat.gov.tw](https://www.stat.gov.tw/News_Content.aspx?n=3911&s=236589), compiled in data/tw\_household\_by\_age\_114.csv); no official Taiwan statistics on wealth and bequests by age were found. Cross-country returns use the Jorda-Schularick-Taylor Macrohistory Database R6 (macrohistory.net, downloaded to data/jst/, the original file in Stata format); data on housing, hired-caregiver cost, immediate annuities and age of disability are in 3.16 and 3.18.
 
-### 書與文獻
+### Book and literature
 
-- 《別把你的錢留到死》主張依 [Sloww 書摘](https://www.sloww.co/die-with-zero-book/) 整理；後來在內建瀏覽器讀完了全書正文與註釋，以原文為準。
-- [De Nardi、French 與 Jones（2010）](https://nber.org/papers/w15149)。
-- [Van Boven 與 Gilovich（2003）](https://cdn.vanderbilt.edu/vu-wp0/wp-content/uploads/sites/59/2011/05/06143905/to-do-or-to-have.pdf)。
-- [Hershfield 等：The Annuity Puzzle Revisited](https://mrdrc.isr.umich.edu/publication/the-annuity-puzzle-revisited/)。
-- 富邦「鑫安e生即期年金保險」[報導範例](https://udn.com/news/story/7239/9452462)。
+- The claims of *Die with Zero* were first compiled from the [Sloww book summary](https://www.sloww.co/die-with-zero-book/); later the whole body text and notes were read in the built-in browser, and the original text prevails.
+- [De Nardi, French and Jones (2010)](https://nber.org/papers/w15149).
+- [Van Boven and Gilovich (2003)](https://cdn.vanderbilt.edu/vu-wp0/wp-content/uploads/sites/59/2011/05/06143905/to-do-or-to-have.pdf).
+- [Hershfield et al.: The Annuity Puzzle Revisited](https://mrdrc.isr.umich.edu/publication/the-annuity-puzzle-revisited/).
+- Fubon "Xin An e-Sheng immediate annuity insurance", [news example](https://udn.com/news/story/7239/9452462).
 
-### 程式與重跑
+### Programs and rerunning
 
-核心模型 die\_with\_zero\_model.py、年金 die\_with\_zero\_annuity.py、長照 die\_with\_zero\_ltc.py；校準 calibrate\_real.py、calibrate\_medical.py、build\_long\_returns.py；主要實驗 multiseed.py、convergence.py、long\_sample.py、diag\_ushape.py、diag\_cmin.py、med\_rerun.py、med\_long.py、ltc\_rerun.py、ltc\_mort\_sens.py、book\_claims\_test.py。後續新增：num\_validation.py、num\_validation\_D.py（3.13）、sens\_global.py（3.14）、gap\_metric.py（3.15）、jst\_returns.py、ltc\_age\_check.py（3.16）、housing\_test.py（3.17）、ltc\_cost\_check.py（3.18）；核心模型新增 house\_h、house\_age 兩個參數（預設 0，舊結果不受影響）。執行方式：`python -X utf8 -I <檔名>`。後續新增：geo\_block.py、merton\_diag.py（3.20）、annuity\_stress.py（3.21）、safety\_net.py（3.22）、sens\_global\_ce.py（3.14）；一鍵重跑、章節對照表與套件版本見 REPRODUCE.md。
+Core model die\_with\_zero\_model.py, annuity die\_with\_zero\_annuity.py, LTC die\_with\_zero\_ltc.py; calibration calibrate\_real.py, calibrate\_medical.py, build\_long\_returns.py; main experiments multiseed.py, convergence.py, long\_sample.py, diag\_ushape.py, diag\_cmin.py, med\_rerun.py, med\_long.py, ltc\_rerun.py, ltc\_mort\_sens.py, book\_claims\_test.py. Added later: num\_validation.py, num\_validation\_D.py (3.13), sens\_global.py (3.14), gap\_metric.py (3.15), jst\_returns.py, ltc\_age\_check.py (3.16), housing\_test.py (3.17), ltc\_cost\_check.py (3.18); the core model gained two parameters, house\_h and house\_age (default 0; old results are unaffected). How to run: `python -X utf8 -I <file name>`. Added later still: geo\_block.py, merton\_diag.py (3.20), annuity\_stress.py (3.21), safety\_net.py (3.22), sens\_global\_ce.py (3.14); the one-step rerun, the chapter-to-script table and the package versions are in REPRODUCE.md.
 
-### 假設清單
+### List of assumptions
 
-起始財富 0.5 倍年收入、折現 0.98、享受能力曲線（中點 72 歲、下限 0.30）、記憶紅利 30%、最低生活消費 0.25、gamma（1、2、4）、股利率 4%、醫療自付年齡分布與 3% 成長、醫療離散度 sigma、失能發生率成長 8%、失能者死亡危險 2 倍（測 1、3 倍）、失能者享受折扣 0.5。
+Initial wealth 0.5 times annual income, discount factor 0.98, enjoyment-capacity curve (midpoint 72, floor 0.30), memory dividend 30%, minimum living consumption 0.25, gamma (1, 2, 4), dividend yield 4%, age distribution of out-of-pocket medical cost and 3% growth, medical dispersion sigma, disability onset growth 8%, disabled mortality hazard 2 times (1 and 3 times tested), enjoyment discount for the disabled 0.5.

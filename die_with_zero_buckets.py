@@ -1,13 +1,13 @@
 """
-時間桶（書中規則 7）模型（教育／研究用途，不構成投資建議）。
+Time-bucket model (book Rule 7) (for education and research only; not investment advice).
 
-把人生切成每 L 年一個「時間桶」（從 30 歲起），每個桶裡有一個只能在這個桶的年齡窗口內做的一次性體驗：
-  - 花費 K（年收入倍數，從手頭現金扣），體驗效用 bonus = mu × (L/10) × 享受能力權重（隨年齡衰退，含記憶紅利）。
-  - 窗口內任一年都可以做，但每個桶最多一次；窗口過了沒做就錯過。
-  - 桶與桶之間狀態重置，所以狀態只需要（財富、這個桶是否已做）。
-  - mu = 0 即沒有時間桶（基準）。K 與 bonus 都隨 L 等比例縮放，讓不同桶長的終身體驗總量相近。
-需要 med_scale > 0（手頭現金狀態）；要「無醫療」請把 med_scale 設成極小值。
-先決條件：die_with_zero_model.py、die_with_zero_annuity.py 放在同一資料夾。
+Life is cut into "time buckets" of L years each (from age 30); each bucket holds a one-off experience that can only be done within that bucket's age window:
+  - Cost K (multiple of annual income, deducted from cash on hand); experience utility bonus = mu x (L/10) x enjoyment weight (declines with age, includes the memory dividend).
+  - It can be done in any year of the window, but at most once per bucket; if the window passes without it, it is missed.
+  - The state resets between buckets, so the state only needs (wealth, whether this bucket's experience has been done).
+  - mu = 0 means no time buckets (baseline). K and the bonus are both scaled in proportion to L, so lifetime experience totals are similar across bucket lengths.
+Requires med_scale > 0 (cash-on-hand state); for "no medical cost" set med_scale to a tiny value.
+Prerequisite: die_with_zero_model.py and die_with_zero_annuity.py must be in the same folder.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -47,7 +47,7 @@ class BucketPolicy:
             else:
                 V0 = Vn
             V0n, V1n = V0, V1
-        # 65 歲（起始）以前的年齡也包含在 [start, end) 內，上面一次解完
+        # ages before 65 (the start) are also included in [start, end), solved in one pass above
 
 
 def simulate_buckets(p, pol, n=20000, seed=1):

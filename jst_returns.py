@@ -1,9 +1,9 @@
 """
-跨國長期報酬（Jordà-Schularick-Taylor R6，data/jst/JSTdatasetR6.dta）。教育／研究用途，不構成投資建議。
-實質報酬 = (1+名目總報酬)/(1+通膨)-1，通膨由 cpi 年增率算；股票用 eq_tr，債券用 bond_tr（總報酬，含價格變動）。
-樣本：美國、英國、日本、德國（1950 起避開惡性通膨）、17 國 1950–2020 合併（隨機抽 300 個國家年）、17 國 1900–2020 合併（隨機抽 300 個國家年）。
-求解：精確（全部樣本年份等權重，iid），福利與耗盡率比較同 long_sample。水準：原始、平移到 5%。
-注意：模型假設報酬 iid，所以這裡只改變報酬分布，不處理序列相關（區塊自助法需要另外處理，見報告限制）。
+Cross-country long-run returns (Jorda-Schularick-Taylor R6, data/jst/JSTdatasetR6.dta). For education and research only; not investment advice.
+Real return = (1 + nominal total return)/(1 + inflation) - 1, inflation from the annual change in cpi; equities use eq_tr, bonds use bond_tr (total return, including price changes).
+Samples: US, UK, Japan, Germany (from 1950 to avoid hyperinflation), pooled 17 countries 1950-2020 (300 country-years drawn at random), pooled 17 countries 1900-2020 (300 country-years drawn at random).
+Solve: exact (all sample years equally weighted, iid); welfare and depletion-rate comparison as in long_sample. Levels: raw, shifted to 5%.
+Note: the model assumes iid returns, so this only changes the return distribution and does not handle serial correlation (a block bootstrap would need separate treatment; see the report's limitations).
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

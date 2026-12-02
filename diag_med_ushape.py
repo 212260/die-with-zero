@@ -1,4 +1,4 @@
-"""加入醫療自付後，年金替代率的耗盡率谷底移到哪裡（精確求解，股票 5%，22 年樣本，官方平均自付）。"""
+"""Where the bottom of the depletion rate versus annuity replacement rate curve moves once out-of-pocket medical cost is added (exact solve, equity 5%, 22-year sample, official average out-of-pocket)."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from concurrent.futures import ProcessPoolExecutor

@@ -1,13 +1,13 @@
 """
-勞動供給（書中規則 6、8：健康、自由時間、金錢；淨資產高峰是日期）。教育／研究用途，不構成投資建議。
+Labor supply (book Rules 6 and 8: health, free time, money; the net-worth peak is a date). For education and research only; not investment advice.
 
-每年的工作狀態有三種：0 全職、1 半職、2 退休；只能往退休的方向走（全職 -> 半職 -> 退休，不能回頭）。
-  - 全職：收入 1.0；半職：收入 part（預設 0.5）；退休：沒有工作收入。
-  - 65 歲起另有退休年金 pension（與是否繼續工作無關）；70 歲起強制退休；earliest 歲以前只能全職。
-  - 自由時間：全職時享受能力乘 (1 - lam)，半職乘 (1 - lam/2)，退休乘 1。lam 是假設（書強調時間是三個要素之一，但沒給數字）。
-  - 比較「彈性」（每年可選）與「固定 65 歲退休」（同樣有 lam 的自由時間代價，福利才可比）。
-狀態 = (財富, 工作狀態)；需要 med_scale > 0（手頭現金狀態）。
-先決條件：die_with_zero_model.py、die_with_zero_annuity.py 放在同一資料夾。
+There are three work states each year: 0 full-time, 1 part-time, 2 retired; movement is only toward retirement (full-time -> part-time -> retired, no going back).
+  - Full-time: income 1.0; part-time: income part (default 0.5); retired: no work income.
+  - From 65 there is also a retirement pension (independent of whether one keeps working); retirement is compulsory from 70; before age `earliest` only full-time is possible.
+  - Free time: enjoyment capacity is multiplied by (1 - lam) when full-time, (1 - lam/2) when part-time, 1 when retired. lam is an assumption (the book stresses that time is one of three elements but gives no number).
+  - Compare "flexible" (choose each year) with "fixed retirement at 65" (with the same free-time cost lam, so that welfare is comparable).
+State = (wealth, work state); requires med_scale > 0 (cash-on-hand state).
+Prerequisite: die_with_zero_model.py and die_with_zero_annuity.py must be in the same folder.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -25,7 +25,7 @@ def phi(k, lam):
 
 
 def extra_income(p, a, k, part):
-    """目標收入 = 工作收入 + （65 歲後）年金；backstep 內部已含 income(p,a)，這裡給差額"""
+    """Target income = work income + (after 65) pension; backstep already includes income(p,a), so give the difference here"""
     target = earnings(k, part) + (p.pension if a >= p.retire else 0.0)
     return target - income(p, a)
 
@@ -69,7 +69,7 @@ class LaborPolicy:
         self.A = lambda a: allowed(a, mode, earliest, p)
 
     def choose(self, a, s, W):
-        """各人（目前狀態 s、財富 W）選今年的活動 k"""
+        """Each person (current state s, wealth W) chooses this year's activity k"""
         i = a - self.p.start
         A = self.A(a)
         best = np.full(len(W), -np.inf); kk = s.copy()
@@ -78,7 +78,7 @@ class LaborPolicy:
             ok = (k >= s)
             upd = ok & (q > best)
             best = np.where(upd, q, best); kk = np.where(upd, k, kk)
-        # 找不到可行活動時（例如固定模式的過渡）維持原狀態
+        # when no feasible activity is found (e.g. transition under the fixed mode), keep the current state
         return kk
 
 
