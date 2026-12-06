@@ -32,7 +32,7 @@ def base_params(**kw):
     work, m65, k = med_levels(kw.pop("med_k", 0.03), kw.get("retire", 65))
     p = Params(start=START, end=END, retire=65, w0=0.3, cmin=PROF["cmin_q1"] / U, mu_e=0.04, sd_e=0.17, mu_b=0.01, sd_b=0.05,
                surv_table={a: QX[a - START] for a in range(START, END)}, med_scale=m65, med_work=work, med_k=k, med_sigma=0.5,
-               nW=100, nC=40, nS=60, e_grid=(0.0, 0.25, 0.5, 0.75, 1.0), wmax=60.0)
+               nW=100, nC=80, c_pow=3.0, moment_match=True, nS=60, e_grid=(0.0, 0.25, 0.5, 0.75, 1.0), wmax=60.0)
     p = replace(p, inc_path=np.array(PROF["income_shape"]))
     return replace(p, **kw)
 

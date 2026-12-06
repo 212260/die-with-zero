@@ -10,7 +10,7 @@ from multiprocessing import Pool
 import ntd_common as nc
 
 U = nc.U
-CAL = dict(gamma=1.5, b=30.0, beta=0.98, mu_e=0.02, memory=0.3, health_mid=70.0, nW=110, nC=40, nS=300)
+CAL = dict(gamma=1.5, b=30.0, beta=0.99, mu_e=0.02, memory=0.3, health_mid=70.0, nW=110, nC=80, c_pow=3.0, moment_match=True, nS=300)
 Q = nc.PROF["quintile"]; QK = list(Q)
 NA = nc.U / float(np.mean(nc.PROF["disp_income"][(nc.AGES >= 30) & (nc.AGES <= 64)]))
 

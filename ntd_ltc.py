@@ -34,7 +34,7 @@ def solve_ltc(p, L, mort, onset):
     rng = np.random.default_rng(p.solve_seed)
     Re, Rb = draw_returns(p, p.nS, rng)
     if p.moment_match: Re, Rb = Re * (1 + p.mu_e) / Re.mean(), Rb * (1 + p.mu_b) / Rb.mean()
-    Wg = p.wmax * np.linspace(0, 1, p.nW) ** 2.5; fr = np.linspace(0, 1, p.nC); ages = np.arange(p.start, p.end)
+    Wg = p.wmax * np.linspace(0, 1, p.nW) ** 2.5; fr = np.linspace(0, 1, p.nC) ** p.c_pow; ages = np.arange(p.start, p.end)
     Bg = p.b * np.log1p(Wg); V = [Bg.copy(), Bg.copy()]
     mult, wts = med_nodes(p)
     cp = np.zeros((2, len(ages), p.nW)); ep = np.zeros((2, len(ages), p.nW))

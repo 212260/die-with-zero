@@ -22,7 +22,7 @@ function dwzChecks() {
   const S0 = Object.assign({}, DEF), M = DWZ.solve(DWZ.makeModel(buildP(S0)));
   let anyDrop = 0, bigDrop = 0, total = 0; const cm = M.P.cmin;
   for (let ia = 0; ia < M.n; ia++) for (let i = 1; i < M.nW; i++) {
-    total++; const d = M.cpol[ia][i - 1] - M.cpol[ia][i], step = Math.max(M.Wg[i] - cm, 0) / (M.nC - 1);
+    total++; const d = M.cpol[ia][i - 1] - M.cpol[ia][i], step = Math.max(M.Wg[i] - cm, 0) * (M.P.cpow || 1) / (M.nC - 1); /* largest gap of the power-spaced consumption options */
     if (d > 1e-9) { anyDrop++; if (d > 1.5 * step + 1e-9) bigDrop++; }
   }
   rec("性質", `消費政策對現金單調不減（任何下降 ${anyDrop}/${total} 格是消費檔位跳動；下降超過 1.5 檔距的 ${bigDrop} 格）`, bigDrop === 0, bigDrop + " 格");

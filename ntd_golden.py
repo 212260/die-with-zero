@@ -17,7 +17,7 @@ QX = nc.QX                      # ages 25..99, total population
 SHAPE = D["income_shape"]
 INC_MEAN = D["income_mean"]
 DEF = dict(incomeWork=round(INC_MEAN), incomeRet=round(D["ret_income"]), start=25, retire=65, w0=round(0.3 * INC_MEAN), cmin=round(D["cmin_q1"]),
-           medWork=None, med65=None, medMult=1.0, medK=3.0, medSigma=0.5, gamma=1.5, beta=0.98, b=30.0, memory=0.3, hmid=70.0, hfloor=0.3,
+           medWork=None, med65=None, medMult=1.0, medK=3.0, medSigma=0.5, gamma=1.5, beta=0.99, b=30.0, memory=0.3, hmid=70.0, hfloor=0.3,
            muE=2.0, sdE=17.0, muB=1.0, sdB=5.0, corr=0.0, house=0, houseAge=75, taxWork=0.0, taxPension=0.0, taxGain=0.0, pensionInfl=0.0)
 med = D["medical"]
 DEF["medWork"] = round(float(np.mean(med[(nc.AGES >= 25) & (nc.AGES <= 64)])) / 100) * 100
@@ -55,7 +55,7 @@ def build(over):
                mu_e=s["muE"] / 100, sd_e=s["sdE"] / 100, mu_b=s["muB"] / 100, sd_b=s["sdB"] / 100, corr=s["corr"],
                surv_table={a: QX[a - 25] for a in range(start, end)}, med_scale=m0, med_work=s["medWork"] * s["medMult"] / U, med_k=k, med_sigma=s["medSigma"],
                tax_work=s["taxWork"] / 100, tax_pension=s["taxPension"] / 100, tax_gain=s["taxGain"] / 100, pension_infl=s["pensionInfl"] / 100,
-               house_h=s["house"] / U, house_age=s["houseAge"], inc_path=inc, nW=110, nC=40, nS=600, wmax=60.0, moment_match=True, e_grid=(0.0, 0.25, 0.5, 0.75, 1.0))
+               house_h=s["house"] / U, house_age=s["houseAge"], inc_path=inc, nW=110, nC=80, c_pow=3.0, nS=600, wmax=60.0, moment_match=True, e_grid=(0.0, 0.25, 0.5, 0.75, 1.0))
     return p, U
 
 

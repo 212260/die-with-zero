@@ -110,7 +110,7 @@ const DWZ_DATA = {"ages": [25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 3
 </script>
 <script>
 // preference defaults = best row of data/ntd_calibration.csv (written by ntd_calibrate.py; do not edit by hand)
-const DWZ_FIT = {"gamma": 1.5, "b": 30.0, "beta": 0.98, "muE": 2.0, "memory": 0.3, "hmid": 70.0, "rmse": 0.047, "near": [{"gamma": 1.0, "b": 30.0, "beta": 0.98, "muE": 2.0, "rmse": 0.035}, {"gamma": 2.0, "b": 30.0, "beta": 0.99, "muE": 1.0, "rmse": 0.036}, {"gamma": 1.5, "b": 30.0, "beta": 0.99, "muE": 1.0, "rmse": 0.043}, {"gamma": 1.5, "b": 20.0, "beta": 0.99, "muE": 1.0, "rmse": 0.045}, {"gamma": 2.0, "b": 50.0, "beta": 0.98, "muE": 2.0, "rmse": 0.045}, {"gamma": 1.5, "b": 50.0, "beta": 0.98, "muE": 2.0, "rmse": 0.046}, {"gamma": 1.5, "b": 30.0, "beta": 0.98, "muE": 2.0, "rmse": 0.047}, {"gamma": 1.0, "b": 20.0, "beta": 0.99, "muE": 1.0, "rmse": 0.05}, {"gamma": 1.0, "b": 20.0, "beta": 0.99, "muE": 2.0, "rmse": 0.051}], "near_note": "near-best set from ntd_identify.py (nS=60 solves, so differences of ~0.01 in RMSE are within noise)"};
+const DWZ_FIT = {"gamma": 1.5, "b": 30.0, "beta": 0.99, "muE": 2.0, "memory": 0.3, "hmid": 70.0, "rmse": 0.023, "near": [{"gamma": 1.5, "b": 30.0, "beta": 0.99, "muE": 2.0, "rmse": 0.023}, {"gamma": 1.5, "b": 20.0, "beta": 1.0, "muE": 1.0, "rmse": 0.03}, {"gamma": 2.0, "b": 30.0, "beta": 0.99, "muE": 2.0, "rmse": 0.035}, {"gamma": 1.5, "b": 50.0, "beta": 0.98, "muE": 3.0, "rmse": 0.037}, {"gamma": 2.0, "b": 20.0, "beta": 1.0, "muE": 1.0, "rmse": 0.038}, {"gamma": 1.0, "b": 20.0, "beta": 0.99, "muE": 2.0, "rmse": 0.039}, {"gamma": 1.0, "b": 30.0, "beta": 0.98, "muE": 3.0, "rmse": 0.042}], "near_note": "near-best set from ntd_identify.py (nS=60 solves, so differences of ~0.01 in RMSE are within noise)"};
 
 </script>
 <script>
@@ -184,7 +184,7 @@ function dwzEngineInit(root) { // self-contained: its source text is also run in
     let V = new Float64Array(nW); // value at the end age: bequest utility
     const Bg = new Float64Array(nW); for (let i = 0; i < nW; i++) Bg[i] = P.b * Math.log1p(Wg[i]);
     if (useB) for (let i = 0; i < nW; i++) V[i] = Bg[i];
-    const fr = new Float64Array(nC); for (let j = 0; j < nC; j++) fr[j] = j / (nC - 1);
+    const fr = new Float64Array(nC); for (let j = 0; j < nC; j++) fr[j] = Math.pow(j / (nC - 1), P.cpow || 1); // cpow>1: denser options at low consumption fractions
     const util = c => Math.abs(P.gamma - 1) < 1e-9 ? Math.log(c) + P.A : (Math.pow(c, 1 - P.gamma) - 1) / (1 - P.gamma) + P.A;
     const FE = E.map(() => new Float64Array(nW)), BE = E.map(() => new Float64Array(nW));
     const Vc = new Float64Array(nW);
@@ -263,7 +263,7 @@ function dwzEngineInit(root) { // self-contained: its source text is also run in
     const cpol = [[], []], epol = [[], []];
     let V = [new Float64Array(nW), new Float64Array(nW)];
     if (useB) for (let i = 0; i < nW; i++) { V[0][i] = P.b * Math.log1p(Wg[i]); V[1][i] = V[0][i]; }
-    const fr = new Float64Array(nC); for (let j = 0; j < nC; j++) fr[j] = j / (nC - 1);
+    const fr = new Float64Array(nC); for (let j = 0; j < nC; j++) fr[j] = Math.pow(j / (nC - 1), P.cpow || 1); // cpow>1: denser options at low consumption fractions
     const util = c => Math.abs(P.gamma - 1) < 1e-9 ? Math.log(c) + P.A : (Math.pow(c, 1 - P.gamma) - 1) / (1 - P.gamma) + P.A;
     const F0 = E.map(() => new Float64Array(nW)), F1 = E.map(() => new Float64Array(nW)), BE = E.map(() => new Float64Array(nW));
     const Vc = [new Float64Array(nW), new Float64Array(nW)];
@@ -550,7 +550,7 @@ dwzEngineInit(typeof window !== "undefined" ? window : globalThis);
       gamma: s.gamma, beta: s.beta, A: 2, b: s.b, memory: s.memory, hmid: s.hmid, hscale: 8, hfloor: s.hfloor,
       muE: s.muE / 100, sdE: s.sdE / 100, muB: s.muB / 100, sdB: s.sdB / 100, corr: s.corr,
       houseH: s.house / U, houseAge: s.houseAge, taxWork: s.taxWork / 100, taxPension: s.taxPension / 100, taxGain: s.taxGain / 100, pensionInfl: s.pensionInfl / 100,
-      nW: 110, nC: 40, nS: 80, wmax: 60,
+      nW: 110, nC: 80, cpow: 3, nS: 80, wmax: 60,
       ltc: !!s.ltc, ltcCost: s.ltcCost / U, ltcTarget: s.ltcTarget / 100, ltcMort: s.ltcMort, ltcK: 0.08,
     };
   }
@@ -992,7 +992,7 @@ dwzEngineInit(typeof window !== "undefined" ? window : globalThis);
           <tr><td>退休時資產（中位）</td><td>${rg(r => r.o.retW * U, wan)} 萬</td><td>${wan(last.out.retW * U)} 萬</td></tr>
           <tr><td>退休後需靠安全網的機率</td><td>${rg(r => r.o.exhaustRate, pctf)}</td><td>${pctf(last.out.exhaustRate)}</td></tr>
           <tr><td>遺產中位數</td><td>${rg(r => r.o.bqMedian * U, wan)} 萬</td><td>${wan(last.out.bqMedian * U)} 萬</td></tr></table>
-          <p class="hint">各組的 γ 在 1–2、b 在 20–50、β 在 0.98–0.99、股票報酬在 1–2%，對 7 個年齡層消費的配適誤差都相差不到 0.02（求解有雜訊，0.01 內的差異不可區分）。你把 b 設成 0 時，各組也固定 b=0。範圍只反映偏好參數的不確定，不含模型結構、資料與市場風險。</p>`;
+          <p class="hint">各組的 γ 在 1–2、b 在 20–50、β 在 0.98–1.0、股票報酬在 1–3%，對 7 個年齡層消費的配適誤差都相差不到 0.02（求解有雜訊，0.01 內的差異不可區分）。你把 b 設成 0 時，各組也固定 b=0。範圍只反映偏好參數的不確定，不含模型結構、資料與市場風險。</p>`;
         return;
       }
     };

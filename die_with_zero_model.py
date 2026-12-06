@@ -50,6 +50,7 @@ class Params:
     e_grid: tuple = (0.0, 0.2, 0.4, 0.6, 0.8, 1.0)
     exact_hist: bool = False     # True: solve using all historical returns with equal weights (no sampling), removing solver noise
     solve_seed: int = 0          # random seed for drawing return scenarios when solving (change it to check whether results are just noise)
+    c_pow: float = 1.0           # consumption options are cmin + (j/(nC-1))**c_pow * available cash; c_pow>1 packs more options at low fractions (the dashboard uses nC=80, c_pow=3)
     moment_match: bool = False   # rescale the drawn solve-time return sample so its mean equals 1+mu exactly (removes the seed noise of the sample mean; the dashboard engine always does this)
     surv_table: object = None   # official life table: dict {age: death probability qx}; None = use the Gompertz assumption
     med_scale: float = 0.0       # out-of-pocket medical cost: annual spending at 65 (multiple of income); 0 = no medical spending
@@ -157,7 +158,7 @@ def solve(p):
         if p.moment_match: Re, Rb = Re * (1 + p.mu_e) / Re.mean(), Rb * (1 + p.mu_b) / Rb.mean()
     Wg = p.wmax * np.linspace(0, 1, p.nW) ** 2.5
     ages = np.arange(p.start, p.end)
-    fr = np.linspace(0, 1, p.nC)
+    fr = np.linspace(0, 1, p.nC) ** p.c_pow
     V = bequest(p, Wg)                      # value at age end
     cpol = np.zeros((len(ages), p.nW))
     epol = np.zeros((len(ages), p.nW))

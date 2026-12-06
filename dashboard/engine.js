@@ -68,7 +68,7 @@ function dwzEngineInit(root) { // self-contained: its source text is also run in
     let V = new Float64Array(nW); // value at the end age: bequest utility
     const Bg = new Float64Array(nW); for (let i = 0; i < nW; i++) Bg[i] = P.b * Math.log1p(Wg[i]);
     if (useB) for (let i = 0; i < nW; i++) V[i] = Bg[i];
-    const fr = new Float64Array(nC); for (let j = 0; j < nC; j++) fr[j] = j / (nC - 1);
+    const fr = new Float64Array(nC); for (let j = 0; j < nC; j++) fr[j] = Math.pow(j / (nC - 1), P.cpow || 1); // cpow>1: denser options at low consumption fractions
     const util = c => Math.abs(P.gamma - 1) < 1e-9 ? Math.log(c) + P.A : (Math.pow(c, 1 - P.gamma) - 1) / (1 - P.gamma) + P.A;
     const FE = E.map(() => new Float64Array(nW)), BE = E.map(() => new Float64Array(nW));
     const Vc = new Float64Array(nW);
@@ -147,7 +147,7 @@ function dwzEngineInit(root) { // self-contained: its source text is also run in
     const cpol = [[], []], epol = [[], []];
     let V = [new Float64Array(nW), new Float64Array(nW)];
     if (useB) for (let i = 0; i < nW; i++) { V[0][i] = P.b * Math.log1p(Wg[i]); V[1][i] = V[0][i]; }
-    const fr = new Float64Array(nC); for (let j = 0; j < nC; j++) fr[j] = j / (nC - 1);
+    const fr = new Float64Array(nC); for (let j = 0; j < nC; j++) fr[j] = Math.pow(j / (nC - 1), P.cpow || 1); // cpow>1: denser options at low consumption fractions
     const util = c => Math.abs(P.gamma - 1) < 1e-9 ? Math.log(c) + P.A : (Math.pow(c, 1 - P.gamma) - 1) / (1 - P.gamma) + P.A;
     const F0 = E.map(() => new Float64Array(nW)), F1 = E.map(() => new Float64Array(nW)), BE = E.map(() => new Float64Array(nW));
     const Vc = [new Float64Array(nW), new Float64Array(nW)];

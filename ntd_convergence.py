@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from multiprocessing import Pool
 import ntd_common as nc
-CAL = dict(gamma=1.5, b=30.0, beta=0.98, mu_e=0.02, memory=0.3, health_mid=70.0, nW=110, nC=40)
+CAL = dict(gamma=1.5, b=30.0, beta=0.99, mu_e=0.02, memory=0.3, health_mid=70.0, nW=110, nC=80, c_pow=3.0, moment_match=True)
 
 def job(x):
     nS, seed = x

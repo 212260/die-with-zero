@@ -431,7 +431,7 @@
           <tr><td>退休時資產（中位）</td><td>${rg(r => r.o.retW * U, wan)} 萬</td><td>${wan(last.out.retW * U)} 萬</td></tr>
           <tr><td>退休後需靠安全網的機率</td><td>${rg(r => r.o.exhaustRate, pctf)}</td><td>${pctf(last.out.exhaustRate)}</td></tr>
           <tr><td>遺產中位數</td><td>${rg(r => r.o.bqMedian * U, wan)} 萬</td><td>${wan(last.out.bqMedian * U)} 萬</td></tr></table>
-          <p class="hint">各組的 γ 在 1–2、b 在 20–50、β 在 0.98–0.99、股票報酬在 1–2%，對 7 個年齡層消費的配適誤差都相差不到 0.02（求解有雜訊，0.01 內的差異不可區分）。你把 b 設成 0 時，各組也固定 b=0。範圍只反映偏好參數的不確定，不含模型結構、資料與市場風險。</p>`;
+          <p class="hint">各組的 γ 在 1–2、b 在 20–50、β 在 0.98–1.0、股票報酬在 1–3%，對 7 個年齡層消費的配適誤差都相差不到 0.02（求解有雜訊，0.01 內的差異不可區分）。你把 b 設成 0 時，各組也固定 b=0。範圍只反映偏好參數的不確定，不含模型結構、資料與市場風險。</p>`;
         return;
       }
     };
