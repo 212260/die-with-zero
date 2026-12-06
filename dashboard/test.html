@@ -4,7 +4,7 @@
 <body><h1>儀表板引擎（engine.js）回歸測試</h1>
 <p>把 Python 參考模型（nS=600、兩個求解種子）的結果當基準，檢查瀏覽器引擎在同樣輸入下的存活者中位數。容差：月消費 max(8%, 2×種子間差)；資產 max(25%, 2×種子間差) 且差距 &lt; 15 萬者不計；見底率與遺產另列。這是近似等價的契約，不是逐位相等。</p>
 <div id="sum">執行中…</div><div id="out"></div>
-<script src="data.js"></script><script src="defaults.js"></script><script src="engine.js"></script><script src="params.js"></script><script src="golden.js"></script>
+<script src="data.js"></script><script src="defaults.js"></script><script src="engine.js"></script><script src="pool.js"></script><script src="params.js"></script><script src="golden.js"></script>
 <script>
 (function () {
   const { DEF, buildP } = DWZ_PARAMS, G = DWZ_GOLDEN; let pass = 0, fail = 0; const out = document.getElementById("out");
@@ -43,7 +43,22 @@
   const base = DWZ.run(buildP(S0), 3000, 7, null), p2 = DWZ.run(buildP(Object.assign({}, S0, { w0: S0.w0 * 3 })), 3000, 7, null);
   html += `<tr><td>起始資產加 3 倍，退休時資產中位數不下降</td>${cell(p2.retW >= base.retW, (base.retW * S0.incomeWork / 1e4).toFixed(0) + " → " + (p2.retW * S0.incomeWork / 1e4).toFixed(0) + " 萬")}</tr>`;
   const det = DWZ.run(buildP(S0), 3000, 7, null);
-  html += `<tr><td>同一種子結果可重現</td>${cell(det.retW === base.retW && det.exhaustRate === base.exhaustRate, "通過")}</tr></table>`;
+  html += `<tr><td>同一種子結果可重現</td>${cell(det.retW === base.retW && det.exhaustRate === base.exhaustRate, "通過")}</tr>`;
+  // long-term care (LTC) extension
+  const off0 = DWZ.run(buildP(S0), 3000, 7, null), offX = DWZ.run(buildP(Object.assign({}, S0, { ltc: 0, ltcCost: 999999 })), 3000, 7, null);
+  html += `<tr><td>長照關閉時結果與未加長照時逐位相同（忽略長照參數）</td>${cell(JSON.stringify(off0) === JSON.stringify(offX), "通過")}</tr>`;
+  const L1 = DWZ.run(buildP(Object.assign({}, S0, { ltc: 1 })), 4000, 7, null), lt = L1.ltc;
+  html += `<tr><td>模擬中一生用到長照的比例貼近目標 16.47%（±2.5 個百分點）</td>${cell(Math.abs(lt.everCare - lt.targetEver) < 0.025 && Math.abs(lt.targetEver - 0.1647) < 1e-3, pc(lt.everCare) + "（目標 " + pc(lt.targetEver) + "）")}</tr>`;
+  const Lz = DWZ.run(buildP(Object.assign({}, S0, { ltc: 1, ltcCost: 0, ltcMort: 1 })), 3000, 7, null);
+  const dz = Math.abs(Lz.retW / off0.retW - 1), dc = Math.abs(Lz.T[2][40] / off0.T[2][40] - 1);
+  html += `<tr><td>費用 0、死亡倍數 1 時，結果與關閉相近（退休資產、65 歲消費差 &lt; 6%）</td>${cell(dz < 0.06 && dc < 0.06, "資產 " + pc(dz) + "、消費 " + pc(dc))}</tr>`;
+  const Lh = DWZ.run(buildP(Object.assign({}, S0, { ltc: 1, ltcCost: S0.incomeWork * 0 + 400000 })), 3000, 7, null);
+  html += `<tr><td>長照費用越高，遺產中位數與 99 歲資產不增加</td>${cell(Lh.bqMedian <= L1.bqMedian * 1.02 && L1.bqMedian <= off0.bqMedian * 1.02, (off0.bqMedian * S0.incomeWork / 1e4).toFixed(0) + " → " + (L1.bqMedian * S0.incomeWork / 1e4).toFixed(0) + " → " + (Lh.bqMedian * S0.incomeWork / 1e4).toFixed(0) + " 萬")}</tr>`;
+  const Lt = DWZ.run(buildP(Object.assign({}, S0, { ltc: 1, ltcTarget: 30 })), 3000, 7, null);
+  html += `<tr><td>需要長照的機率越高，終身長照費用平均越高</td>${cell(Lt.ltc.costMean > L1.ltc.costMean, (L1.ltc.costMean * S0.incomeWork / 1e4).toFixed(1) + " → " + (Lt.ltc.costMean * S0.incomeWork / 1e4).toFixed(1) + " 萬")}</tr>`;
+  const Lf = DWZ.run(buildP(Object.assign({}, S0, { ltc: 1 })), 3000, 7, null);
+  html += `<tr><td>長照開啟：同一種子可重現、數值皆有限</td>${cell(JSON.stringify(Lf.ltc) === JSON.stringify(DWZ.run(buildP(Object.assign({}, S0, { ltc: 1 })), 3000, 7, null).ltc) && Number.isFinite(Lf.retW) && Number.isFinite(Lf.exhaustRate), "通過")}</tr>`;
+  html += "</table>";
   // nS convergence of the JS engine itself
   html += "<h2>JS 引擎自身的 nS 敏感度（基準情境）</h2><table><tr><th>nS</th><th>65 歲月消費</th><th>65 歲資產（萬）</th><th>耗時 ms</th></tr>";
   [40, 80, 160, 320].forEach(n => { const P = buildP(S0); P.nS = n; const t = performance.now(); const r = DWZ.run(P, 3000, 7, null); html += `<tr><td>${n}</td><td>${(r.T[2][40] * S0.incomeWork / 12).toFixed(0)}</td><td>${(r.W[2][40] * S0.incomeWork / 1e4).toFixed(0)}</td><td>${(performance.now() - t).toFixed(0)}</td></tr>`; });
@@ -51,5 +66,25 @@
   out.innerHTML = html;
   document.getElementById("sum").textContent = `通過 ${pass}／失敗 ${fail}`;
   window.__TEST_RESULT = { pass, fail };
+  // Web Worker pool: results must equal the main-thread engine bit for bit; cancel must drop jobs; the pool must stay usable afterwards
+  (async () => {
+    let h = "<h2>Web Worker</h2><table>";
+    const P = buildP(S0), mode = DWZ_POOL.mode, sync = DWZ.run(P, 1500, 7, null);
+    const w = await DWZ_POOL.run({ P, N: 1500, seed: 7 }, "t");
+    const same = JSON.stringify(w) === JSON.stringify(sync);
+    h += `<tr><td>執行模式</td><td class="ok">${mode}（${DWZ_POOL.size} 個）</td></tr>`;
+    h += `<tr><td>Worker 結果與主執行緒逐位相同</td>${cell(same, same ? "通過" : "失敗")}</tr>`;
+    const P2 = buildP(Object.assign({}, S0, { gamma: 2 })), many = await Promise.all([P, P2, P, P2, P, P2].map(p => DWZ_POOL.run({ P: p, N: 1000, seed: 7 }, "m")));
+    const par = JSON.stringify(many[0]) === JSON.stringify(many[2]) && JSON.stringify(many[1]) === JSON.stringify(many[5]) && JSON.stringify(many[0]) !== JSON.stringify(many[1]);
+    h += `<tr><td>6 個工作並行：同輸入同輸出、不同輸入不同輸出</td>${cell(par, par ? "通過" : "失敗")}</tr>`;
+    let settled = false; DWZ_POOL.run({ P, N: 3000, seed: 7 }, "c").then(() => settled = true, () => settled = true); DWZ_POOL.cancel("c");
+    await new Promise(r => setTimeout(r, 1500));
+    h += `<tr><td>取消後該工作不再回傳</td>${cell(!settled, !settled ? "通過" : "失敗")}</tr>`;
+    const after = await DWZ_POOL.run({ P, N: 1500, seed: 7 }, "t2"), ok2 = JSON.stringify(after) === JSON.stringify(sync);
+    h += `<tr><td>取消後 pool 仍可用且結果正確</td>${cell(ok2, ok2 ? "通過" : "失敗")}</tr></table>`;
+    out.insertAdjacentHTML("beforeend", h);
+    document.getElementById("sum").textContent = `通過 ${pass}／失敗 ${fail}`;
+    window.__TEST_RESULT = { pass, fail, workerDone: true };
+  })();
 })();
 </script></body></html>

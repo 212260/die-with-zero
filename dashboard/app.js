@@ -48,6 +48,12 @@
       ["taxGain", "投資利得稅 %", 0, 30, 1, "n", "只對正報酬課，虧損不抵"],
       ["pensionInfl", "退休收入被通膨侵蝕 %／年", 0, 4, 0.25, "n", "0＝完全隨物價調整；>0＝名目固定給付"],
     ]],
+    ["長照（失能照護）", [
+      ["ltc", "納入長照情境", null, null, null, "sel:0=不納入（預設）,1=納入", "開啟後多一個「需要長照」的狀態：一旦進入就不會康復，每年多一筆長照費用，死亡風險也較高"],
+      ["ltcCost", "長照年費用（元／年）", 0, 1500000, 10000, "n", "快速設定：官方自付約 122,000（≈12.2 萬）、外看／部分機構約 252,000（≈25.2 萬）；這兩個數字是設計時的估計值，未在本專案內獨立查證，請自行改成你的情況"],
+      ["ltcTarget", "一生需要長照的機率 %", 5, 60, 0.5, "n", "預設 16.47%（設計時採用的目標值，來源未在本專案查證）；模型依此反推各年齡的發生率（每歲約 +8%）"],
+      ["ltcMort", "需長照後的死亡風險倍數", 1, 4, 0.25, "x", "存活率取 s 的該次方，2 約等於死亡風險加倍（假設值）"],
+    ]],
     ["對照組：傳統法則", [
       ["ruleSave", "工作期儲蓄率 %", 0, 50, 1, "n", "其餘全花"],
       ["ruleWd", "退休後提領率 %", 1, 10, 0.5, "n", "按退休時資產固定提領，加上退休收入"],
@@ -136,25 +142,27 @@
     const sc = b => b.map(r => r.map(v => v * U));
     return { ages: out.ages, W: sc(out.W), T: sc(out.T), S: sc(out.S), inc: out.inc.map(v => v * U), med: out.med.map(v => v * U), out };
   }
-  function schedule() { runSeq++; $("rangeOut").innerHTML = ""; $("rangeMsg").textContent = ""; clearTimeout(timer); history.replaceState(null, "", "#" + hashOf(S)); timer = setTimeout(run, 180); $("busy").style.display = "block"; }
+  function schedule() { runSeq++; rangeTok++; DWZ_POOL.cancel("range"); $("btnRange").disabled = false; $("rangeOut").innerHTML = ""; $("rangeMsg").textContent = ""; clearTimeout(timer); history.replaceState(null, "", "#" + hashOf(S)); timer = setTimeout(run, 180); $("busy").style.display = "block"; }
   function run() {
-    setTimeout(() => {
-      const P = buildP(S), U = S.incomeWork, t0 = performance.now();
-      const out = DWZ.run(P, 3000, 7, { saveRate: S.ruleSave / 100, wd: S.ruleWd / 100, equity: S.ruleEq / 100 });
+    const seq = ++runSeq, P = buildP(S), U = S.incomeWork, t0 = performance.now(), rule = { saveRate: S.ruleSave / 100, wd: S.ruleWd / 100, equity: S.ruleEq / 100 };
+    const bAlt = S.b === 0 ? DEF.b : 0;
+    // main run and the "other bequest motive" pass go to different workers at the same time; stale ones are dropped
+    DWZ_POOL.cancel("main");
+    const pMain = DWZ_POOL.run({ P, N: 3000, seed: 7, rule }, "main");
+    const pAlt = DWZ_POOL.run({ P: buildP(Object.assign({}, S, { b: bAlt })), N: 1500, seed: 7 }, "main");
+    const pNo = S.ltc ? DWZ_POOL.run({ P: buildP(Object.assign({}, S, { ltc: 0 })), N: 1500, seed: 7 }, "main") : null;
+    pMain.then(out => {
+      if (seq !== runSeq) return;
       const prev = last;
       last = { P, U, out, c: convert(out, U), rule: convert(out.rule, U), ms: performance.now() - t0, alt: null, prev: prev ? { c65: prev.kp65, ret: prev.kpRet } : null };
       render(); $("busy").style.display = "none";
-      // second pass: same settings with the other bequest motive, only to show both "exhaustion" numbers side by side
-      const seq = ++runSeq;
-      setTimeout(() => {
-        if (seq !== runSeq) return;
-        const bAlt = S.b === 0 ? DEF.b : 0;
-        const a = DWZ.run(buildP(Object.assign({}, S, { b: bAlt })), 1500, 7, null);
-        if (seq !== runSeq) return;
+      if (pNo) pNo.then(o => { if (seq !== runSeq || !last || last.out !== out) return; last.noLtc = { ret: o.retW * U, bq: o.bqMedian * U, exh: o.exhaustRate, c65: o.T[2][Math.max(65, o.ages[0]) - o.ages[0]] * U / 12 }; renderKpis(); }).catch(console.error);
+      pAlt.then(a => {
+        if (seq !== runSeq || !last || last.out !== out) return;
         last.alt = { b: bAlt, exh: a.exhaustRate, floor: a.floorAge, bq: a.bqMedian * U };
         renderKpis();
-      }, 30);
-    }, 5);
+      }).catch(console.error);
+    }).catch(e => { console.error(e); $("busy").style.display = "none"; });
   }
   function hashOf(s) { const q = new URLSearchParams(); Object.keys(DEF).forEach(k => { if (s[k] !== DEF[k]) q.set(k, s[k]); }); return q.toString(); }
   function readHash() { const q = new URLSearchParams(location.hash.replace(/^#/, "")), o = {}; Object.keys(DEF).forEach(k => { if (q.has(k)) { const v = q.get(k); o[k] = typeof DEF[k] === "string" ? v : +v; if (typeof DEF[k] !== "string" && !Number.isFinite(o[k])) delete o[k]; } }); return o; }
@@ -188,6 +196,11 @@
       ["資產見底中位年齡（安全網開始補足）", out.floorAge ? out.floorAge + " 歲" : "未見底", "中位數資產 < 0.05 倍年所得"],
       ["終身消費期望", wan(out.lifeCons * U) + " 萬", `傳統法則 ${wan(out.rule.lifeCons * U)} 萬；遺產與消費是互相替換，不能同時極大`],
     ];
+    if (out.ltc) {
+      const L = out.ltc, nl = last.noLtc, ds = (v, p, f) => `${v >= p ? "+" : "−"}${f(Math.abs(v - p))}`;
+      more.unshift(["一生用到長照的比例（模擬）", pctf(L.everCare), `目標 ${pctf(L.targetEver)}；有用到的人終身長照費中位 ${wan(L.costEverMedian * U)} 萬，全體平均 ${wan(L.costMean * U)} 萬`]);
+      more.unshift(["若不納入長照（對照）", nl ? `65 歲每月 ${fmt(nl.c65)} 元` : "計算中…", nl ? `退休資產 ${wan(nl.ret)} 萬（含長照 ${ds(c.W[2][ri], nl.ret, wan)} 萬）｜遺產中位 ${wan(nl.bq)} 萬（${ds(out.bqMedian * U, nl.bq, wan)} 萬）｜安全網 ${pctf(nl.exh)}（${(out.exhaustRate - nl.exh >= 0 ? "+" : "−") + pctf(Math.abs(out.exhaustRate - nl.exh))}）。對照組抽樣 1,500 條，小差異屬雜訊` : ""]);
+    }
     const card = k => `<div class="kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="d">${k[2]}</div></div>`;
     $("kpis").innerHTML = main.map(card).join(""); $("kpis2").innerHTML = more.map(card).join("");
     // conclusion sentence
@@ -195,7 +208,8 @@
     let tail;
     if (S.b === 0) tail = out.floorAge ? `中位數路徑的資產約在 <b>${out.floorAge} 歲</b>用完，之後靠安全網補到最低生活水位；退休後有 <b>${pctf(out.exhaustRate)}</b> 的路徑需要安全網補足（不等於破產）。` : `退休後有 <b>${pctf(out.exhaustRate)}</b> 的路徑需要安全網補足（不等於破產）。`;
     else tail = `中位數路徑到 99 歲仍留有約 <b>${wan(c.W[2][99 - a0])} 萬</b>，這是遺產動機 b=${S.b} 的結果，不是「剩零」；退休後需安全網的機率 ${pctf(out.exhaustRate)}${alt ? "，若改成死時剩零則為 <b>" + pctf(alt.exh) + "</b>" : ""}。`;
-    $("concl").innerHTML = `${mode}：${kA} 歲每月約可花 <b>${fmt(c65)}</b> 元（中位，含自付醫療），${P.retire <= a0 ? "目前" : "退休時"}資產約 <b>${wan(c.W[2][ri])}</b> 萬（P10–P90：${wan(p10)}–${wan(p90)} 萬）。${tail}`;
+    const ltcNote = out.ltc ? `<br>已納入長照情境：一生用到長照的比例約 ${pctf(out.ltc.everCare)}，年費用 ${wan(S.ltcCost)} 萬；「不納入」的對照見下方指標。` : "";
+    $("concl").innerHTML = `${mode}：${kA} 歲每月約可花 <b>${fmt(c65)}</b> 元（中位，含自付醫療），${P.retire <= a0 ? "目前" : "退休時"}資產約 <b>${wan(c.W[2][ri])}</b> 萬（P10–P90：${wan(p10)}–${wan(p90)} 萬）。${tail}${ltcNote}`;
     const chips = [`工作期年所得 ${fmt(S.incomeWork)}`, `退休 ${S.retire} 歲`, `退休後年收入 ${fmt(S.incomeRet)}`, `${S.start > 25 ? "目前" : "起始"}資產 ${wan(S.w0)} 萬`];
     const changed = Object.keys(DEF).filter(k => S[k] !== DEF[k]).length;
     $("chips").innerHTML = chips.map(t => `<span class="chip">${t}</span>`).join("") + `<span class="chip">${changed ? "已改動 " + changed + " 項（相對基準）" : "全國平均基準"}</span>` +
@@ -227,7 +241,7 @@
     drawChart("c2", { x0: a0, x1: endA, yfmt: v => fmt(v), zero: true, vlines: [P.retire], points: pts, ymin: 0,
       series: [...band(c.T.map(r => r.map(mo)), c1), ...snapS("Tm"),
         { x, y: c.T[2].map(mo), color: c1, w: 2.4, name: "你的模型（中位）" },
-        { x, y: rule.T[2].map(mo), color: c2, w: 2, dash: [5, 3], name: "傳統法則（中位）" },
+        { x, y: rule.T[2].map(mo), color: c2, w: 2, dash: [5, 3], name: S.ltc ? "傳統法則（中位，未含長照）" : "傳統法則（中位）" },
         { x, y: c.inc.map(mo), color: c3, w: 1.6, dash: [2, 3], name: "稅後收入" },
         { x, y: c.med.map((m, i) => (P.cmin * U + m) / 12), color: css("--ink2"), w: 1.3, dash: [2, 2], name: "安全網下限（最低生活＋醫療）" }, { x, y: c.med.map(mo), color: c4, w: 1.2, name: "自付醫療" }] });
     $("lg2").innerHTML = `<span><i style="background:${c1}"></i>模型消費中位數（帶：P25–P75／P10–P90）</span><span><i style="background:${c2}"></i>傳統法則</span><span><i style="background:${c3}"></i>稅後收入</span><span><i style="background:${css("--ink2")}"></i>安全網下限</span><span><i style="background:${c4}"></i>自付醫療／對照</span><span>◆ 主計總處同年齡層每位成人等值平均消費（65 歲以上為單一組，畫在 72 歲）</span>`;
@@ -250,7 +264,7 @@
   }
 
   // ---------- controls ----------
-  const BASIC = ["incomeWork", "incomeRet", "retire", "start", "w0", "medMult", "muE"];
+  const BASIC = ["incomeWork", "incomeRet", "retire", "start", "w0", "medMult", "muE", "ltc"];
   function ctlEl(k, label, mn, mx, step, type, help) {
     const w = document.createElement("div"); w.className = "ctl";
     if (type.startsWith("sel:")) {
@@ -322,20 +336,18 @@
     $("swMetric").onchange = () => swRes && drawSweep();
     $("btnSweep").onclick = runSweep;
   }
+  let sweepTok = 0, rangeTok = 0;
   function runSweep() {
     const s = SWEEP[+$("swVar").value], from = +$("swFrom").value, to = +$("swTo").value, n = Math.max(3, Math.min(11, +$("swN").value || 7));
     const vals = Array.from({ length: n }, (_, i) => from + (to - from) * i / (n - 1));
-    const res = []; $("btnSweep").disabled = true;
-    const step = i => {
-      if (i >= vals.length) { swRes = { key: s[0], label: s[1], vals, res }; $("btnSweep").disabled = false; $("swMsg").textContent = "完成"; drawSweep(); return; }
-      $("swMsg").textContent = `計算中 ${i + 1}/${vals.length}…`;
-      setTimeout(() => {
-        const S2 = Object.assign({}, S, { [s[0]]: ["retire", "shift", "house"].includes(s[0]) || vals[i] > 100 ? Math.round(vals[i]) : +vals[i].toFixed(3) });
-        const P = buildP(S2), out = DWZ.run(P, 1500, 7, null);
-        res.push({ v: S2[s[0]], o: out, U: S2.incomeWork }); step(i + 1);
-      }, 10);
-    };
-    step(0);
+    $("btnSweep").disabled = true; $("swMsg").textContent = `計算中（${vals.length} 點同時）…`;
+    DWZ_POOL.cancel("sweep");
+    const tok = ++sweepTok, S2s = vals.map(v => Object.assign({}, S, { [s[0]]: ["retire", "shift", "house"].includes(s[0]) || v > 100 ? Math.round(v) : +v.toFixed(3) }));
+    Promise.all(S2s.map(S2 => DWZ_POOL.run({ P: buildP(S2), N: 1500, seed: 7 }, "sweep"))).then(outs => {
+      if (tok !== sweepTok) return;
+      const res = outs.map((o, i) => ({ v: S2s[i][s[0]], o, U: S2s[i].incomeWork }));
+      swRes = { key: s[0], label: s[1], vals, res }; $("btnSweep").disabled = false; $("swMsg").textContent = "完成"; drawSweep();
+    }).catch(e => { console.error(e); $("btnSweep").disabled = false; $("swMsg").textContent = "計算失敗"; });
   }
   function drawSweep() {
     const m = METRICS[+$("swMetric").value], x = swRes.res.map(r => r.v);
@@ -374,13 +386,14 @@
           <p class="hint">各組的 γ 在 1–2、b 在 20–50、β 在 0.98–0.99、股票報酬在 1–2%，對 7 個年齡層消費的配適誤差都相差不到 0.02（求解有雜訊，0.01 內的差異不可區分）。你把 b 設成 0 時，各組也固定 b=0。範圍只反映偏好參數的不確定，不含模型結構、資料與市場風險。</p>`;
         return;
       }
-      $("rangeMsg").textContent = `計算中 ${i + 1}/${near.length}…`;
-      setTimeout(() => {
-        const n = near[i], S2 = Object.assign({}, S, { gamma: n.gamma, beta: n.beta, muE: n.muE, b: S.b === 0 ? 0 : n.b });
-        res.push({ o: DWZ.run(buildP(S2), 1500, 7, null) }); step(i + 1);
-      }, 10);
     };
-    step(0);
+    $("rangeMsg").textContent = `計算中（${near.length} 組同時）…`;
+    DWZ_POOL.cancel("range");
+    const tok = ++rangeTok;
+    Promise.all(near.map(n => DWZ_POOL.run({ P: buildP(Object.assign({}, S, { gamma: n.gamma, beta: n.beta, muE: n.muE, b: S.b === 0 ? 0 : n.b })), N: 1500, seed: 7 }, "range"))).then(outs => {
+      if (tok !== rangeTok) return;
+      outs.forEach(o => res.push({ o })); step(near.length);
+    }).catch(e => { console.error(e); $("btnRange").disabled = false; $("rangeMsg").textContent = "計算失敗"; });
   }
   $("btnRange").onclick = runRange;
 

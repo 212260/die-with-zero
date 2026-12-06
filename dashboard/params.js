@@ -14,6 +14,7 @@
     muE: F.muE, sdE: 17, muB: 1, sdB: 5, corr: 0,
     house: 0, houseAge: 75,
     taxWork: 0, taxPension: 0, taxGain: 0, pensionInfl: 0,
+    ltc: 0, ltcCost: 122000, ltcTarget: 16.47, ltcMort: 2,
     ruleSave: 15, ruleWd: 4, ruleEq: 60,
   };
   function buildP(s) {
@@ -35,6 +36,7 @@
       muE: s.muE / 100, sdE: s.sdE / 100, muB: s.muB / 100, sdB: s.sdB / 100, corr: s.corr,
       houseH: s.house / U, houseAge: s.houseAge, taxWork: s.taxWork / 100, taxPension: s.taxPension / 100, taxGain: s.taxGain / 100, pensionInfl: s.pensionInfl / 100,
       nW: 110, nC: 40, nS: 80, wmax: 60,
+      ltc: !!s.ltc, ltcCost: s.ltcCost / U, ltcTarget: s.ltcTarget / 100, ltcMort: s.ltcMort, ltcK: 0.08,
     };
   }
   root.DWZ_PARAMS = { DEF, buildP };

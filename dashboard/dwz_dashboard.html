@@ -118,7 +118,7 @@ const DWZ_FIT = {"gamma": 1.5, "b": 30.0, "beta": 0.98, "muE": 2.0, "memory": 0.
 // All internal amounts are multiples of the unit U (NT$/year); the UI multiplies by U for display.
 // Speed-up vs. the Python solver: for each age and equity share e, the expected next-period value F_e(S) = E[V(S*R_e)] is computed once on the wealth grid
 // and then interpolated for every (wealth, consumption) pair, so the cost is O(nW*nS*nE + nW*nC*nE) per age instead of O(nW*nC*nE*nS).
-(function (root) {
+function dwzEngineInit(root) { // self-contained: its source text is also run inside a Web Worker (pool.js)
   "use strict";
   function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function gauss(rng) { let u = 0, v = 0; while (u === 0) u = rng(); v = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
@@ -234,6 +234,111 @@ const DWZ_FIT = {"gamma": 1.5, "b": 30.0, "beta": 0.98, "muE": 2.0, "memory": 0.
     return M;
   }
 
+  // ---------------- long-term care (LTC) extension: separate solver/simulator, used only when P.ltc is truthy ----------------
+  // State = (wealth, care state). Care is absorbing (no recovery). A healthy person who survives a year starts needing care with probability p(a) = min(h0*exp(k*(a-65)), 0.95);
+  // while in care: annual cost P.ltcCost (units of U, real), mortality hazard multiplied (survival = surv^P.ltcMort). h0 is solved by bisection so that the lifetime probability of ever
+  // needing care, among people alive at max(start,65), equals P.ltcTarget (given the base life table). Care cost enters like a medical shock: cash on hand = W + inc - med - cost.
+  function ltcOnset(M) {
+    const P = M.P, n = M.n, k = P.ltcK == null ? 0.08 : P.ltcK, i0 = Math.max(65 - P.start, 0), tgt = P.ltcTarget;
+    const hz = h0 => Float64Array.from({ length: n }, (_, i) => i < i0 ? 0 : Math.min(h0 * Math.exp(k * (P.start + i - 65)), 0.95));
+    const ever = p => { let h = 1, e = 0; for (let i = i0; i < n; i++) { const s = M.surv[i]; e += h * s * p[i]; h *= s * (1 - p[i]); } return e; };
+    let lo = 0, hi = 1; for (let it = 0; it < 60; it++) { const mid = (lo + hi) / 2; if (ever(hz(mid)) < tgt) lo = mid; else hi = mid; }
+    const p = hz((lo + hi) / 2); M.ltcOnsetP = p; M.ltcEver = ever(p); return p;
+  }
+
+  function solveLTC(M) {
+    const P = M.P, n = M.n, nW = M.nW, nC = M.nC, Wg = M.Wg, E = M.egrid, L = P.ltcCost, mort = P.ltcMort == null ? 2 : P.ltcMort;
+    const onset = ltcOnset(M);
+    const rng = mulberry32(12345), nS = P.nS || 80;
+    const Re = new Float64Array(nS), Rb = new Float64Array(nS);
+    for (let s = 0; s < nS; s++) {
+      const z1 = gauss(rng), z2 = P.corr * z1 + Math.sqrt(1 - P.corr * P.corr) * gauss(rng);
+      Re[s] = lognormFactor(P.muE, P.sdE, z1); Rb[s] = lognormFactor(P.muB, P.sdB, z2);
+    }
+    let me = 0, mb = 0; for (let s = 0; s < nS; s++) { me += Re[s]; mb += Rb[s]; } me /= nS; mb /= nS;
+    for (let s = 0; s < nS; s++) { Re[s] *= (1 + P.muE) / me; Rb[s] *= (1 + P.muB) / mb; }
+    const Rm = E.map(e => { const r = new Float64Array(nS); for (let s = 0; s < nS; s++) r[s] = afterTax(e * Re[s] + (1 - e) * Rb[s], P.taxGain); return r; });
+    const useB = P.b > 0;
+    const cpol = [[], []], epol = [[], []];
+    let V = [new Float64Array(nW), new Float64Array(nW)];
+    if (useB) for (let i = 0; i < nW; i++) { V[0][i] = P.b * Math.log1p(Wg[i]); V[1][i] = V[0][i]; }
+    const fr = new Float64Array(nC); for (let j = 0; j < nC; j++) fr[j] = j / (nC - 1);
+    const util = c => Math.abs(P.gamma - 1) < 1e-9 ? Math.log(c) + P.A : (Math.pow(c, 1 - P.gamma) - 1) / (1 - P.gamma) + P.A;
+    const F0 = E.map(() => new Float64Array(nW)), F1 = E.map(() => new Float64Array(nW)), BE = E.map(() => new Float64Array(nW));
+    const Vc = [new Float64Array(nW), new Float64Array(nW)];
+    for (let ia = n - 1; ia >= 0; ia--) {
+      const a = P.start + ia, s0 = M.surv[ia], s1 = Math.pow(s0, mort), enj = M.enj[ia], p = onset[ia];
+      for (let ke = 0; ke < E.length; ke++) for (let i = 0; i < nW; i++) {
+        let f0 = 0, f1 = 0, bq = 0; const S = Wg[i];
+        for (let q = 0; q < nS; q++) { const w = Math.min(S * Rm[ke][q], M.wmax), k = interpIdx(M, w); f0 += V[0][k[0]] * (1 - k[1]) + V[0][k[0] + 1] * k[1]; f1 += V[1][k[0]] * (1 - k[1]) + V[1][k[0] + 1] * k[1]; if (useB) bq += P.b * Math.log1p(w); }
+        F0[ke][i] = f0 / nS; F1[ke][i] = f1 / nS; BE[ke][i] = bq / nS;
+      }
+      for (let st = 0; st < 2; st++) {
+        const cp = new Float64Array(nW), ep = new Float64Array(nW), sv = st ? s1 : s0;
+        for (let i = 0; i < nW; i++) {
+          const X = Wg[i], avail = Math.max(X - P.cmin, 0);
+          let best = -Infinity, bc = P.cmin, be = 0;
+          for (let j = 0; j < nC; j++) {
+            const c = P.cmin + fr[j] * avail, S = Math.max(X - c, 0), flow = enj * util(c), k = interpIdx(M, S);
+            for (let ke = 0; ke < E.length; ke++) {
+              const f0 = F0[ke][k[0]] * (1 - k[1]) + F0[ke][k[0] + 1] * k[1], f1 = F1[ke][k[0]] * (1 - k[1]) + F1[ke][k[0] + 1] * k[1];
+              const B = useB ? BE[ke][k[0]] * (1 - k[1]) + BE[ke][k[0] + 1] * k[1] : 0;
+              const F = st ? f1 : (1 - p) * f0 + p * f1;
+              const q = flow + P.beta * (sv * F + (1 - sv) * B);
+              if (q > best) { best = q; bc = c; be = E[ke]; }
+            }
+          }
+          Vc[st][i] = best; cp[i] = bc; ep[i] = be;
+        }
+        cpol[st][ia] = cp; epol[st][ia] = ep;
+      }
+      const Vn = [new Float64Array(nW), new Float64Array(nW)], nodes = P.medSigma > 0 ? GH_Z.length : 1;
+      for (let st = 0; st < 2; st++) for (let i = 0; i < nW; i++) {
+        let v = 0, wsum = 0;
+        for (let k = 0; k < nodes; k++) {
+          const mult = P.medSigma > 0 ? Math.exp(P.medSigma * GH_Z[k] - P.medSigma * P.medSigma / 2) : 1, w = P.medSigma > 0 ? GH_W[k] : 1;
+          v += w * interp(M, Vc[st], Math.max(Wg[i] + M.inc[ia] - M.med[ia] * mult - (st ? L : 0), 0)); wsum += w;
+        }
+        Vn[st][i] = v / wsum;
+      }
+      if (P.houseH > 0 && a === P.houseAge) V = Vn.map(Vs => { const V2 = new Float64Array(nW); for (let i = 0; i < nW; i++) V2[i] = interp(M, Vs, Wg[i] + P.houseH); return V2; });
+      else V = Vn;
+    }
+    M.cpolL = cpol; M.epolL = epol;
+    return M;
+  }
+
+  function simulateLTC(M, N, seed) {
+    const P = M.P, n = M.n, rng = mulberry32(seed || 7), L = P.ltcCost, mort = P.ltcMort == null ? 2 : P.ltcMort, onset = M.ltcOnsetP;
+    const mk = () => { const a = []; for (let i = 0; i < n; i++) { const r = new Float32Array(N); r.fill(NaN); a.push(r); } return a; };
+    const W = mk(), C = mk(), MED = mk(), INC = mk(), LTC = mk(), CARE = mk();
+    let wcur = new Float64Array(N).fill(P.w0), alive = new Uint8Array(N).fill(1), care = new Uint8Array(N);
+    const bq = new Float64Array(N), dage = new Float64Array(N).fill(P.end), exhausted = new Uint8Array(N), gapY = new Float64Array(N), ever = new Uint8Array(N);
+    for (let i = 0; i < n; i++) {
+      const a = P.start + i;
+      for (let k = 0; k < N; k++) {
+        const z1 = gauss(rng), z2 = P.corr * z1 + Math.sqrt(1 - P.corr * P.corr) * gauss(rng), zm = gauss(rng), ud = rng(), uo = rng();
+        if (!alive[k]) continue;
+        if (P.houseH > 0 && a === P.houseAge) wcur[k] += P.houseH;
+        const st = care[k], m = M.med[i] * (P.medSigma > 0 ? Math.exp(P.medSigma * zm - P.medSigma * P.medSigma / 2) : 1), cost = st ? L : 0;
+        const raw = wcur[k] + M.inc[i] - m - cost;
+        if (raw < P.cmin) gapY[k] += 1;
+        const X = Math.max(raw, 0);
+        let c = interp(M, M.cpolL[st][i], X); const e = interp(M, M.epolL[st][i], X);
+        c = Math.min(Math.max(c, P.cmin), Math.max(X, P.cmin));
+        const S = Math.max(X - c, 0);
+        const R = afterTax(e * lognormFactor(P.muE, P.sdE, z1) + (1 - e) * lognormFactor(P.muB, P.sdB, z2), P.taxGain);
+        const Wn = S * R;
+        W[i][k] = wcur[k]; C[i][k] = c; MED[i][k] = m; INC[i][k] = M.inc[i]; LTC[i][k] = cost; CARE[i][k] = st;
+        if (a >= P.retire && wcur[k] < 0.05) exhausted[k] = 1;
+        const sv = st ? Math.pow(M.surv[i], mort) : M.surv[i];
+        if (ud > sv || i === n - 1) { alive[k] = 0; bq[k] = Wn; dage[k] = a; wcur[k] = 0; }
+        else { wcur[k] = Wn; if (!st && uo < onset[i]) { care[k] = 1; ever[k] = 1; } }
+      }
+    }
+    return { W, C, MED, INC, LTC, CARE, bq, dage, exhausted, gapY, ever, N, n };
+  }
+
   // Monte-Carlo simulation. Returns per-age arrays [age][path] (NaN when dead).
   function simulate(M, N, seed, opts) {
     opts = opts || {};
@@ -292,7 +397,7 @@ const DWZ_FIT = {"gamma": 1.5, "b": 30.0, "beta": 0.98, "muE": 2.0, "memory": 0.
     const W = band(sim.W);
     const tot = sim.C.map((c, i) => { const t = new Float32Array(sim.N); for (let k = 0; k < sim.N; k++) t[k] = c[k] + sim.MED[i][k]; return t; });
     const T = band(tot);
-    const SV = sim.C.map((c, i) => { const t = new Float32Array(sim.N); for (let k = 0; k < sim.N; k++) t[k] = sim.INC[i][k] - c[k] - sim.MED[i][k]; return t; });
+    const SV = sim.C.map((c, i) => { const t = new Float32Array(sim.N); for (let k = 0; k < sim.N; k++) t[k] = sim.INC[i][k] - c[k] - sim.MED[i][k] - (sim.LTC ? sim.LTC[i][k] : 0); return t; });
     const S = band(SV);
     const inc = Array.from(M.inc);
     const med = Array.from(M.med);
@@ -307,7 +412,15 @@ const DWZ_FIT = {"gamma": 1.5, "b": 30.0, "beta": 0.98, "muE": 2.0, "memory": 0.
       for (let i = 0; i < n; i++) { const t = tot[i][k]; if (!isNaN(t)) lc += t; }
     }
     bqs.sort((a, b) => a - b);
+    let ltcX = null;
+    if (sim.LTC) { // LTC extras: share in care by age, lifetime care cost, ever-in-care share
+      const share = sim.CARE.map(r => mean(r)), cost = new Float64Array(sim.N), i65 = Math.max(65 - P.start, 0); let ev = 0, ev65 = 0, al = 0; // everCare = share of those alive at max(start,65) who ever need care (what ltcTarget refers to)
+      for (let k = 0; k < sim.N; k++) { for (let i = 0; i < n; i++) { const x = sim.LTC[i][k]; if (!isNaN(x)) cost[k] += x; } ev += sim.ever[k]; if (!isNaN(sim.W[i65][k])) { al++; ev65 += sim.ever[k]; } }
+      const costEver = Array.from(cost).filter((x, k) => sim.ever[k]).sort((x, y) => x - y);
+      ltcX = { share, band: band(sim.LTC), everCare: al ? ev65 / al : 0, costMean: cost.reduce((x, y) => x + y, 0) / sim.N, costEverMedian: costEver.length ? costEver[Math.floor(costEver.length / 2)] : 0, targetEver: M.ltcEver };
+    }
     return {
+      ltc: ltcX,
       ages, W, T, S, inc, med, QS,
       peakAge: ages[peakI], peakW: w50[peakI], flipAge: flipI >= 0 ? ages[flipI] : null, floorAge: floorI >= 0 ? ages[floorI] : null,
       retW: P.retire - P.start >= 0 && P.retire - P.start < n ? w50[P.retire - P.start] : NaN,
@@ -318,14 +431,82 @@ const DWZ_FIT = {"gamma": 1.5, "b": 30.0, "beta": 0.98, "muE": 2.0, "memory": 0.
   }
 
   function run(P, N, seed, withRule) {
-    const M = solve(makeModel(P));
-    const sim = simulate(M, N || 3000, seed || 7);
+    const M = P.ltc ? solveLTC(makeModel(P)) : solve(makeModel(P));
+    const sim = P.ltc ? simulateLTC(M, N || 3000, seed || 7) : simulate(M, N || 3000, seed || 7);
     const out = summarize(M, sim);
     if (withRule) { const sr = simulate(M, N || 3000, seed || 7, { rule: withRule }); out.rule = summarize(M, sr); }
     return out;
   }
 
   root.DWZ = { run, makeModel, solve, simulate, summarize, mulberry32 };
+}
+dwzEngineInit(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+// Web Worker pool for the engine (for education and research only; not investment advice).
+// Workers are built from a Blob holding dwzEngineInit's source, so the page stays a single file that also works from file://
+// (if Blob workers are blocked, every job silently runs on the main thread instead: same results, UI just blocks while it computes).
+(function (root) {
+  "use strict";
+  const src = "(" + root.dwzEngineInit.toString() + ")(self);\n" +
+    "self.onmessage=function(e){var m=e.data;try{var out=self.DWZ.run(m.P,m.N,m.seed,m.rule);self.postMessage({id:m.id,out:out});}catch(err){self.postMessage({id:m.id,error:String(err&&err.stack||err)});}};";
+  const n = Math.max(1, Math.min(4, (root.navigator && navigator.hardwareConcurrency || 2) - 1));
+  let workers = [], idle = [], queue = [], busy = new Map(), nextId = 1, sync = false, url = null;
+  function spawn() {
+    try {
+      url = URL.createObjectURL(new Blob([src], { type: "text/javascript" }));
+      for (let i = 0; i < n; i++) {
+        const w = new Worker(url);
+        w.onmessage = e => done(w, e.data);
+        w.onerror = e => { e.preventDefault && e.preventDefault(); fail(w, e.message || "worker error"); };
+        workers.push(w); idle.push(w);
+      }
+    } catch (err) { sync = true; workers = []; idle = []; }
+  }
+  function pump() {
+    while (idle.length && queue.length) {
+      const job = queue.shift(), w = idle.pop();
+      busy.set(w, job);
+      w.postMessage({ id: job.id, P: job.P, N: job.N, seed: job.seed, rule: job.rule });
+    }
+  }
+  function done(w, m) {
+    const job = busy.get(w); busy.delete(w); idle.push(w);
+    if (job && job.id === m.id) { if (m.error) job.reject(new Error(m.error)); else job.resolve(m.out); }
+    pump();
+  }
+  function fail(w, msg) { // a worker died: replace it, rerun its job on the main thread
+    const job = busy.get(w); busy.delete(w); workers = workers.filter(x => x !== w); try { w.terminate(); } catch (e) { }
+    if (job) runSync(job);
+    try { const nw = new Worker(url); nw.onmessage = e => done(nw, e.data); nw.onerror = e => fail(nw, e.message); workers.push(nw); idle.push(nw); } catch (e) { }
+    pump();
+  }
+  function runSync(job) {
+    setTimeout(() => { try { job.resolve(root.DWZ.run(job.P, job.N, job.seed, job.rule)); } catch (e) { job.reject(e); } }, 0);
+  }
+  spawn();
+  root.DWZ_POOL = {
+    get mode() { return sync ? "main-thread" : "worker"; },
+    size: n,
+    // job = {P, N, seed, rule}; tag groups jobs so cancel(tag) can drop them. Resolves with the same object DWZ.run returns.
+    run(job, tag) {
+      return new Promise((resolve, reject) => {
+        const j = { id: nextId++, P: job.P, N: job.N, seed: job.seed, rule: job.rule || null, tag: tag || "", resolve, reject };
+        if (sync) return runSync(j);
+        queue.push(j); pump();
+      });
+    },
+    // drop queued jobs with this tag (their promises never settle) and ignore results of running ones; running workers are restarted so they free up
+    cancel(tag) {
+      queue = queue.filter(j => j.tag !== tag);
+      for (const [w, j] of Array.from(busy)) if (j.tag === tag) {
+        busy.delete(w); workers = workers.filter(x => x !== w); try { w.terminate(); } catch (e) { }
+        try { const nw = new Worker(url); nw.onmessage = e => done(nw, e.data); nw.onerror = e => fail(nw, e.message); workers.push(nw); idle.push(nw); } catch (e) { }
+      }
+      pump();
+    }
+  };
 })(typeof window !== "undefined" ? window : globalThis);
 
 </script>
@@ -346,6 +527,7 @@ const DWZ_FIT = {"gamma": 1.5, "b": 30.0, "beta": 0.98, "muE": 2.0, "memory": 0.
     muE: F.muE, sdE: 17, muB: 1, sdB: 5, corr: 0,
     house: 0, houseAge: 75,
     taxWork: 0, taxPension: 0, taxGain: 0, pensionInfl: 0,
+    ltc: 0, ltcCost: 122000, ltcTarget: 16.47, ltcMort: 2,
     ruleSave: 15, ruleWd: 4, ruleEq: 60,
   };
   function buildP(s) {
@@ -367,6 +549,7 @@ const DWZ_FIT = {"gamma": 1.5, "b": 30.0, "beta": 0.98, "muE": 2.0, "memory": 0.
       muE: s.muE / 100, sdE: s.sdE / 100, muB: s.muB / 100, sdB: s.sdB / 100, corr: s.corr,
       houseH: s.house / U, houseAge: s.houseAge, taxWork: s.taxWork / 100, taxPension: s.taxPension / 100, taxGain: s.taxGain / 100, pensionInfl: s.pensionInfl / 100,
       nW: 110, nC: 40, nS: 80, wmax: 60,
+      ltc: !!s.ltc, ltcCost: s.ltcCost / U, ltcTarget: s.ltcTarget / 100, ltcMort: s.ltcMort, ltcK: 0.08,
     };
   }
   root.DWZ_PARAMS = { DEF, buildP };
@@ -423,6 +606,12 @@ const DWZ_FIT = {"gamma": 1.5, "b": 30.0, "beta": 0.98, "muE": 2.0, "memory": 0.
       ["taxPension", "退休後稅負 %", 0, 30, 1, "n", ""],
       ["taxGain", "投資利得稅 %", 0, 30, 1, "n", "只對正報酬課，虧損不抵"],
       ["pensionInfl", "退休收入被通膨侵蝕 %／年", 0, 4, 0.25, "n", "0＝完全隨物價調整；>0＝名目固定給付"],
+    ]],
+    ["長照（失能照護）", [
+      ["ltc", "納入長照情境", null, null, null, "sel:0=不納入（預設）,1=納入", "開啟後多一個「需要長照」的狀態：一旦進入就不會康復，每年多一筆長照費用，死亡風險也較高"],
+      ["ltcCost", "長照年費用（元／年）", 0, 1500000, 10000, "n", "快速設定：官方自付約 122,000（≈12.2 萬）、外看／部分機構約 252,000（≈25.2 萬）；這兩個數字是設計時的估計值，未在本專案內獨立查證，請自行改成你的情況"],
+      ["ltcTarget", "一生需要長照的機率 %", 5, 60, 0.5, "n", "預設 16.47%（設計時採用的目標值，來源未在本專案查證）；模型依此反推各年齡的發生率（每歲約 +8%）"],
+      ["ltcMort", "需長照後的死亡風險倍數", 1, 4, 0.25, "x", "存活率取 s 的該次方，2 約等於死亡風險加倍（假設值）"],
     ]],
     ["對照組：傳統法則", [
       ["ruleSave", "工作期儲蓄率 %", 0, 50, 1, "n", "其餘全花"],
@@ -512,25 +701,27 @@ const DWZ_FIT = {"gamma": 1.5, "b": 30.0, "beta": 0.98, "muE": 2.0, "memory": 0.
     const sc = b => b.map(r => r.map(v => v * U));
     return { ages: out.ages, W: sc(out.W), T: sc(out.T), S: sc(out.S), inc: out.inc.map(v => v * U), med: out.med.map(v => v * U), out };
   }
-  function schedule() { runSeq++; $("rangeOut").innerHTML = ""; $("rangeMsg").textContent = ""; clearTimeout(timer); history.replaceState(null, "", "#" + hashOf(S)); timer = setTimeout(run, 180); $("busy").style.display = "block"; }
+  function schedule() { runSeq++; rangeTok++; DWZ_POOL.cancel("range"); $("btnRange").disabled = false; $("rangeOut").innerHTML = ""; $("rangeMsg").textContent = ""; clearTimeout(timer); history.replaceState(null, "", "#" + hashOf(S)); timer = setTimeout(run, 180); $("busy").style.display = "block"; }
   function run() {
-    setTimeout(() => {
-      const P = buildP(S), U = S.incomeWork, t0 = performance.now();
-      const out = DWZ.run(P, 3000, 7, { saveRate: S.ruleSave / 100, wd: S.ruleWd / 100, equity: S.ruleEq / 100 });
+    const seq = ++runSeq, P = buildP(S), U = S.incomeWork, t0 = performance.now(), rule = { saveRate: S.ruleSave / 100, wd: S.ruleWd / 100, equity: S.ruleEq / 100 };
+    const bAlt = S.b === 0 ? DEF.b : 0;
+    // main run and the "other bequest motive" pass go to different workers at the same time; stale ones are dropped
+    DWZ_POOL.cancel("main");
+    const pMain = DWZ_POOL.run({ P, N: 3000, seed: 7, rule }, "main");
+    const pAlt = DWZ_POOL.run({ P: buildP(Object.assign({}, S, { b: bAlt })), N: 1500, seed: 7 }, "main");
+    const pNo = S.ltc ? DWZ_POOL.run({ P: buildP(Object.assign({}, S, { ltc: 0 })), N: 1500, seed: 7 }, "main") : null;
+    pMain.then(out => {
+      if (seq !== runSeq) return;
       const prev = last;
       last = { P, U, out, c: convert(out, U), rule: convert(out.rule, U), ms: performance.now() - t0, alt: null, prev: prev ? { c65: prev.kp65, ret: prev.kpRet } : null };
       render(); $("busy").style.display = "none";
-      // second pass: same settings with the other bequest motive, only to show both "exhaustion" numbers side by side
-      const seq = ++runSeq;
-      setTimeout(() => {
-        if (seq !== runSeq) return;
-        const bAlt = S.b === 0 ? DEF.b : 0;
-        const a = DWZ.run(buildP(Object.assign({}, S, { b: bAlt })), 1500, 7, null);
-        if (seq !== runSeq) return;
+      if (pNo) pNo.then(o => { if (seq !== runSeq || !last || last.out !== out) return; last.noLtc = { ret: o.retW * U, bq: o.bqMedian * U, exh: o.exhaustRate, c65: o.T[2][Math.max(65, o.ages[0]) - o.ages[0]] * U / 12 }; renderKpis(); }).catch(console.error);
+      pAlt.then(a => {
+        if (seq !== runSeq || !last || last.out !== out) return;
         last.alt = { b: bAlt, exh: a.exhaustRate, floor: a.floorAge, bq: a.bqMedian * U };
         renderKpis();
-      }, 30);
-    }, 5);
+      }).catch(console.error);
+    }).catch(e => { console.error(e); $("busy").style.display = "none"; });
   }
   function hashOf(s) { const q = new URLSearchParams(); Object.keys(DEF).forEach(k => { if (s[k] !== DEF[k]) q.set(k, s[k]); }); return q.toString(); }
   function readHash() { const q = new URLSearchParams(location.hash.replace(/^#/, "")), o = {}; Object.keys(DEF).forEach(k => { if (q.has(k)) { const v = q.get(k); o[k] = typeof DEF[k] === "string" ? v : +v; if (typeof DEF[k] !== "string" && !Number.isFinite(o[k])) delete o[k]; } }); return o; }
@@ -564,6 +755,11 @@ const DWZ_FIT = {"gamma": 1.5, "b": 30.0, "beta": 0.98, "muE": 2.0, "memory": 0.
       ["資產見底中位年齡（安全網開始補足）", out.floorAge ? out.floorAge + " 歲" : "未見底", "中位數資產 < 0.05 倍年所得"],
       ["終身消費期望", wan(out.lifeCons * U) + " 萬", `傳統法則 ${wan(out.rule.lifeCons * U)} 萬；遺產與消費是互相替換，不能同時極大`],
     ];
+    if (out.ltc) {
+      const L = out.ltc, nl = last.noLtc, ds = (v, p, f) => `${v >= p ? "+" : "−"}${f(Math.abs(v - p))}`;
+      more.unshift(["一生用到長照的比例（模擬）", pctf(L.everCare), `目標 ${pctf(L.targetEver)}；有用到的人終身長照費中位 ${wan(L.costEverMedian * U)} 萬，全體平均 ${wan(L.costMean * U)} 萬`]);
+      more.unshift(["若不納入長照（對照）", nl ? `65 歲每月 ${fmt(nl.c65)} 元` : "計算中…", nl ? `退休資產 ${wan(nl.ret)} 萬（含長照 ${ds(c.W[2][ri], nl.ret, wan)} 萬）｜遺產中位 ${wan(nl.bq)} 萬（${ds(out.bqMedian * U, nl.bq, wan)} 萬）｜安全網 ${pctf(nl.exh)}（${(out.exhaustRate - nl.exh >= 0 ? "+" : "−") + pctf(Math.abs(out.exhaustRate - nl.exh))}）。對照組抽樣 1,500 條，小差異屬雜訊` : ""]);
+    }
     const card = k => `<div class="kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="d">${k[2]}</div></div>`;
     $("kpis").innerHTML = main.map(card).join(""); $("kpis2").innerHTML = more.map(card).join("");
     // conclusion sentence
@@ -571,7 +767,8 @@ const DWZ_FIT = {"gamma": 1.5, "b": 30.0, "beta": 0.98, "muE": 2.0, "memory": 0.
     let tail;
     if (S.b === 0) tail = out.floorAge ? `中位數路徑的資產約在 <b>${out.floorAge} 歲</b>用完，之後靠安全網補到最低生活水位；退休後有 <b>${pctf(out.exhaustRate)}</b> 的路徑需要安全網補足（不等於破產）。` : `退休後有 <b>${pctf(out.exhaustRate)}</b> 的路徑需要安全網補足（不等於破產）。`;
     else tail = `中位數路徑到 99 歲仍留有約 <b>${wan(c.W[2][99 - a0])} 萬</b>，這是遺產動機 b=${S.b} 的結果，不是「剩零」；退休後需安全網的機率 ${pctf(out.exhaustRate)}${alt ? "，若改成死時剩零則為 <b>" + pctf(alt.exh) + "</b>" : ""}。`;
-    $("concl").innerHTML = `${mode}：${kA} 歲每月約可花 <b>${fmt(c65)}</b> 元（中位，含自付醫療），${P.retire <= a0 ? "目前" : "退休時"}資產約 <b>${wan(c.W[2][ri])}</b> 萬（P10–P90：${wan(p10)}–${wan(p90)} 萬）。${tail}`;
+    const ltcNote = out.ltc ? `<br>已納入長照情境：一生用到長照的比例約 ${pctf(out.ltc.everCare)}，年費用 ${wan(S.ltcCost)} 萬；「不納入」的對照見下方指標。` : "";
+    $("concl").innerHTML = `${mode}：${kA} 歲每月約可花 <b>${fmt(c65)}</b> 元（中位，含自付醫療），${P.retire <= a0 ? "目前" : "退休時"}資產約 <b>${wan(c.W[2][ri])}</b> 萬（P10–P90：${wan(p10)}–${wan(p90)} 萬）。${tail}${ltcNote}`;
     const chips = [`工作期年所得 ${fmt(S.incomeWork)}`, `退休 ${S.retire} 歲`, `退休後年收入 ${fmt(S.incomeRet)}`, `${S.start > 25 ? "目前" : "起始"}資產 ${wan(S.w0)} 萬`];
     const changed = Object.keys(DEF).filter(k => S[k] !== DEF[k]).length;
     $("chips").innerHTML = chips.map(t => `<span class="chip">${t}</span>`).join("") + `<span class="chip">${changed ? "已改動 " + changed + " 項（相對基準）" : "全國平均基準"}</span>` +
@@ -603,7 +800,7 @@ const DWZ_FIT = {"gamma": 1.5, "b": 30.0, "beta": 0.98, "muE": 2.0, "memory": 0.
     drawChart("c2", { x0: a0, x1: endA, yfmt: v => fmt(v), zero: true, vlines: [P.retire], points: pts, ymin: 0,
       series: [...band(c.T.map(r => r.map(mo)), c1), ...snapS("Tm"),
         { x, y: c.T[2].map(mo), color: c1, w: 2.4, name: "你的模型（中位）" },
-        { x, y: rule.T[2].map(mo), color: c2, w: 2, dash: [5, 3], name: "傳統法則（中位）" },
+        { x, y: rule.T[2].map(mo), color: c2, w: 2, dash: [5, 3], name: S.ltc ? "傳統法則（中位，未含長照）" : "傳統法則（中位）" },
         { x, y: c.inc.map(mo), color: c3, w: 1.6, dash: [2, 3], name: "稅後收入" },
         { x, y: c.med.map((m, i) => (P.cmin * U + m) / 12), color: css("--ink2"), w: 1.3, dash: [2, 2], name: "安全網下限（最低生活＋醫療）" }, { x, y: c.med.map(mo), color: c4, w: 1.2, name: "自付醫療" }] });
     $("lg2").innerHTML = `<span><i style="background:${c1}"></i>模型消費中位數（帶：P25–P75／P10–P90）</span><span><i style="background:${c2}"></i>傳統法則</span><span><i style="background:${c3}"></i>稅後收入</span><span><i style="background:${css("--ink2")}"></i>安全網下限</span><span><i style="background:${c4}"></i>自付醫療／對照</span><span>◆ 主計總處同年齡層每位成人等值平均消費（65 歲以上為單一組，畫在 72 歲）</span>`;
@@ -626,7 +823,7 @@ const DWZ_FIT = {"gamma": 1.5, "b": 30.0, "beta": 0.98, "muE": 2.0, "memory": 0.
   }
 
   // ---------- controls ----------
-  const BASIC = ["incomeWork", "incomeRet", "retire", "start", "w0", "medMult", "muE"];
+  const BASIC = ["incomeWork", "incomeRet", "retire", "start", "w0", "medMult", "muE", "ltc"];
   function ctlEl(k, label, mn, mx, step, type, help) {
     const w = document.createElement("div"); w.className = "ctl";
     if (type.startsWith("sel:")) {
@@ -698,20 +895,18 @@ const DWZ_FIT = {"gamma": 1.5, "b": 30.0, "beta": 0.98, "muE": 2.0, "memory": 0.
     $("swMetric").onchange = () => swRes && drawSweep();
     $("btnSweep").onclick = runSweep;
   }
+  let sweepTok = 0, rangeTok = 0;
   function runSweep() {
     const s = SWEEP[+$("swVar").value], from = +$("swFrom").value, to = +$("swTo").value, n = Math.max(3, Math.min(11, +$("swN").value || 7));
     const vals = Array.from({ length: n }, (_, i) => from + (to - from) * i / (n - 1));
-    const res = []; $("btnSweep").disabled = true;
-    const step = i => {
-      if (i >= vals.length) { swRes = { key: s[0], label: s[1], vals, res }; $("btnSweep").disabled = false; $("swMsg").textContent = "完成"; drawSweep(); return; }
-      $("swMsg").textContent = `計算中 ${i + 1}/${vals.length}…`;
-      setTimeout(() => {
-        const S2 = Object.assign({}, S, { [s[0]]: ["retire", "shift", "house"].includes(s[0]) || vals[i] > 100 ? Math.round(vals[i]) : +vals[i].toFixed(3) });
-        const P = buildP(S2), out = DWZ.run(P, 1500, 7, null);
-        res.push({ v: S2[s[0]], o: out, U: S2.incomeWork }); step(i + 1);
-      }, 10);
-    };
-    step(0);
+    $("btnSweep").disabled = true; $("swMsg").textContent = `計算中（${vals.length} 點同時）…`;
+    DWZ_POOL.cancel("sweep");
+    const tok = ++sweepTok, S2s = vals.map(v => Object.assign({}, S, { [s[0]]: ["retire", "shift", "house"].includes(s[0]) || v > 100 ? Math.round(v) : +v.toFixed(3) }));
+    Promise.all(S2s.map(S2 => DWZ_POOL.run({ P: buildP(S2), N: 1500, seed: 7 }, "sweep"))).then(outs => {
+      if (tok !== sweepTok) return;
+      const res = outs.map((o, i) => ({ v: S2s[i][s[0]], o, U: S2s[i].incomeWork }));
+      swRes = { key: s[0], label: s[1], vals, res }; $("btnSweep").disabled = false; $("swMsg").textContent = "完成"; drawSweep();
+    }).catch(e => { console.error(e); $("btnSweep").disabled = false; $("swMsg").textContent = "計算失敗"; });
   }
   function drawSweep() {
     const m = METRICS[+$("swMetric").value], x = swRes.res.map(r => r.v);
@@ -750,13 +945,14 @@ const DWZ_FIT = {"gamma": 1.5, "b": 30.0, "beta": 0.98, "muE": 2.0, "memory": 0.
           <p class="hint">各組的 γ 在 1–2、b 在 20–50、β 在 0.98–0.99、股票報酬在 1–2%，對 7 個年齡層消費的配適誤差都相差不到 0.02（求解有雜訊，0.01 內的差異不可區分）。你把 b 設成 0 時，各組也固定 b=0。範圍只反映偏好參數的不確定，不含模型結構、資料與市場風險。</p>`;
         return;
       }
-      $("rangeMsg").textContent = `計算中 ${i + 1}/${near.length}…`;
-      setTimeout(() => {
-        const n = near[i], S2 = Object.assign({}, S, { gamma: n.gamma, beta: n.beta, muE: n.muE, b: S.b === 0 ? 0 : n.b });
-        res.push({ o: DWZ.run(buildP(S2), 1500, 7, null) }); step(i + 1);
-      }, 10);
     };
-    step(0);
+    $("rangeMsg").textContent = `計算中（${near.length} 組同時）…`;
+    DWZ_POOL.cancel("range");
+    const tok = ++rangeTok;
+    Promise.all(near.map(n => DWZ_POOL.run({ P: buildP(Object.assign({}, S, { gamma: n.gamma, beta: n.beta, muE: n.muE, b: S.b === 0 ? 0 : n.b })), N: 1500, seed: 7 }, "range"))).then(outs => {
+      if (tok !== rangeTok) return;
+      outs.forEach(o => res.push({ o })); step(near.length);
+    }).catch(e => { console.error(e); $("btnRange").disabled = false; $("rangeMsg").textContent = "計算失敗"; });
   }
   $("btnRange").onclick = runRange;
 

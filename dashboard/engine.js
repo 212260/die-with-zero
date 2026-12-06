@@ -3,7 +3,7 @@
 // All internal amounts are multiples of the unit U (NT$/year); the UI multiplies by U for display.
 // Speed-up vs. the Python solver: for each age and equity share e, the expected next-period value F_e(S) = E[V(S*R_e)] is computed once on the wealth grid
 // and then interpolated for every (wealth, consumption) pair, so the cost is O(nW*nS*nE + nW*nC*nE) per age instead of O(nW*nC*nE*nS).
-(function (root) {
+function dwzEngineInit(root) { // self-contained: its source text is also run inside a Web Worker (pool.js)
   "use strict";
   function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function gauss(rng) { let u = 0, v = 0; while (u === 0) u = rng(); v = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
@@ -119,6 +119,111 @@
     return M;
   }
 
+  // ---------------- long-term care (LTC) extension: separate solver/simulator, used only when P.ltc is truthy ----------------
+  // State = (wealth, care state). Care is absorbing (no recovery). A healthy person who survives a year starts needing care with probability p(a) = min(h0*exp(k*(a-65)), 0.95);
+  // while in care: annual cost P.ltcCost (units of U, real), mortality hazard multiplied (survival = surv^P.ltcMort). h0 is solved by bisection so that the lifetime probability of ever
+  // needing care, among people alive at max(start,65), equals P.ltcTarget (given the base life table). Care cost enters like a medical shock: cash on hand = W + inc - med - cost.
+  function ltcOnset(M) {
+    const P = M.P, n = M.n, k = P.ltcK == null ? 0.08 : P.ltcK, i0 = Math.max(65 - P.start, 0), tgt = P.ltcTarget;
+    const hz = h0 => Float64Array.from({ length: n }, (_, i) => i < i0 ? 0 : Math.min(h0 * Math.exp(k * (P.start + i - 65)), 0.95));
+    const ever = p => { let h = 1, e = 0; for (let i = i0; i < n; i++) { const s = M.surv[i]; e += h * s * p[i]; h *= s * (1 - p[i]); } return e; };
+    let lo = 0, hi = 1; for (let it = 0; it < 60; it++) { const mid = (lo + hi) / 2; if (ever(hz(mid)) < tgt) lo = mid; else hi = mid; }
+    const p = hz((lo + hi) / 2); M.ltcOnsetP = p; M.ltcEver = ever(p); return p;
+  }
+
+  function solveLTC(M) {
+    const P = M.P, n = M.n, nW = M.nW, nC = M.nC, Wg = M.Wg, E = M.egrid, L = P.ltcCost, mort = P.ltcMort == null ? 2 : P.ltcMort;
+    const onset = ltcOnset(M);
+    const rng = mulberry32(12345), nS = P.nS || 80;
+    const Re = new Float64Array(nS), Rb = new Float64Array(nS);
+    for (let s = 0; s < nS; s++) {
+      const z1 = gauss(rng), z2 = P.corr * z1 + Math.sqrt(1 - P.corr * P.corr) * gauss(rng);
+      Re[s] = lognormFactor(P.muE, P.sdE, z1); Rb[s] = lognormFactor(P.muB, P.sdB, z2);
+    }
+    let me = 0, mb = 0; for (let s = 0; s < nS; s++) { me += Re[s]; mb += Rb[s]; } me /= nS; mb /= nS;
+    for (let s = 0; s < nS; s++) { Re[s] *= (1 + P.muE) / me; Rb[s] *= (1 + P.muB) / mb; }
+    const Rm = E.map(e => { const r = new Float64Array(nS); for (let s = 0; s < nS; s++) r[s] = afterTax(e * Re[s] + (1 - e) * Rb[s], P.taxGain); return r; });
+    const useB = P.b > 0;
+    const cpol = [[], []], epol = [[], []];
+    let V = [new Float64Array(nW), new Float64Array(nW)];
+    if (useB) for (let i = 0; i < nW; i++) { V[0][i] = P.b * Math.log1p(Wg[i]); V[1][i] = V[0][i]; }
+    const fr = new Float64Array(nC); for (let j = 0; j < nC; j++) fr[j] = j / (nC - 1);
+    const util = c => Math.abs(P.gamma - 1) < 1e-9 ? Math.log(c) + P.A : (Math.pow(c, 1 - P.gamma) - 1) / (1 - P.gamma) + P.A;
+    const F0 = E.map(() => new Float64Array(nW)), F1 = E.map(() => new Float64Array(nW)), BE = E.map(() => new Float64Array(nW));
+    const Vc = [new Float64Array(nW), new Float64Array(nW)];
+    for (let ia = n - 1; ia >= 0; ia--) {
+      const a = P.start + ia, s0 = M.surv[ia], s1 = Math.pow(s0, mort), enj = M.enj[ia], p = onset[ia];
+      for (let ke = 0; ke < E.length; ke++) for (let i = 0; i < nW; i++) {
+        let f0 = 0, f1 = 0, bq = 0; const S = Wg[i];
+        for (let q = 0; q < nS; q++) { const w = Math.min(S * Rm[ke][q], M.wmax), k = interpIdx(M, w); f0 += V[0][k[0]] * (1 - k[1]) + V[0][k[0] + 1] * k[1]; f1 += V[1][k[0]] * (1 - k[1]) + V[1][k[0] + 1] * k[1]; if (useB) bq += P.b * Math.log1p(w); }
+        F0[ke][i] = f0 / nS; F1[ke][i] = f1 / nS; BE[ke][i] = bq / nS;
+      }
+      for (let st = 0; st < 2; st++) {
+        const cp = new Float64Array(nW), ep = new Float64Array(nW), sv = st ? s1 : s0;
+        for (let i = 0; i < nW; i++) {
+          const X = Wg[i], avail = Math.max(X - P.cmin, 0);
+          let best = -Infinity, bc = P.cmin, be = 0;
+          for (let j = 0; j < nC; j++) {
+            const c = P.cmin + fr[j] * avail, S = Math.max(X - c, 0), flow = enj * util(c), k = interpIdx(M, S);
+            for (let ke = 0; ke < E.length; ke++) {
+              const f0 = F0[ke][k[0]] * (1 - k[1]) + F0[ke][k[0] + 1] * k[1], f1 = F1[ke][k[0]] * (1 - k[1]) + F1[ke][k[0] + 1] * k[1];
+              const B = useB ? BE[ke][k[0]] * (1 - k[1]) + BE[ke][k[0] + 1] * k[1] : 0;
+              const F = st ? f1 : (1 - p) * f0 + p * f1;
+              const q = flow + P.beta * (sv * F + (1 - sv) * B);
+              if (q > best) { best = q; bc = c; be = E[ke]; }
+            }
+          }
+          Vc[st][i] = best; cp[i] = bc; ep[i] = be;
+        }
+        cpol[st][ia] = cp; epol[st][ia] = ep;
+      }
+      const Vn = [new Float64Array(nW), new Float64Array(nW)], nodes = P.medSigma > 0 ? GH_Z.length : 1;
+      for (let st = 0; st < 2; st++) for (let i = 0; i < nW; i++) {
+        let v = 0, wsum = 0;
+        for (let k = 0; k < nodes; k++) {
+          const mult = P.medSigma > 0 ? Math.exp(P.medSigma * GH_Z[k] - P.medSigma * P.medSigma / 2) : 1, w = P.medSigma > 0 ? GH_W[k] : 1;
+          v += w * interp(M, Vc[st], Math.max(Wg[i] + M.inc[ia] - M.med[ia] * mult - (st ? L : 0), 0)); wsum += w;
+        }
+        Vn[st][i] = v / wsum;
+      }
+      if (P.houseH > 0 && a === P.houseAge) V = Vn.map(Vs => { const V2 = new Float64Array(nW); for (let i = 0; i < nW; i++) V2[i] = interp(M, Vs, Wg[i] + P.houseH); return V2; });
+      else V = Vn;
+    }
+    M.cpolL = cpol; M.epolL = epol;
+    return M;
+  }
+
+  function simulateLTC(M, N, seed) {
+    const P = M.P, n = M.n, rng = mulberry32(seed || 7), L = P.ltcCost, mort = P.ltcMort == null ? 2 : P.ltcMort, onset = M.ltcOnsetP;
+    const mk = () => { const a = []; for (let i = 0; i < n; i++) { const r = new Float32Array(N); r.fill(NaN); a.push(r); } return a; };
+    const W = mk(), C = mk(), MED = mk(), INC = mk(), LTC = mk(), CARE = mk();
+    let wcur = new Float64Array(N).fill(P.w0), alive = new Uint8Array(N).fill(1), care = new Uint8Array(N);
+    const bq = new Float64Array(N), dage = new Float64Array(N).fill(P.end), exhausted = new Uint8Array(N), gapY = new Float64Array(N), ever = new Uint8Array(N);
+    for (let i = 0; i < n; i++) {
+      const a = P.start + i;
+      for (let k = 0; k < N; k++) {
+        const z1 = gauss(rng), z2 = P.corr * z1 + Math.sqrt(1 - P.corr * P.corr) * gauss(rng), zm = gauss(rng), ud = rng(), uo = rng();
+        if (!alive[k]) continue;
+        if (P.houseH > 0 && a === P.houseAge) wcur[k] += P.houseH;
+        const st = care[k], m = M.med[i] * (P.medSigma > 0 ? Math.exp(P.medSigma * zm - P.medSigma * P.medSigma / 2) : 1), cost = st ? L : 0;
+        const raw = wcur[k] + M.inc[i] - m - cost;
+        if (raw < P.cmin) gapY[k] += 1;
+        const X = Math.max(raw, 0);
+        let c = interp(M, M.cpolL[st][i], X); const e = interp(M, M.epolL[st][i], X);
+        c = Math.min(Math.max(c, P.cmin), Math.max(X, P.cmin));
+        const S = Math.max(X - c, 0);
+        const R = afterTax(e * lognormFactor(P.muE, P.sdE, z1) + (1 - e) * lognormFactor(P.muB, P.sdB, z2), P.taxGain);
+        const Wn = S * R;
+        W[i][k] = wcur[k]; C[i][k] = c; MED[i][k] = m; INC[i][k] = M.inc[i]; LTC[i][k] = cost; CARE[i][k] = st;
+        if (a >= P.retire && wcur[k] < 0.05) exhausted[k] = 1;
+        const sv = st ? Math.pow(M.surv[i], mort) : M.surv[i];
+        if (ud > sv || i === n - 1) { alive[k] = 0; bq[k] = Wn; dage[k] = a; wcur[k] = 0; }
+        else { wcur[k] = Wn; if (!st && uo < onset[i]) { care[k] = 1; ever[k] = 1; } }
+      }
+    }
+    return { W, C, MED, INC, LTC, CARE, bq, dage, exhausted, gapY, ever, N, n };
+  }
+
   // Monte-Carlo simulation. Returns per-age arrays [age][path] (NaN when dead).
   function simulate(M, N, seed, opts) {
     opts = opts || {};
@@ -177,7 +282,7 @@
     const W = band(sim.W);
     const tot = sim.C.map((c, i) => { const t = new Float32Array(sim.N); for (let k = 0; k < sim.N; k++) t[k] = c[k] + sim.MED[i][k]; return t; });
     const T = band(tot);
-    const SV = sim.C.map((c, i) => { const t = new Float32Array(sim.N); for (let k = 0; k < sim.N; k++) t[k] = sim.INC[i][k] - c[k] - sim.MED[i][k]; return t; });
+    const SV = sim.C.map((c, i) => { const t = new Float32Array(sim.N); for (let k = 0; k < sim.N; k++) t[k] = sim.INC[i][k] - c[k] - sim.MED[i][k] - (sim.LTC ? sim.LTC[i][k] : 0); return t; });
     const S = band(SV);
     const inc = Array.from(M.inc);
     const med = Array.from(M.med);
@@ -192,7 +297,15 @@
       for (let i = 0; i < n; i++) { const t = tot[i][k]; if (!isNaN(t)) lc += t; }
     }
     bqs.sort((a, b) => a - b);
+    let ltcX = null;
+    if (sim.LTC) { // LTC extras: share in care by age, lifetime care cost, ever-in-care share
+      const share = sim.CARE.map(r => mean(r)), cost = new Float64Array(sim.N), i65 = Math.max(65 - P.start, 0); let ev = 0, ev65 = 0, al = 0; // everCare = share of those alive at max(start,65) who ever need care (what ltcTarget refers to)
+      for (let k = 0; k < sim.N; k++) { for (let i = 0; i < n; i++) { const x = sim.LTC[i][k]; if (!isNaN(x)) cost[k] += x; } ev += sim.ever[k]; if (!isNaN(sim.W[i65][k])) { al++; ev65 += sim.ever[k]; } }
+      const costEver = Array.from(cost).filter((x, k) => sim.ever[k]).sort((x, y) => x - y);
+      ltcX = { share, band: band(sim.LTC), everCare: al ? ev65 / al : 0, costMean: cost.reduce((x, y) => x + y, 0) / sim.N, costEverMedian: costEver.length ? costEver[Math.floor(costEver.length / 2)] : 0, targetEver: M.ltcEver };
+    }
     return {
+      ltc: ltcX,
       ages, W, T, S, inc, med, QS,
       peakAge: ages[peakI], peakW: w50[peakI], flipAge: flipI >= 0 ? ages[flipI] : null, floorAge: floorI >= 0 ? ages[floorI] : null,
       retW: P.retire - P.start >= 0 && P.retire - P.start < n ? w50[P.retire - P.start] : NaN,
@@ -203,12 +316,13 @@
   }
 
   function run(P, N, seed, withRule) {
-    const M = solve(makeModel(P));
-    const sim = simulate(M, N || 3000, seed || 7);
+    const M = P.ltc ? solveLTC(makeModel(P)) : solve(makeModel(P));
+    const sim = P.ltc ? simulateLTC(M, N || 3000, seed || 7) : simulate(M, N || 3000, seed || 7);
     const out = summarize(M, sim);
     if (withRule) { const sr = simulate(M, N || 3000, seed || 7, { rule: withRule }); out.rule = summarize(M, sr); }
     return out;
   }
 
   root.DWZ = { run, makeModel, solve, simulate, summarize, mulberry32 };
-})(typeof window !== "undefined" ? window : globalThis);
+}
+dwzEngineInit(typeof window !== "undefined" ? window : globalThis);
