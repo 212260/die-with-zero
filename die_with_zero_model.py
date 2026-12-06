@@ -23,6 +23,7 @@ class Params:
     w0: float = 0.5              # initial wealth (multiple of annual income)
     income: float = 1.0          # working-life income
     pension: float = 0.4         # post-retirement pension / social insurance (real, lifelong)
+    pension_infl: float = 0.0    # annual inflation eroding the pension's real value after retirement (0 = fully indexed; >0 = nominal, fixed-amount annuity)
     cmin: float = 0.25           # minimum guaranteed living consumption
     beta: float = 0.98           # time preference (discount factor)
     A: float = 2.0               # utility shift (makes the utility of being alive positive)
@@ -70,7 +71,7 @@ class Params:
     hist: object = None          # historical real returns, ndarray [n,2] = (gross equity return, gross bond return); None = use the lognormal assumption
 
 def income(p, a):
-    return p.income if a < p.retire else p.pension
+    return p.income if a < p.retire else p.pension / (1.0 + p.pension_infl) ** (a - p.retire)
 
 def med_mean(p, a):
     """Average out-of-pocket medical cost at age a (multiple of income)"""
