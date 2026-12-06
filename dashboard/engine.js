@@ -285,6 +285,7 @@ function dwzEngineInit(root) { // self-contained: its source text is also run in
     const SV = sim.C.map((c, i) => { const t = new Float32Array(sim.N); for (let k = 0; k < sim.N; k++) t[k] = sim.INC[i][k] - c[k] - sim.MED[i][k] - (sim.LTC ? sim.LTC[i][k] : 0); return t; });
     const S = band(SV);
     const inc = Array.from(M.inc);
+    const alive = sim.W.map(r => { let c = 0; for (let k = 0; k < r.length; k++) if (!isNaN(r[k])) c++; return c; }); // paths still alive at each age (medians/bands of the late ages rest on few paths)
     const med = Array.from(M.med);
     const ages = Array.from({ length: n }, (_, i) => P.start + i);
     const w50 = W[2];
@@ -305,7 +306,7 @@ function dwzEngineInit(root) { // self-contained: its source text is also run in
       ltcX = { share, band: band(sim.LTC), everCare: al ? ev65 / al : 0, costMean: cost.reduce((x, y) => x + y, 0) / sim.N, costEverMedian: costEver.length ? costEver[Math.floor(costEver.length / 2)] : 0, targetEver: M.ltcEver };
     }
     return {
-      ltc: ltcX,
+      ltc: ltcX, alive,
       ages, W, T, S, inc, med, QS,
       peakAge: ages[peakI], peakW: w50[peakI], flipAge: flipI >= 0 ? ages[flipI] : null, floorAge: floorI >= 0 ? ages[floorI] : null,
       retW: P.retire - P.start >= 0 && P.retire - P.start < n ? w50[P.retire - P.start] : NaN,

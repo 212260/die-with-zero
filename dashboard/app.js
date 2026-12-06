@@ -88,6 +88,7 @@
     return t;
   }
   const charts = {};
+  const MIN_PATHS = 100;
   function drawChart(id, cfg, hover) {
     const cv = $(id); charts[id] = cfg;
     const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
@@ -115,6 +116,10 @@
       if (s.lo) { g.fillStyle = hexA(s.color, s.alpha || 0.15); g.beginPath(); s.x.forEach((a, i) => { const f = i ? g.lineTo : g.moveTo; f.call(g, X(a), Y(s.hi[i])); }); for (let i = s.x.length - 1; i >= 0; i--) g.lineTo(X(s.x[i]), Y(s.lo[i])); g.closePath(); g.fill(); }
       else { g.strokeStyle = s.color; g.lineWidth = s.w || 2; g.setLineDash(s.dash || []); g.beginPath(); let st = false; s.x.forEach((a, i) => { if (!Number.isFinite(s.y[i])) { st = false; return; } if (!st) { g.moveTo(X(a), Y(s.y[i])); st = true; } else g.lineTo(X(a), Y(s.y[i])); }); g.stroke(); g.setLineDash([]); }
     });
+    if (cfg.alive) { // late ages rest on few surviving paths: shade them and say so
+      const ti = cfg.alive.findIndex((n, i) => i > 0 && n < MIN_PATHS);
+      if (ti > 0) { const xa = X(cfg.series[0].x[ti]); g.fillStyle = hexA(css("--panel"), 0.6); g.fillRect(xa, T, L + pw - xa, ph); g.fillStyle = css("--ink2"); g.textAlign = "right"; g.textBaseline = "top"; g.font = "11px sans-serif"; g.fillText("仍活著的路徑少於 " + MIN_PATHS + " 條，僅供參考", L + pw - 4, T + ph - 18); g.font = "11.5px sans-serif"; cfg._thin = ti; }
+    }
     (cfg.points || []).forEach(p => { g.fillStyle = css("--ink"); g.strokeStyle = css("--panel"); g.lineWidth = 2; g.beginPath(); const x = X(p.x), y = Y(p.y); g.moveTo(x, y - 6); g.lineTo(x + 6, y); g.lineTo(x, y + 6); g.lineTo(x - 6, y); g.closePath(); g.stroke(); g.fill(); });
     if (hover !== undefined && hover !== null) {
       const x = X(cfg.series[0].x[hover]); g.strokeStyle = css("--ink2"); g.lineWidth = 1; g.beginPath(); g.moveTo(x, T); g.lineTo(x, T + ph); g.stroke();
@@ -130,7 +135,7 @@
       const xs = cfg.series[0].x; let i = Math.round(a - xs[0]); if (i < 0 || i >= xs.length) { tip.style.display = "none"; return; }
       drawChart(id, cfg, i);
       const rows = cfg.series.filter(s => s.name).map(s => `<div><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${s.color};margin-right:6px"></span>${s.name}：<b>${s.lo ? cfg.yfmt(s.lo[i]) + " – " + cfg.yfmt(s.hi[i]) : cfg.yfmt(s.y[i])}</b></div>`).join("");
-      tip.innerHTML = `<div><b>${xs[i]} 歲</b></div>${rows}`; tip.style.display = "block";
+      tip.innerHTML = `<div><b>${xs[i]} 歲</b>${cfg.alive ? `<span style="color:var(--ink2);font-size:11px">｜仍活著 ${cfg.alive[i]} 條路徑${cfg.alive[i] < MIN_PATHS ? "（太少，易跳動）" : ""}</span>` : ""}</div>${rows}`; tip.style.display = "block";
       tip.style.left = Math.min(ev.clientX + 14, window.innerWidth - 260) + "px"; tip.style.top = (ev.clientY + 14) + "px";
     });
     cv.addEventListener("mouseleave", () => { tip.style.display = "none"; if (charts[id]) drawChart(id, charts[id]); });
@@ -234,18 +239,18 @@
     for (let i = st.length - 1; i >= 0; i--) if (st[i].b - st[i].a < 1) st.splice(i, 1);   // drop zero-length stages (e.g. b=0: saving is negative from the start age)
     const snapS = key => snap && snap.ages[0] === a0 ? [{ x: snap.ages, y: snap[key], color: c4, dash: [6, 4], w: 2, name: "對照（中位）" }] : [];
     const band = (b, col) => [{ x, lo: b[0], hi: b[4], color: col, alpha: 0.12 }, { x, lo: b[1], hi: b[3], color: col, alpha: 0.25 }];
-    drawChart("c1", { x0: a0, x1: endA, yfmt: v => wan(v), zero: true, vlines: [P.retire], stages: st, ymin: 0,
+    drawChart("c1", { alive: out.alive, x0: a0, x1: endA, yfmt: v => wan(v), zero: true, vlines: [P.retire], stages: st, ymin: 0,
       series: [...band(c.W, c1), ...snapS("Wm"), { x, y: c.W[2], color: c1, w: 2.4, name: "資產中位數（萬）" }, { x, lo: c.W[1], hi: c.W[3], color: c1, name: "P25–P75（萬）" }, { x, lo: c.W[0], hi: c.W[4], color: c1, name: "P10–P90（萬）" }].filter(s => true) });
     const mo = v => v / 12;
     const pts = Object.entries(D.groups).map(([g, v]) => ({ x: v.age >= 65 ? 72 : v.age, y: v.cons / 12, name: g })).filter(p => p.x >= a0);
-    drawChart("c2", { x0: a0, x1: endA, yfmt: v => fmt(v), zero: true, vlines: [P.retire], points: pts, ymin: 0,
+    drawChart("c2", { alive: out.alive, x0: a0, x1: endA, yfmt: v => fmt(v), zero: true, vlines: [P.retire], points: pts, ymin: 0,
       series: [...band(c.T.map(r => r.map(mo)), c1), ...snapS("Tm"),
         { x, y: c.T[2].map(mo), color: c1, w: 2.4, name: "你的模型（中位）" },
         { x, y: rule.T[2].map(mo), color: c2, w: 2, dash: [5, 3], name: S.ltc ? "傳統法則（中位，未含長照）" : "傳統法則（中位）" },
         { x, y: c.inc.map(mo), color: c3, w: 1.6, dash: [2, 3], name: "稅後收入" },
         { x, y: c.med.map((m, i) => (P.cmin * U + m) / 12), color: css("--ink2"), w: 1.3, dash: [2, 2], name: "安全網下限（最低生活＋醫療）" }, { x, y: c.med.map(mo), color: c4, w: 1.2, name: "自付醫療" }] });
     $("lg2").innerHTML = `<span><i style="background:${c1}"></i>模型消費中位數（帶：P25–P75／P10–P90）</span><span><i style="background:${c2}"></i>傳統法則</span><span><i style="background:${c3}"></i>稅後收入</span><span><i style="background:${css("--ink2")}"></i>安全網下限</span><span><i style="background:${c4}"></i>自付醫療／對照</span><span>◆ 主計總處同年齡層每位成人等值平均消費（65 歲以上為單一組，畫在 72 歲）</span>`;
-    drawChart("c3", { x0: a0, x1: endA, yfmt: v => wan(v), zero: true, vlines: [P.retire],
+    drawChart("c3", { alive: out.alive, x0: a0, x1: endA, yfmt: v => wan(v), zero: true, vlines: [P.retire],
       series: [...band(c.S, c1), ...snapS("Sm"), { x, y: c.S[2], color: c1, w: 2.4, name: "年投資中位數（萬）" }, { x, lo: c.S[1], hi: c.S[3], color: c1, name: "P25–P75（萬）" }] });
     // stages
     const mean = (arr, lo, hi) => { let s = 0, n = 0; for (let a = lo; a < hi; a++) { const v = arr[a - a0]; if (Number.isFinite(v)) { s += v; n++; } } return n ? s / n : NaN; };
