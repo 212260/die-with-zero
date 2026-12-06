@@ -24,6 +24,9 @@ class Params:
     income: float = 1.0          # working-life income
     pension: float = 0.4         # post-retirement pension / social insurance (real, lifelong)
     pension_infl: float = 0.0    # annual inflation eroding the pension's real value after retirement (0 = fully indexed; >0 = nominal, fixed-amount annuity)
+    tax_work: float = 0.0        # effective tax rate on working-life income (income tax / social-insurance burden; assumption, 0 = pre-tax)
+    tax_pension: float = 0.0     # effective tax rate on post-retirement pension income (assumption)
+    tax_gain: float = 0.0        # tax rate on positive portfolio gains each year, losses not offset (assumption; 0 = no tax on investment gains)
     cmin: float = 0.25           # minimum guaranteed living consumption
     beta: float = 0.98           # time preference (discount factor)
     A: float = 2.0               # utility shift (makes the utility of being alive positive)
@@ -71,7 +74,13 @@ class Params:
     hist: object = None          # historical real returns, ndarray [n,2] = (gross equity return, gross bond return); None = use the lognormal assumption
 
 def income(p, a):
-    return p.income if a < p.retire else p.pension / (1.0 + p.pension_infl) ** (a - p.retire)
+    if a < p.retire:
+        return p.income * (1.0 - p.tax_work)
+    return p.pension * (1.0 - p.tax_pension) / (1.0 + p.pension_infl) ** (a - p.retire)
+
+def after_tax(p, R):
+    """Gross portfolio return factor -> after-tax factor: tax_gain is levied on positive gains only (no loss offset)"""
+    return R if p.tax_gain <= 0 else np.where(R > 1.0, 1.0 + (R - 1.0) * (1.0 - p.tax_gain), R)
 
 def med_mean(p, a):
     """Average out-of-pocket medical cost at age a (multiple of income)"""
@@ -160,7 +169,7 @@ def solve(p):
         Bg = bequest(p, Wg)
         best = np.full(c.shape, -np.inf); beste = np.zeros(c.shape)
         for e in p.e_grid:
-            R = e * Re + (1 - e) * Rb
+            R = after_tax(p, e * Re + (1 - e) * Rb)
             Wn = np.minimum(S[:, :, None] * R[None, None, :], p.wmax)
             Vn = np.interp(Wn.ravel(), Wg, V).reshape(Wn.shape).mean(-1)
             Bn = np.interp(Wn.ravel(), Wg, Bg).reshape(Wn.shape).mean(-1)
@@ -251,7 +260,7 @@ def simulate(p, pol, n=20000, seed=1, shift=0.0):
             X = W + income(p, a)
         c = np.where(alive, np.minimum(np.maximum(c, p.cmin), np.maximum(X, p.cmin)), np.nan)
         S = np.maximum(X - np.nan_to_num(c), 0)
-        Wn = S * (e * Re + (1 - e) * Rb)
+        Wn = S * after_tax(p, e * Re + (1 - e) * Rb)
         i = a - p.start
         C[i] = c; WW[i] = np.where(alive, W, np.nan)
         welfare += np.where(alive, p.beta ** i * enjoyment(p, a) * util(p, np.nan_to_num(c, nan=1.0)), 0)

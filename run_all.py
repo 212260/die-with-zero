@@ -60,6 +60,8 @@ REGISTRY = [
     ("plot_consumption_path", "run_consumption_path.txt", "docs", "產生 consumption_path.png（docs/ 內為複本）"),
     ("plot_lifecycle", "run_lifecycle_stages.txt", "docs", "產生 lifecycle_stages.png（docs/ 內為複本）"),
     ("plot_nominal_pension", "run_nominal_pension.txt", "docs", "產生 nominal_pension.png（docs/ 內為複本）；年金是否抗通膨的對照"),
+    ("plot_tax_scenarios", "run_tax_scenarios.txt", "docs", "產生 tax_scenarios.png（docs/ 內為複本）；稅率為示意假設"),
+    ("low_noise_rerun", "run_low_noise_rerun.txt", "docs", "名目年金與稅務情境的低雜訊配對重跑（nS=500、5 種子，約 10 分鐘，多行程）"),
     ("multiseed", "run_multiseed_exact_fixalpha.txt", "3.1,3.11", "manual:輸出依腳本內 NS、EXACT 常數而異，需手動切換"),
     ("sens_global_seed", "run_sens_global_seed101_fixalpha.txt", "3.14,3.19", "manual:種子在腳本內 SEED 常數，需手動改"),
     ("tw_age_table", "run_tw_age_table_output.txt", "2.2", "manual:需要外部原始檔作為參數"),

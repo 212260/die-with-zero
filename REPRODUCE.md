@@ -55,6 +55,8 @@ python -X utf8 run_all.py --all --compare            # 全部重跑並與現行�
 | `plot_consumption_path.py` | docs | `run_consumption_path.txt` | 產生 `docs/consumption_path.png`（最佳消費路徑圖） |
 | `plot_lifecycle.py` | docs | `run_lifecycle_stages.txt` | 產生 `docs/lifecycle_stages.png`（資產、消費、年投資的生命週期階段圖） |
 | `plot_nominal_pension.py` | docs | `run_nominal_pension.txt` | 產生 `docs/nominal_pension.png`（年金完全抗通膨 vs 名目年金通膨 2% 的對照） |
+| `plot_tax_scenarios.py` | docs | `run_tax_scenarios.txt` | 產生 `docs/tax_scenarios.png`（稅前 vs 薪資稅 vs 薪資稅＋投資獲利稅；稅率為示意假設） |
+| `low_noise_rerun.py` | docs | `run_low_noise_rerun.txt` | 名目年金與稅務情境的低雜訊配對重跑（`nS=500`、5 組種子；差距為配對差距±標準誤） |
 | `jst_returns.py` | 3.16 | `run_jst_returns_fixalpha.txt` |  |
 | `ltc_age_check.py` | 3.16 | `run_ltc_age_check_output.txt` |  |
 | `housing_test.py` | 3.17 | `run_housing_output.txt` | 輸出檔對應已核對 |
