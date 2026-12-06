@@ -58,6 +58,7 @@ REGISTRY = [
     ("annuity_stress", "run_annuity_stress.txt", "3.21", ""),
     ("safety_net", "run_safety_net.txt", "3.22", ""),
     ("plot_consumption_path", "run_consumption_path.txt", "docs", "產生 consumption_path.png（docs/ 內為複本）"),
+    ("plot_lifecycle", "run_lifecycle_stages.txt", "docs", "產生 lifecycle_stages.png（docs/ 內為複本）"),
     ("multiseed", "run_multiseed_exact_fixalpha.txt", "3.1,3.11", "manual:輸出依腳本內 NS、EXACT 常數而異，需手動切換"),
     ("sens_global_seed", "run_sens_global_seed101_fixalpha.txt", "3.14,3.19", "manual:種子在腳本內 SEED 常數，需手動改"),
     ("tw_age_table", "run_tw_age_table_output.txt", "2.2", "manual:需要外部原始檔作為參數"),
