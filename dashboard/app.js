@@ -34,7 +34,7 @@
       ["cmin", "最低生活消費（元／年）", 100000, 600000, 5000, "n", "預設＝最低所得 20% 家庭的食衣住行通訊支出（每位成人等值）；現金不足時由安全網補到此水位"],
       ["medWork", "工作期自付醫療（元／年）", 0, 300000, 1000, "n", "114 年調查：每位成人等值平均"],
       ["med65", "65 歲以上自付醫療（元／年）", 0, 500000, 1000, "n", "65 歲以上存活者平均；之後依成長率逐年增加"],
-      ["medMult", "醫療倍率", 0.5, 4, 0.1, "x", "以上兩項同乘。國民醫療保健支出口徑較高，可試 2–3 倍"],
+      ["medMult", "醫療倍率", 0.5, 4, 0.1, "x", "同時放大工作期與 65 歲以上的自付醫療（兩項在進階參數）。國民醫療保健支出口徑較高，可試 2–3 倍"],
       ["medK", "65 歲後醫療年增率（%）", 0, 8, 0.5, "n", "假設值，非官方"],
       ["medSigma", "醫療單年波動（對數標準差）", 0, 1.2, 0.1, "x", "平均不變、只放大離散度"],
     ]],
@@ -121,7 +121,8 @@
   const charts = {};
   function drawChart(id, cfg, hover) {
     const cv = $(id); charts[id] = cfg;
-    const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = +cv.getAttribute("height");
+    const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+    if (!W || !H) return;
     cv.width = W * dpr; cv.height = H * dpr;
     const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     const L = 58, R = 14, T = 14, B = 28, pw = W - L - R, ph = H - T - B;
@@ -172,31 +173,68 @@
     const sc = b => b.map(r => r.map(v => v * U));
     return { ages: out.ages, W: sc(out.W), T: sc(out.T), S: sc(out.S), inc: out.inc.map(v => v * U), med: out.med.map(v => v * U), out };
   }
-  function schedule() { clearTimeout(timer); timer = setTimeout(run, 180); $("busy").style.display = "block"; }
+  function schedule() { runSeq++; clearTimeout(timer); timer = setTimeout(run, 180); $("busy").style.display = "block"; }
   function run() {
     setTimeout(() => {
       const P = buildP(S), U = S.incomeWork, t0 = performance.now();
       const out = DWZ.run(P, 3000, 7, { saveRate: S.ruleSave / 100, wd: S.ruleWd / 100, equity: S.ruleEq / 100 });
-      last = { P, U, out, c: convert(out, U), rule: convert(out.rule, U), ms: performance.now() - t0 };
+      const prev = last;
+      last = { P, U, out, c: convert(out, U), rule: convert(out.rule, U), ms: performance.now() - t0, alt: null, prev: prev ? { c65: prev.kp65, ret: prev.kpRet } : null };
       render(); $("busy").style.display = "none";
+      // second pass: same settings with the other bequest motive, only to show both "exhaustion" numbers side by side
+      const seq = ++runSeq;
+      setTimeout(() => {
+        if (seq !== runSeq) return;
+        const bAlt = S.b === 0 ? DEF.b : 0;
+        const a = DWZ.run(buildP(Object.assign({}, S, { b: bAlt })), 1500, 7, null);
+        if (seq !== runSeq) return;
+        last.alt = { b: bAlt, exh: a.exhaustRate, floor: a.floorAge, bq: a.bqMedian * U };
+        renderKpis();
+      }, 30);
     }, 5);
   }
-  const idx = (c, a) => a - c.ages[0];
+  const MODE_FIT = () => S.b === DEF.b, MODE_ZERO = () => S.b === 0;
+  function renderKpis() {
+    const { P, U, out, c, rule, alt, prev } = last, a0 = c.ages[0], at = (arr, a) => arr[2][a - a0];
+    const cm = P.cmin * U, floorM = a => (cm + c.med[a - a0]) / 12;
+    const c65 = at(c.T, 65) / 12, c80 = c.ages.includes(80) ? at(c.T, 80) / 12 : NaN;
+    last.kp65 = c65; last.kpRet = out.retW * U;
+    const dlt = (v, p, f) => (p === undefined || p === null || !Number.isFinite(p) || Math.abs(v - p) < 1e-6) ? "" : `（較上次 ${v > p ? "+" : "−"}${f(Math.abs(v - p))}）`;
+    const sfl = Number.isFinite(c80) && c.ages.includes(80) && c80 <= floorM(80) * 1.02;
+    const tag = b => b === 0 ? "死時剩零" : "b=" + b;
+    const exhMine = `${tag(S.b)}：<b>${pctf(out.exhaustRate)}</b>`;
+    const exhAlt = alt ? `${tag(alt.b)}：<b>${pctf(alt.exh)}</b>` : "另一動機計算中…";
+    const p10 = c.W[0][P.retire - a0], p90 = c.W[4][P.retire - a0];
+    const main = [
+      ["65 歲每月消費（中位）", fmt(c65) + " 元", `含自付醫療；全國 65+ 平均 ${fmt(D.groups["65歲及以上"].cons / 12)}${dlt(c65, prev && prev.c65, v => fmt(v))}`],
+      ["退休後資產見底機率", pctf(out.exhaustRate), `${exhMine}｜${exhAlt}<br>傳統法則 ${pctf(out.rule.exhaustRate)}（口徑不同，僅供參考）`],
+      ["退休時資產（僅存活者）", wan(out.retW * U) + " 萬", `P10 ${wan(p10)}／P90 ${wan(p90)} 萬${dlt(out.retW * U, prev && prev.ret, v => wan(v) + " 萬")}`],
+      ["遺產中位數", wan(out.bqMedian * U) + " 萬", alt ? `${tag(alt.b)}：${wan(alt.bq)} 萬` : "傳統法則 " + wan(out.rule.bqMedian * U) + " 萬"],
+    ];
+    const more = [
+      ["資產高峰（中位）", wan(out.peakW * U) + " 萬", `${out.peakAge} 歲`],
+      ["80 歲每月消費（中位）", Number.isFinite(c80) ? fmt(c80) + " 元" : "—", sfl ? "已貼在安全網下限：自有資產用完，由安全網補足" : `傳統法則 ${fmt(at(rule.T, 80) / 12)}`],
+      ["資產見底中位年齡", out.floorAge ? out.floorAge + " 歲" : "未見底", "中位數資產 < 0.05 倍年所得"],
+      ["終身消費期望", wan(out.lifeCons * U) + " 萬", `傳統法則 ${wan(out.rule.lifeCons * U)} 萬；遺產與消費是互相替換，不能同時極大`],
+    ];
+    const card = k => `<div class="kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="d">${k[2]}</div></div>`;
+    $("kpis").innerHTML = main.map(card).join(""); $("kpis2").innerHTML = more.map(card).join("");
+    // conclusion sentence
+    const mode = MODE_ZERO() ? "死時剩零（b=0）" : MODE_FIT() ? "依國人消費回推（b=" + DEF.b + "）" : "自訂（b=" + S.b + "）";
+    let tail;
+    if (S.b === 0) tail = out.floorAge ? `中位數路徑的資產約在 <b>${out.floorAge} 歲</b>用完，之後靠安全網補到最低生活水位；退休後有 <b>${pctf(out.exhaustRate)}</b> 的路徑會見底。` : `退休後有 <b>${pctf(out.exhaustRate)}</b> 的路徑會見底。`;
+    else tail = `中位數路徑到 99 歲仍留有約 <b>${wan(c.W[2][99 - a0])} 萬</b>，這是遺產動機 b=${S.b} 的結果，不是「剩零」；退休後見底率 ${pctf(out.exhaustRate)}${alt ? "，若改成死時剩零則為 <b>" + pctf(alt.exh) + "</b>" : ""}。`;
+    $("concl").innerHTML = `${mode}：65 歲每月約可花 <b>${fmt(c65)}</b> 元（中位，含自付醫療），退休時資產約 <b>${wan(out.retW * U)}</b> 萬（P10–P90：${wan(p10)}–${wan(p90)} 萬）。${tail}`;
+    const chips = [`工作期年所得 ${fmt(S.incomeWork)}`, `退休 ${S.retire} 歲`, `退休後年收入 ${fmt(S.incomeRet)}`, `起始資產 ${wan(S.w0)} 萬`];
+    const changed = Object.keys(DEF).filter(k => S[k] !== DEF[k]).length;
+    $("chips").innerHTML = chips.map(t => `<span class="chip">${t}</span>`).join("") + `<span class="chip">${changed ? "已改動 " + changed + " 項（相對基準）" : "全國平均基準"}</span>` +
+      `<span class="mode" role="group" aria-label="遺產動機"><button id="mFit" class="${MODE_FIT() ? "on" : ""}" aria-pressed="${MODE_FIT()}" title="b=${DEF.b}：由各年齡消費回推">依國人消費回推</button><button id="mZero" class="${MODE_ZERO() ? "on" : ""}" aria-pressed="${MODE_ZERO()}" title="b=0：效用最大化、死時剩零">死時剩零</button></span>`;
+    $("mFit").onclick = () => { S.b = DEF.b; syncControls(); schedule(); };
+    $("mZero").onclick = () => { S.b = 0; syncControls(); schedule(); };
+  }
   function render() {
     const { P, U, out, c, rule } = last, ages = c.ages, a0 = ages[0];
-    const peakNT = out.peakW * U, retNT = out.retW * U;
-    const at = (arr, a) => arr[2][a - a0];
-    const kp = [
-      ["退休時資產（中位）", wan(retNT) + " 萬", `${P.retire} 歲，約為年所得 ${(out.retW).toFixed(1)} 倍`],
-      ["資產高峰（中位）", wan(peakNT) + " 萬", `${out.peakAge} 歲`],
-      ["65 歲每月消費（中位）", fmt(at(c.T, 65) / 12), "含自付醫療"],
-      ["80 歲每月消費（中位）", out.ages.includes(80) ? fmt(at(c.T, 80) / 12) : "—", `傳統法則 ${fmt(at(rule.T, 80) / 12)}`],
-      ["退休後資產見底機率", pctf(out.exhaustRate), `傳統法則 ${pctf(out.rule.exhaustRate)}`],
-      ["資產見底中位年齡", out.floorAge ? out.floorAge + " 歲" : "未見底", "中位數資產 < 0.05 倍年所得"],
-      ["遺產（中位）", wan(out.bqMedian * U) + " 萬", `傳統法則 ${wan(out.rule.bqMedian * U)} 萬`],
-      ["終身消費期望", wan(out.lifeCons * U) + " 萬", `傳統法則 ${wan(out.rule.lifeCons * U)} 萬`],
-    ];
-    $("kpis").innerHTML = kp.map(k => `<div class="kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="d">${k[2]}</div></div>`).join("");
+    renderKpis();
     const x = ages, c1 = css("--c1"), c2 = css("--c2"), c3 = css("--c3"), c4 = css("--c4");
     const flip = out.flipAge, floorA = out.floorAge;
     const st = [];
@@ -206,6 +244,7 @@
     if (b1 < P.retire) st.push({ a: b1, b: P.retire, label: "高原期" });
     st.push({ a: P.retire, b: b2, label: "提領期" });
     if (b2 < endA) st.push({ a: b2, b: endA, label: "尾段" });
+    for (let i = st.length - 1; i >= 0; i--) if (st[i].b - st[i].a < 1) st.splice(i, 1);   // drop zero-length stages (e.g. b=0: saving is negative from the start age)
     const snapS = key => snap && snap.ages[0] === a0 ? [{ x: snap.ages, y: snap[key], color: c4, dash: [6, 4], w: 2, name: "對照（中位）" }] : [];
     const band = (b, col) => [{ x, lo: b[0], hi: b[4], color: col, alpha: 0.12 }, { x, lo: b[1], hi: b[3], color: col, alpha: 0.25 }];
     drawChart("c1", { x0: a0, x1: endA, yfmt: v => wan(v), zero: true, vlines: [P.retire], stages: st, ymin: 0,
@@ -217,8 +256,8 @@
         { x, y: c.T[2].map(mo), color: c1, w: 2.4, name: "你的模型（中位）" },
         { x, y: rule.T[2].map(mo), color: c2, w: 2, dash: [5, 3], name: "傳統法則（中位）" },
         { x, y: c.inc.map(mo), color: c3, w: 1.6, dash: [2, 3], name: "稅後收入" },
-        { x, y: c.med.map(mo), color: c4, w: 1.2, name: "自付醫療" }] });
-    $("lg2").innerHTML = `<span><i style="background:${c1}"></i>模型消費中位數（帶：P25–P75／P10–P90）</span><span><i style="background:${c2}"></i>傳統法則</span><span><i style="background:${c3}"></i>稅後收入</span><span><i style="background:${c4}"></i>自付醫療／對照</span><span>◆ 主計總處同年齡層每位成人等值平均消費（65 歲以上為單一組，畫在 72 歲）</span>`;
+        { x, y: c.med.map((m, i) => (P.cmin * U + m) / 12), color: css("--ink2"), w: 1.3, dash: [2, 2], name: "安全網下限（最低生活＋醫療）" }, { x, y: c.med.map(mo), color: c4, w: 1.2, name: "自付醫療" }] });
+    $("lg2").innerHTML = `<span><i style="background:${c1}"></i>模型消費中位數（帶：P25–P75／P10–P90）</span><span><i style="background:${c2}"></i>傳統法則</span><span><i style="background:${c3}"></i>稅後收入</span><span><i style="background:${css("--ink2")}"></i>安全網下限</span><span><i style="background:${c4}"></i>自付醫療／對照</span><span>◆ 主計總處同年齡層每位成人等值平均消費（65 歲以上為單一組，畫在 72 歲）</span>`;
     drawChart("c3", { x0: a0, x1: endA, yfmt: v => wan(v), zero: true, vlines: [P.retire],
       series: [...band(c.S, c1), ...snapS("Sm"), { x, y: c.S[2], color: c1, w: 2.4, name: "年投資中位數（萬）" }, { x, lo: c.S[1], hi: c.S[3], color: c1, name: "P25–P75（萬）" }] });
     // stages
@@ -231,27 +270,38 @@
       rows.push(`<tr><td>${a}</td><td>${wan(c.W[2][i])}</td><td>${fmt(c.inc[i] / 12)}</td><td>${fmt(c.T[0][i] / 12)}</td><td><b>${fmt(c.T[2][i] / 12)}</b></td><td>${fmt(c.T[4][i] / 12)}</td><td>${wan(c.S[2][i])}</td><td>${wan(c.med[i])}</td><td>${fmt(rule.T[2][i] / 12)}</td><td>${grp ? fmt(grp[1].cons / 12) : "—"}</td></tr>`);
     }
     $("tbl").innerHTML = `<tr><th>年齡</th><th>資產中位（萬）</th><th>月收入（稅後）</th><th>月消費 P10</th><th>月消費 中位</th><th>月消費 P90</th><th>年投資中位（萬）</th><th>自付醫療（萬／年）</th><th>傳統法則月消費</th><th>主計總處同齡月消費</th></tr>` + rows.join("");
+    $("c1").setAttribute("aria-label", `資產路徑：中位數 ${P.retire} 歲 ${wan(c.W[2][P.retire - a0])} 萬，高峰 ${out.peakAge} 歲 ${wan(out.peakW * U)} 萬`);
+    $("c2").setAttribute("aria-label", `每月消費：65 歲中位數 ${fmt(c.T[2][65 - a0] / 12)} 元`);
+    $("c3").setAttribute("aria-label", `年投資：中位數 ${P.retire - 1} 歲 ${wan(c.S[2][P.retire - 1 - a0])} 萬／年`);
     window._lastSnap = { ages: x, Wm: c.W[2], Tm: c.T[2].map(mo), Sm: c.S[2] };
   }
 
   // ---------- controls ----------
+  const BASIC = ["incomeWork", "incomeRet", "retire", "start", "w0", "medMult", "muE"];
+  function ctlEl(k, label, mn, mx, step, type, help) {
+    const w = document.createElement("div"); w.className = "ctl";
+    if (type.startsWith("sel:")) {
+      const opts = type.slice(4).split(",").map(o => o.split("="));
+      w.innerHTML = `<label for="i_${k}">${label}</label><select id="i_${k}" data-k="${k}">${opts.map(o => `<option value="${o[0]}">${o[1]}</option>`).join("")}</select>` + (help ? `<p class="hint">${help}</p>` : "");
+    } else {
+      w.innerHTML = `<label for="i_${k}"><span>${label}</span></label><div class="row"><input type="range" min="${mn}" max="${mx}" step="${step}" data-k="${k}" aria-label="${label}（滑桿）"><input id="i_${k}" type="number" inputmode="decimal" min="${mn}" max="${mx}" step="${step}" data-k="${k}"></div>` + (help ? `<p class="hint">${help}</p>` : "");
+    }
+    return w;
+  }
   function buildControls() {
     const root = $("controls"); root.innerHTML = "";
-    CTL.forEach(([title, items], gi) => {
-      const d = document.createElement("details"); if (gi < 3) d.open = true;
-      d.innerHTML = `<summary>${title}</summary>`;
-      items.forEach(([k, label, mn, mx, step, type, help]) => {
-        const w = document.createElement("div"); w.className = "ctl";
-        if (type.startsWith("sel:")) {
-          const opts = type.slice(4).split(",").map(o => o.split("="));
-          w.innerHTML = `<label>${label}</label><select data-k="${k}">${opts.map(o => `<option value="${o[0]}">${o[1]}</option>`).join("")}</select>` + (help ? `<p class="hint">${help}</p>` : "");
-        } else {
-          w.innerHTML = `<label><span>${label}</span></label><div class="row"><input type="range" min="${mn}" max="${mx}" step="${step}" data-k="${k}"><input type="number" min="${mn}" max="${mx}" step="${step}" data-k="${k}"></div>` + (help ? `<p class="hint">${help}</p>` : "");
-        }
-        d.appendChild(w);
-      });
-      root.appendChild(d);
+    const all = {}; CTL.forEach(([t, items]) => items.forEach(it => all[it[0]] = it));
+    const basic = document.createElement("div"); basic.innerHTML = `<h3 style="margin:4px 0;font-size:14px">我的基本條件</h3>`;
+    BASIC.forEach(k => basic.appendChild(ctlEl(...all[k])));
+    root.appendChild(basic);
+    const adv = document.createElement("details"); adv.id = "adv"; adv.innerHTML = `<summary>進階參數（研究者模式）</summary><p class="hint">遺產動機 b 請用上方結論區的切換鈕；這裡也能微調。</p>`;
+    CTL.forEach(([title, items]) => {
+      const rest = items.filter(it => !BASIC.includes(it[0])); if (!rest.length) return;
+      const d = document.createElement("details"); d.innerHTML = `<summary>${title}</summary>`;
+      rest.forEach(it => d.appendChild(ctlEl(...it)));
+      adv.appendChild(d);
     });
+    root.appendChild(adv);
     root.querySelectorAll("[data-k]").forEach(el => el.addEventListener("input", () => {
       const k = el.dataset.k; let v = el.tagName === "SELECT" ? (isNaN(+el.value) ? el.value : +el.value) : +el.value;
       if (el.type === "number" && el.value === "") return;
@@ -262,9 +312,15 @@
   function syncControls() {
     document.querySelectorAll("[data-k]").forEach(el => { const v = S[el.dataset.k]; if (document.activeElement !== el || el.type === "range") el.value = v; });
   }
+  const MAIN_PRESETS = ["全國平均（基準）", "只領勞保年金", "55 歲退休", "醫療 ×2.5"];
+  function applyPreset(o) { S = Object.assign({}, DEF, o); syncControls(); schedule(); }
   function buildPresets() {
-    $("presets").innerHTML = "";
-    PRESETS.forEach(([name, o]) => { const b = document.createElement("button"); b.textContent = name; b.onclick = () => { S = Object.assign({}, DEF, o); syncControls(); schedule(); }; $("presets").appendChild(b); });
+    const box = $("presets"); box.innerHTML = "";
+    PRESETS.filter(([n]) => MAIN_PRESETS.includes(n)).forEach(([name, o]) => { const b = document.createElement("button"); b.textContent = name; b.onclick = () => applyPreset(o); box.appendChild(b); });
+    const sel = document.createElement("select"); sel.className = "more"; sel.setAttribute("aria-label", "更多情境");
+    sel.innerHTML = `<option value="">更多情境…</option>` + PRESETS.filter(([n]) => !MAIN_PRESETS.includes(n)).map(([n], i) => `<option value="${n}">${n}</option>`).join("");
+    sel.onchange = () => { const f = PRESETS.find(([n]) => n === sel.value); if (f) applyPreset(f[1]); sel.value = ""; };
+    box.appendChild(sel);
   }
 
   // ---------- sweep ----------
@@ -313,7 +369,8 @@
     const y = swRes.res.map(r => m[2](r.o, r.U));
     const cfgx = x.map((_, i) => i);
     // chart over index; tick labels are drawn below the canvas through the table instead
-    const cv = $("c4"), dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = +cv.getAttribute("height");
+    const cv = $("c4"), dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+    if (!W || !H) return;
     cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     const L = 62, R = 20, T = 14, B = 34, pw = W - L - R, ph = H - T - B;
     const fin = y.filter(Number.isFinite); let lo = Math.min(...fin), hi = Math.max(...fin); if (lo === hi) { lo -= 1; hi += 1; } const pad = (hi - lo) * .12; lo -= pad; hi += pad;
@@ -329,13 +386,17 @@
 
   // ---------- init ----------
   $("about").innerHTML = `<p><b>資料：</b>主計總處 114 年家庭收支調查（附表 3 依戶長年齡、統計表 6 依所得五分位）、內政部 113 年簡易生命表。戶的數字以 人數<sup>0.5</sup> 換算成「每位成人等值」。</p>
-  <p><b>模型：</b>與 die_with_zero_model.py 相同的動態規劃（狀態＝財富，決策＝消費與股票比重），差別是所得依全國年齡曲線、必要消費與醫療用新台幣資料、輸出以新台幣顯示。為了在瀏覽器即時計算，格點與情境數較少（約 110×40×80），結果與 Python 版略有差異（見 REPRODUCE／報告第 3.24 節）。</p>
+  <p><b>模型：</b>與 die_with_zero_model.py 相同的動態規劃（狀態＝財富，決策＝消費與股票比重），差別是所得依全國年齡曲線、必要消費與醫療用新台幣資料、輸出以新台幣顯示。為了在瀏覽器即時計算，格點與情境數較少（約 110×40×80），結果與 Python 版略有差異（見 REPRODUCE／docs/ntd_dashboard.md）。</p>
   <p><b>限制：</b>家庭調查是橫斷面，戶長年齡只是個人年齡的代理；沒有財富資料，起始資產與報酬為假設；65 歲以上只有單一組；不含長照失能、配偶子女、借貸與所得波動；付不出來的醫療由安全網免費吸收。所有金額是實質（今天的新台幣）。教育與研究用途，非投資建議。</p>`;
   buildControls(); buildPresets(); buildSweepUI(); ["c1", "c2", "c3"].forEach(bindHover);
   $("btnSnap").onclick = () => { if (window._lastSnap) { snap = window._lastSnap; render(); } };
   $("btnClear").onclick = () => { snap = null; render(); };
   $("btnReset").onclick = () => { S = Object.assign({}, DEF); snap = null; syncControls(); schedule(); };
-  window.addEventListener("resize", () => { if (last) { render(); if (swRes) drawSweep(); } });
+  const redraw = (() => { let q = 0; return () => { if (q) return; q = requestAnimationFrame(() => { q = 0; if (last) { render(); if (swRes) drawSweep(); } }); }; })();
+  if (window.ResizeObserver) { const ro = new ResizeObserver(redraw); ["c1", "c2", "c3", "c4"].forEach(id => ro.observe($(id))); } else window.addEventListener("resize", redraw);
+  document.querySelectorAll("details.fold").forEach(d => d.addEventListener("toggle", redraw));
+  $("fab").onclick = () => { const up = $("fab").dataset.up === "1"; (up ? $("hero") : $("panel")).scrollIntoView({ behavior: "smooth", block: "start" }); };
+  addEventListener("scroll", () => { const f = $("fab"), r = $("panel").getBoundingClientRect(); const up = r.top < innerHeight * 0.6; f.dataset.up = up ? "1" : "0"; f.textContent = up ? "↑ 回到結果" : "↓ 調整參數"; }, { passive: true });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (last) { render(); if (swRes) drawSweep(); } });
   window.DWZ_APP = { get S() { return S; }, set S(v) { S = v; }, buildP, run, get last() { return last; } };
   run();

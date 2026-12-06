@@ -32,6 +32,25 @@ button:hover{border-color:var(--c1)}button.primary{background:var(--c1);color:#f
 .kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .kpi .v{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}.kpi .l{font-size:12px;color:var(--ink2)}.kpi .d{font-size:11.5px;color:var(--ink2)}
 canvas{width:100%;display:block}
+.chart{height:clamp(200px,26vw,300px)}.chart.sm{height:clamp(180px,20vw,230px)}
+:focus-visible{outline:2px solid var(--c1);outline-offset:2px}
+#hero{position:sticky;top:0;z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+@media(max-width:1000px){#hero{position:static}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+.chip{background:var(--chip);border-radius:999px;padding:1px 9px;font-size:12px;color:var(--ink2)}
+.mode{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-left:auto}
+.mode button{border:0;border-radius:0;padding:3px 12px;background:transparent}
+.mode button.on{background:var(--c1);color:#fff}
+#concl{font-size:15px;line-height:1.55;margin:2px 0 4px}#concl b{font-variant-numeric:tabular-nums}
+.disc{font-size:11.5px;color:var(--ink2);margin:0}
+.kpi .d.alt{color:var(--ink)}
+details.fold{margin-bottom:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:8px 14px}
+details.fold>summary{font-weight:600}
+details.fold .sub{color:var(--ink2);font-size:12px}
+#adv>summary{font-weight:600;color:var(--c1)}
+select.more{border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);font:inherit;padding:3px 8px}
+#fab{display:none;position:fixed;left:14px;bottom:14px;z-index:8}
+@media(max-width:1000px){#fab{display:block}.wrap{display:flex;flex-direction:column}main{order:1}aside{order:2}}
 .tip{position:fixed;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.15);display:none;z-index:9;white-space:nowrap}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--ink2);margin:4px 0}
 .legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px;border-radius:2px}
@@ -52,28 +71,35 @@ th{color:var(--ink2);font-weight:600;background:var(--panel);position:sticky;top
 <p>輸入你的條件，看「效用最大化、死時剩零」下的資產、消費、投資路徑；金額都是今天的新台幣（實質）。基準值由主計總處 114 年家庭收支調查回推。教育與研究用途，非投資建議。</p>
 </header>
 <div class="wrap">
-<aside id="panel">
+<aside id="panel" aria-label="參數">
   <div class="presets" id="presets"></div>
   <div id="controls"></div>
-  <p class="hint">改任何數值會自動重算（約 0.5–2 秒）。「存為對照」會把目前結果以灰色虛線留在圖上。</p>
+  <p class="hint">改任何數值會自動重算（約 1 秒）。「存為對照」會把目前結果以灰色虛線留在圖上。</p>
   <div class="presets"><button class="primary" id="btnSnap">存為對照</button><button id="btnClear">清除對照</button><button id="btnReset">全部重設</button></div>
 </aside>
 <main>
+  <section id="hero" aria-label="結論">
+    <div class="chips" id="chips"></div>
+    <div id="concl" role="status" aria-live="polite">計算中…</div>
+    <p class="disc">模型估計，不是預測，也不是投資建議；偏好參數是配適值、未經獨立驗證，瀏覽器版資產中位數比 Python 版約高 10–15%。另一種遺產動機的對照值以 1,500 條模擬路徑估計，與主結果有小幅抽樣差。完整限制見頁底。</p>
+  </section>
   <div class="kpis" id="kpis"></div>
-  <div class="card"><h2>1. 資產（期初，單位：萬元）</h2><p class="sub">深色線＝中位數；淺色帶＝P25–P75、P10–P90（僅存活者）。背景色塊為人生階段。</p><canvas id="c1" height="260"></canvas></div>
-  <div class="card"><h2>2. 每月消費（含自付醫療，單位：元／月）</h2><p class="sub">與主計總處 114 年同年齡層「每位成人等值」平均消費（菱形）對照；那是全國平均，你的所得若不同請看「所得五分位」預設。</p><div class="legend" id="lg2"></div><canvas id="c2" height="280"></canvas></div>
-  <div class="card"><h2>3. 年投資＝收入 − 消費（單位：萬元／年，負值＝動用資產）</h2><canvas id="c3" height="220"></canvas></div>
+  <details class="fold" id="moreKpi"><summary>更多指標</summary><div class="kpis" id="kpis2" style="margin:8px 0 0"></div></details>
+  <div class="card"><h2>1. 資產（期初，單位：萬元）</h2><p class="sub">深色線＝中位數；淺色帶＝P25–P75、P10–P90（僅存活者，長壽風險因此被低估）。背景色塊為人生階段。</p><canvas id="c1" class="chart" role="img" aria-label="資產路徑圖"></canvas></div>
+  <div class="card"><h2>2. 每月消費（含自付醫療，單位：元／月）</h2><p class="sub">菱形＝主計總處 114 年同年齡層「每位成人等值」全國平均；你的所得若不同，請看所得五分位情境。灰色虛線＝安全網下限（最低生活消費＋醫療）；中位數貼在這條線上，代表自有資產已用完、由安全網補足，不是預測的消費水準。</p><div class="legend" id="lg2"></div><canvas id="c2" class="chart" role="img" aria-label="每月消費路徑圖"></canvas></div>
   <div class="card"><h2>人生階段（以中位數判定）</h2><div class="stage" id="stages"></div></div>
-  <div class="card"><h2>分年齡明細（新台幣）</h2><div class="scroll"><table id="tbl"></table></div></div>
-  <div class="card"><h2>4. 單一變數掃描：把一個變數從 A 變到 B，一次看結果</h2>
-    <div class="two"><div class="ctl"><label>要掃描的變數</label><select id="swVar"></select></div>
-    <div class="ctl"><label>顯示指標</label><select id="swMetric"></select></div></div>
-    <div class="row" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="note">從</span><input type="number" id="swFrom" style="width:110px"><span class="note">到</span><input type="number" id="swTo" style="width:110px"><span class="note">共</span><input type="number" id="swN" value="7" min="3" max="11" style="width:60px"><span class="note">點</span><button class="primary" id="btnSweep">執行掃描</button><span class="note" id="swMsg"></span></div>
-    <canvas id="c4" height="220"></canvas><div class="scroll"><table id="swTbl"></table></div></div>
-  <div class="card"><h2>說明與限制</h2><div class="note" id="about"></div></div>
+  <details class="fold"><summary>年投資＝收入 − 消費（圖）</summary><p class="sub">單位：萬元／年，負值＝動用資產。</p><canvas id="c3" class="chart sm" role="img" aria-label="年投資路徑圖"></canvas></details>
+  <details class="fold"><summary>分年齡明細（新台幣表）</summary><div class="scroll"><table id="tbl"></table></div></details>
+  <div class="card"><h2>單一變數掃描：把一個變數從 A 變到 B，一次看結果</h2>
+    <div class="two"><div class="ctl"><label for="swVar">要掃描的變數</label><select id="swVar"></select></div>
+    <div class="ctl"><label for="swMetric">顯示指標</label><select id="swMetric"></select></div></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="note">從</span><input type="number" id="swFrom" aria-label="掃描起點" style="width:110px"><span class="note">到</span><input type="number" id="swTo" aria-label="掃描終點" style="width:110px"><span class="note">共</span><input type="number" id="swN" aria-label="點數" value="7" min="3" max="11" style="width:60px"><span class="note">點</span><button class="primary" id="btnSweep">執行掃描</button><span class="note" id="swMsg" aria-live="polite"></span></div>
+    <canvas id="c4" class="chart sm" role="img" aria-label="掃描結果圖"></canvas>
+    <details style="margin-top:6px"><summary class="note">完整指標表</summary><div class="scroll"><table id="swTbl"></table></div></details></div>
+  <details class="fold" id="aboutD"><summary>說明與限制</summary><div class="note" id="about" style="margin-top:6px"></div></details>
 </main>
 </div>
-<div class="tip" id="tip"></div><div id="busy">計算中…</div>
+<div class="tip" id="tip"></div><div id="busy" aria-live="polite">計算中…</div><button class="primary" id="fab">↓ 調整參數</button>
 <script src="data.js"></script>
 <script src="engine.js"></script>
 <script src="app.js"></script>
