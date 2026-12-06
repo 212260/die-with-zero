@@ -55,7 +55,7 @@ def build(over):
                mu_e=s["muE"] / 100, sd_e=s["sdE"] / 100, mu_b=s["muB"] / 100, sd_b=s["sdB"] / 100, corr=s["corr"],
                surv_table={a: QX[a - 25] for a in range(start, end)}, med_scale=m0, med_work=s["medWork"] * s["medMult"] / U, med_k=k, med_sigma=s["medSigma"],
                tax_work=s["taxWork"] / 100, tax_pension=s["taxPension"] / 100, tax_gain=s["taxGain"] / 100, pension_infl=s["pensionInfl"] / 100,
-               house_h=s["house"] / U, house_age=s["houseAge"], inc_path=inc, nW=110, nC=40, nS=600, wmax=60.0, e_grid=(0.0, 0.25, 0.5, 0.75, 1.0))
+               house_h=s["house"] / U, house_age=s["houseAge"], inc_path=inc, nW=110, nC=40, nS=600, wmax=60.0, moment_match=True, e_grid=(0.0, 0.25, 0.5, 0.75, 1.0))
     return p, U
 
 

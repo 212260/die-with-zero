@@ -1,0 +1,21 @@
+name: dashboard-checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Engine regression checks (Python golden + properties + LTC golden)
+        run: node dashboard/run_checks.js
+      - name: Single-file build is up to date
+        run: |
+          python3 build_dashboard.py
+          git diff --exit-code dashboard/dwz_dashboard.html

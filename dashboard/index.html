@@ -81,10 +81,10 @@ th{color:var(--ink2);font-weight:600;background:var(--panel);position:sticky;top
   <section id="hero" aria-label="結論">
     <div class="chips" id="chips"></div>
     <div id="concl" role="status" aria-live="polite">計算中…</div>
-    <p class="disc">模型估計，不是預測，也不是投資建議；偏好參數是配適值、未經獨立驗證，瀏覽器版資產中位數比 Python 收斂值約高 8–10%。另一種遺產動機的對照值以 1,500 條模擬路徑估計，與主結果有小幅抽樣差。完整限制見頁底。</p>
+    <p class="disc"><b>這不是對你個人的預測，也不是投資建議</b>，是一個簡化的單人模型在假設下算出的中位數；偏好參數是配適值、未經獨立驗證，瀏覽器引擎與 Python 參考實作（已做報酬樣本均值校正）在基準情境的資產中位數相差約 1–2%。另一種遺產動機的對照值以 1,500 條模擬路徑估計，與主結果有小幅抽樣差。完整限制見頁底。</p>
     <details class="how"><summary>怎麼讀這份結果</summary><div class="note"><p>① 金額是<b>實質</b>（今天的）新台幣、每位成人等值，模型是<b>單人</b>，沒有配偶子女。② 數字是<b>中位數</b>（一半的路徑比它好、一半比它差），帶是 P10–P90；只統計活著的人，長壽風險被低估。③ 「需靠安全網」是資產用完後由最低生活保障補足，不是破產。④ 預設偏好是用全國各年齡消費配適的，代表「一般人實際的花法」，不是你該怎麼花。</p></div></details>
   </section>
-  <div class="card" id="rangeCard"><h2>參數不確定性</h2><p class="sub">偏好參數（γ、b、β、股票報酬）由 7 個年齡層消費配適，彼此可以互換，所以單一組數字不該被當成精確答案。下面用「配適誤差與最佳解相差不到 0.02」的幾組參數各算一次，看結論會在多大範圍內變動。</p><button id="btnRange" class="primary">計算範圍</button> <span class="note" id="rangeMsg"></span><div id="rangeOut" class="note" style="margin-top:6px"></div></div>
+  <div class="card" id="rangeCard"><h2>與資料相容的參數區間（不是信賴區間）</h2><p class="sub">偏好參數（γ、b、β、股票報酬）由 7 個年齡層消費配適，彼此可以互換（尤其 γ 完全無法從資料識別），所以單一組數字不該被當成精確答案。注意：這個區間只反映「擬合平坦區」，不含模型設定錯誤（戶長年齡代理個人、橫斷面混入世代差異等），真正的不確定性更大。下面用「配適誤差與最佳解相差不到 0.02」的幾組參數各算一次，看結論會在多大範圍內變動。</p><button id="btnRange" class="primary">計算範圍</button> <span class="note" id="rangeMsg"></span><div id="rangeOut" class="note" style="margin-top:6px"></div></div>
   <div class="kpis" id="kpis"></div>
   <details class="fold" id="moreKpi"><summary>更多指標</summary><div class="kpis" id="kpis2" style="margin:8px 0 0"></div></details>
   <div class="card"><h2>1. 資產（期初，單位：萬元）</h2><p class="sub">深色線＝中位數；淺色帶＝P25–P75、P10–P90（僅存活者，長壽風險因此被低估）。背景色塊為人生階段。</p><canvas id="c1" class="chart" role="img" aria-label="資產路徑圖"></canvas></div>
@@ -96,6 +96,7 @@ th{color:var(--ink2);font-weight:600;background:var(--panel);position:sticky;top
     <div class="two"><div class="ctl"><label for="swVar">要掃描的變數</label><select id="swVar"></select></div>
     <div class="ctl"><label for="swMetric">顯示指標</label><select id="swMetric"></select></div></div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="note">從</span><input type="number" id="swFrom" aria-label="掃描起點" style="width:110px"><span class="note">到</span><input type="number" id="swTo" aria-label="掃描終點" style="width:110px"><span class="note">共</span><input type="number" id="swN" aria-label="點數" value="7" min="3" max="11" style="width:60px"><span class="note">點</span><button class="primary" id="btnSweep">執行掃描</button><span class="note" id="swMsg" aria-live="polite"></span></div>
+    <p class="note" id="swHint" style="margin:6px 0 0"></p><p class="note warn" id="swWarn" role="status" aria-live="polite" style="margin:2px 0 0"></p>
     <canvas id="c4" class="chart sm" role="img" aria-label="掃描結果圖"></canvas>
     <details style="margin-top:6px"><summary class="note">完整指標表</summary><div class="scroll"><table id="swTbl"></table></div></details></div>
   <details class="fold" id="aboutD"><summary>說明與限制</summary><div class="note" id="about" style="margin-top:6px"></div></details>

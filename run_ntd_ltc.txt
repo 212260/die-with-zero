@@ -1,0 +1,8 @@
+基準＋長照 12.2 萬 seed0: off retW=7.993 c65=0.6664 bq=11.826 | on retW=8.147 c65=0.6414 bq=11.576 ever=0.170 costMean=0.172
+基準＋長照 12.2 萬 seed1: off retW=8.038 c65=0.6645 bq=11.929 | on retW=8.143 c65=0.6393 bq=11.656 ever=0.170 costMean=0.172
+基準＋長照 25.2 萬 seed0: off retW=7.993 c65=0.6664 bq=11.826 | on retW=8.291 c65=0.6320 bq=11.485 ever=0.170 costMean=0.355
+基準＋長照 25.2 萬 seed1: off retW=8.038 c65=0.6645 bq=11.929 | on retW=8.295 c65=0.6314 bq=11.600 ever=0.170 costMean=0.355
+死時剩零 b=0＋長照 12.2 萬 seed0: off retW=0.608 c65=0.8033 bq=0.025 | on retW=0.636 c65=0.8058 bq=0.023 ever=0.170 costMean=0.172
+死時剩零 b=0＋長照 12.2 萬 seed1: off retW=0.613 c65=0.8038 bq=0.025 | on retW=0.637 c65=0.7987 bq=0.023 ever=0.170 costMean=0.172
+最低所得 20%＋長照 12.2 萬 seed0: off retW=2.307 c65=0.9149 bq=0.000 | on retW=2.318 c65=0.9141 bq=0.000 ever=0.170 costMean=0.421
+最低所得 20%＋長照 12.2 萬 seed1: off retW=2.307 c65=0.9149 bq=0.000 | on retW=2.342 c65=0.9132 bq=0.000 ever=0.170 costMean=0.421

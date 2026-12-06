@@ -1,0 +1,64 @@
+// DOM-free regression checks for engine.js (shared by test.html in the browser and run_checks.js in node / CI).
+// dwzChecks() returns [{sec, name, ok, detail}]. Python references: golden.js (core model) and golden_ltc.js (LTC scenario), nS=600 + moment matching, two solve seeds.
+function dwzChecks() {
+  const { DEF, buildP } = DWZ_PARAMS, G = DWZ_GOLDEN, GL = typeof DWZ_GOLDEN_LTC !== "undefined" ? DWZ_GOLDEN_LTC : null, R = [];
+  const rec = (sec, name, ok, detail) => R.push({ sec, name, ok: !!ok, detail: detail || "" });
+  const pc = x => (x * 100).toFixed(1) + "%";
+  // ---- 1. golden: core model vs Python ----
+  G.cases.forEach(c => {
+    const S = Object.assign({}, DEF, c.over), P = buildP(S), U = S.incomeWork, o = DWZ.run(P, 4000, 7, null), a0 = o.ages[0];
+    G.ages.filter(a => a >= a0).forEach(a => {
+      const py = c.py.map(r => r.ages[a]), mc = (py[0][0] + py[1][0]) / 2, mw = (py[0][1] + py[1][1]) / 2;
+      const js = [o.T[2][a - a0] * U / 12, o.W[2][a - a0] * U / 1e4];
+      const sc = Math.abs(py[0][0] - py[1][0]) / mc, sw = Math.abs(py[0][1] - py[1][1]) / Math.max(mw, 1), dc = js[0] / mc - 1, dw = js[1] / mw - 1;
+      rec("golden：" + c.name, a + " 歲月消費", Math.abs(dc) <= Math.max(0.08, 2 * sc), `JS ${js[0].toFixed(0)}｜Python ${py[0][0].toFixed(0)}/${py[1][0].toFixed(0)}｜${pc(dc)}`);
+      rec("golden：" + c.name, a + " 歲資產", Math.abs(dw) <= Math.max(0.25, 2 * sw) || Math.abs(js[1] - mw) < 15, `JS ${js[1].toFixed(0)}｜Python ${py[0][1].toFixed(0)}/${py[1][1].toFixed(0)}｜${pc(dw)}`);
+    });
+    const ex = c.py.map(r => r.exhaust), exm = (ex[0] + ex[1]) / 2, exd = o.exhaustRate - exm, bq = c.py.map(r => r.bq), bqm = (bq[0] + bq[1]) / 2, bqj = o.bqMedian * U / 1e4;
+    rec("golden：" + c.name, "退休後見底率", Math.abs(exd) <= Math.max(0.06, 2 * Math.abs(ex[0] - ex[1])), `JS ${pc(o.exhaustRate)}｜Python ${pc(ex[0])}/${pc(ex[1])}`);
+    rec("golden：" + c.name, "遺產中位（萬）", Math.abs(bqj - bqm) <= Math.max(0.25 * bqm, 15, 2 * Math.abs(bq[0] - bq[1])), `JS ${bqj.toFixed(0)}｜Python ${bq[0].toFixed(0)}/${bq[1].toFixed(0)}`);
+  });
+  // ---- 2. properties ----
+  const S0 = Object.assign({}, DEF), M = DWZ.solve(DWZ.makeModel(buildP(S0)));
+  let anyDrop = 0, bigDrop = 0, total = 0; const cm = M.P.cmin;
+  for (let ia = 0; ia < M.n; ia++) for (let i = 1; i < M.nW; i++) {
+    total++; const d = M.cpol[ia][i - 1] - M.cpol[ia][i], step = Math.max(M.Wg[i] - cm, 0) / (M.nC - 1);
+    if (d > 1e-9) { anyDrop++; if (d > 1.5 * step + 1e-9) bigDrop++; }
+  }
+  rec("性質", `消費政策對現金單調不減（任何下降 ${anyDrop}/${total} 格是消費檔位跳動；下降超過 1.5 檔距的 ${bigDrop} 格）`, bigDrop === 0, bigDrop + " 格");
+  const edge = DWZ.run(buildP(Object.assign({}, DEF, { w0: 0, incomeRet: 0 })), 500, 3, null);
+  rec("性質", "零資產、零退休收入不產生 NaN", Number.isFinite(edge.exhaustRate) && Number.isFinite(edge.T[2][10]));
+  const base = DWZ.run(buildP(S0), 3000, 7, null), p2 = DWZ.run(buildP(Object.assign({}, S0, { w0: S0.w0 * 3 })), 3000, 7, null);
+  rec("性質", "起始資產加 3 倍，退休時資產中位數不下降", p2.retW >= base.retW, (base.retW * S0.incomeWork / 1e4).toFixed(0) + " → " + (p2.retW * S0.incomeWork / 1e4).toFixed(0) + " 萬");
+  const det = DWZ.run(buildP(S0), 3000, 7, null);
+  rec("性質", "同一種子結果可重現", det.retW === base.retW && det.exhaustRate === base.exhaustRate);
+  // ---- 3. LTC properties ----
+  const off0 = base, offX = DWZ.run(buildP(Object.assign({}, S0, { ltc: 0, ltcCost: 999999 })), 3000, 7, null);
+  rec("長照性質", "長照關閉時結果與未加長照時逐位相同（忽略長照參數）", JSON.stringify(off0) === JSON.stringify(offX));
+  const L1 = DWZ.run(buildP(Object.assign({}, S0, { ltc: 1 })), 4000, 7, null), lt = L1.ltc;
+  rec("長照性質", "模擬中一生用到長照的比例貼近目標 16.47%（±2.5 個百分點）", Math.abs(lt.everCare - lt.targetEver) < 0.025 && Math.abs(lt.targetEver - 0.1647) < 1e-3, pc(lt.everCare) + "（目標 " + pc(lt.targetEver) + "）");
+  const Lz = DWZ.run(buildP(Object.assign({}, S0, { ltc: 1, ltcCost: 0, ltcMort: 1 })), 3000, 7, null);
+  const dz = Math.abs(Lz.retW / off0.retW - 1), dc0 = Math.abs(Lz.T[2][40] / off0.T[2][40] - 1);
+  rec("長照性質", "費用 0、死亡倍數 1 時與關閉相近（退休資產、65 歲消費差 < 6%）", dz < 0.06 && dc0 < 0.06, `資產 ${pc(dz)}、消費 ${pc(dc0)}`);
+  const Lh = DWZ.run(buildP(Object.assign({}, S0, { ltc: 1, ltcCost: 400000 })), 3000, 7, null), u = S0.incomeWork / 1e4;
+  rec("長照性質", "長照費用越高，遺產中位數不增加", Lh.bqMedian <= L1.bqMedian * 1.02 && L1.bqMedian <= off0.bqMedian * 1.02, [off0, L1, Lh].map(o => (o.bqMedian * u).toFixed(0)).join(" → ") + " 萬");
+  const Lt = DWZ.run(buildP(Object.assign({}, S0, { ltc: 1, ltcTarget: 30 })), 3000, 7, null);
+  rec("長照性質", "需要長照的機率越高，終身長照費用平均越高", Lt.ltc.costMean > L1.ltc.costMean, (L1.ltc.costMean * u).toFixed(1) + " → " + (Lt.ltc.costMean * u).toFixed(1) + " 萬");
+  const Lf = DWZ.run(buildP(Object.assign({}, S0, { ltc: 1 })), 3000, 7, null), Lg = DWZ.run(buildP(Object.assign({}, S0, { ltc: 1 })), 3000, 7, null);
+  rec("長照性質", "長照開啟：同一種子可重現、數值皆有限", JSON.stringify(Lf.ltc) === JSON.stringify(Lg.ltc) && Number.isFinite(Lf.retW) && Number.isFinite(Lf.exhaustRate));
+  // ---- 4. LTC golden: on/off pairs vs the independent Python implementation ----
+  if (GL) GL.cases.forEach(c => {
+    const over = c.over === "q1" ? (() => { const D = DWZ_DATA, q = D.quintile, k = Object.keys(q)[0]; let t = 0, n = 0; D.ages.forEach((ag, i) => { if (ag >= 30 && ag <= 64) { t += D.profile.disp_income[i]; n++; } }); const NA = D.income_mean / (t / n), inc = Math.round(q[k].disp * NA); return { incomeWork: inc, incomeRet: Math.round(inc * DWZ_DATA.ret_income / DWZ_DATA.income_mean), w0: Math.round(0.3 * inc) }; })() : c.over;
+    const S = Object.assign({}, DEF, over), U = S.incomeWork, a0 = S.start, i65 = Math.max(65, a0) - a0;
+    const off = DWZ.run(buildP(S), 4000, 7, null), on = DWZ.run(buildP(Object.assign({}, S, { ltc: 1, ltcCost: c.cost })), 4000, 7, null);
+    const js = { off: { retW: off.retW, c65: off.T[2][i65], bq: off.bqMedian, exh: off.exhaustRate }, on: { retW: on.retW, c65: on.T[2][i65], bq: on.bqMedian, exh: on.exhaustRate, ever: on.ltc.everCare, costMean: on.ltc.costMean } };
+    const avg = (k, s) => (c.py[0][s][k] + c.py[1][s][k]) / 2, spread = (k, s) => Math.abs(c.py[0][s][k] - c.py[1][s][k]) / Math.max(Math.abs(avg(k, s)), 1e-9);
+    const rel = (k, s, tol, label) => { const av = avg(k, s), d = Math.abs(av) < 1e-3 ? js[s][k] - av : js[s][k] / av - 1; /* near-zero Python value: compare absolute difference (units of U) */ rec("長照 golden：" + c.name, `${s === "on" ? "含長照" : "不含長照"} ${label}`, Math.abs(d) <= Math.max(tol, 2 * spread(k, s)), `JS ${(js[s][k] * U / (k === "c65" ? 12 : 1e4)).toFixed(0)}｜Python ${(avg(k, s) * U / (k === "c65" ? 12 : 1e4)).toFixed(0)}｜${pc(d)}`); };
+    rel("c65", "off", 0.08, "65 歲月消費"); rel("c65", "on", 0.08, "65 歲月消費"); rel("retW", "on", 0.12, "退休時資產"); rel("bq", "on", 0.2, "遺產中位"); rel("costMean", "on", 0.25, "全體平均終身長照費");
+    const de = js.on.ever - avg("ever", "on"); rec("長照 golden：" + c.name, "一生用到長照比例", Math.abs(de) <= 0.025, `JS ${pc(js.on.ever)}｜Python ${pc(avg("ever", "on"))}`);
+    const dJ = js.on.retW / js.off.retW - 1, dP = avg("retW", "on") / avg("retW", "off") - 1;
+    rec("長照 golden：" + c.name, "長照對退休資產的相對影響（含/不含）", Math.abs(dJ - dP) <= 0.06, `JS ${pc(dJ)}｜Python ${pc(dP)}`);
+  });
+  return R;
+}
+if (typeof module !== "undefined") module.exports = { dwzChecks };
