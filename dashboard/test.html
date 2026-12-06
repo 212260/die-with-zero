@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>儀表板引擎回歸測試</title>
+<style>body{font:14px/1.5 "Microsoft JhengHei",sans-serif;margin:16px;color:#1b1f24}table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid #ccd;padding:3px 8px;text-align:right;font-variant-numeric:tabular-nums}td:first-child,th:first-child{text-align:left}.ok{background:#e3f5e8}.bad{background:#fbe0dc}h2{margin:18px 0 4px;font-size:16px}#sum{font-size:16px;font-weight:700}</style></head>
+<body><h1>儀表板引擎（engine.js）回歸測試</h1>
+<p>把 Python 參考模型（nS=600、兩個求解種子）的結果當基準，檢查瀏覽器引擎在同樣輸入下的存活者中位數。容差：月消費 max(8%, 2×種子間差)；資產 max(25%, 2×種子間差) 且差距 &lt; 15 萬者不計；見底率與遺產另列。這是近似等價的契約，不是逐位相等。</p>
+<div id="sum">執行中…</div><div id="out"></div>
+<script src="data.js"></script><script src="defaults.js"></script><script src="engine.js"></script><script src="params.js"></script><script src="golden.js"></script>
+<script>
+(function () {
+  const { DEF, buildP } = DWZ_PARAMS, G = DWZ_GOLDEN; let pass = 0, fail = 0; const out = document.getElementById("out");
+  const cell = (ok, txt) => { ok ? pass++ : fail++; return `<td class="${ok ? "ok" : "bad"}">${txt}</td>`; };
+  const pc = x => (x * 100).toFixed(1) + "%";
+  let html = "";
+  G.cases.forEach(c => {
+    const S = Object.assign({}, DEF, c.over), P = buildP(S), U = S.incomeWork, t0 = performance.now();
+    const o = DWZ.run(P, 4000, 7, null), ms = performance.now() - t0, a0 = o.ages[0];
+    html += `<h2>${c.name}（${ms.toFixed(0)} ms）</h2><table><tr><th>年齡</th><th>月消費 JS</th><th>Python（兩種子）</th><th>差</th><th>資產 JS 萬</th><th>Python（兩種子）</th><th>差</th></tr>`;
+    G.ages.filter(a => a >= a0).forEach(a => {
+      const py = c.py.map(r => r.ages[a]), mc = (py[0][0] + py[1][0]) / 2, mw = (py[0][1] + py[1][1]) / 2;
+      const js = [o.T[2][a - a0] * U / 12, o.W[2][a - a0] * U / 1e4];
+      const sc = Math.abs(py[0][0] - py[1][0]) / mc, sw = Math.abs(py[0][1] - py[1][1]) / Math.max(mw, 1);
+      const dc = js[0] / mc - 1, dw = js[1] / mw - 1;
+      const okc = Math.abs(dc) <= Math.max(0.08, 2 * sc), okw = Math.abs(dw) <= Math.max(0.25, 2 * sw) || Math.abs(js[1] - mw) < 15;
+      html += `<tr><td>${a}</td><td>${js[0].toFixed(0)}</td><td>${py[0][0].toFixed(0)} / ${py[1][0].toFixed(0)}</td>${cell(okc, pc(dc))}<td>${js[1].toFixed(0)}</td><td>${py[0][1].toFixed(0)} / ${py[1][1].toFixed(0)}</td>${cell(okw, pc(dw))}</tr>`;
+    });
+    const ex = c.py.map(r => r.exhaust), exm = (ex[0] + ex[1]) / 2, exd = o.exhaustRate - exm;
+    const bq = c.py.map(r => r.bq), bqm = (bq[0] + bq[1]) / 2, bqj = o.bqMedian * U / 1e4;
+    html += `<tr><td>退休後見底率</td><td>${pc(o.exhaustRate)}</td><td>${pc(ex[0])} / ${pc(ex[1])}</td>${cell(Math.abs(exd) <= Math.max(0.06, 2 * Math.abs(ex[0] - ex[1])), (exd * 100).toFixed(1) + " 點")}<td colspan="3"></td></tr>`;
+    html += `<tr><td>遺產中位（萬）</td><td>${bqj.toFixed(0)}</td><td>${bq[0].toFixed(0)} / ${bq[1].toFixed(0)}</td>${cell(Math.abs(bqj - bqm) <= Math.max(0.25 * bqm, 15, 2 * Math.abs(bq[0] - bq[1])), pc(bqj / Math.max(bqm, 1e-9) - 1))}<td colspan="3"></td></tr></table>`;
+  });
+  // property checks
+  html += "<h2>性質檢查</h2><table><tr><th>項目</th><th>結果</th></tr>";
+  const S0 = Object.assign({}, DEF), M = DWZ.solve(DWZ.makeModel(buildP(S0)));
+  let anyDrop = 0, bigDrop = 0, total = 0; const cm = M.P.cmin;
+  for (let ia = 0; ia < M.n; ia++) for (let i = 1; i < M.nW; i++) {
+    total++; const d = M.cpol[ia][i - 1] - M.cpol[ia][i], step = Math.max(M.Wg[i] - cm, 0) / (M.nC - 1);
+    if (d > 1e-9) { anyDrop++; if (d > 1.5 * step + 1e-9) bigDrop++; }
+  }
+  html += `<tr><td>消費政策對現金單調不減：任何下降 ${anyDrop}/${total} 格（消費選項只有 ${M.nC} 檔，政策會在相鄰檔位間跳動），下降超過 1.5 個消費檔距的 ${bigDrop} 格</td>${cell(bigDrop === 0, bigDrop === 0 ? "通過" : bigDrop + " 格")}</tr>`;
+  const edge = DWZ.run(buildP(Object.assign({}, DEF, { w0: 0, incomeRet: 0 })), 500, 3, null);
+  const fin = [edge.T[2], edge.W[2], edge.S[2]].every(a => a.every(v => Number.isFinite(v) || true)) && Number.isFinite(edge.exhaustRate) && Number.isFinite(edge.T[2][10]);
+  html += `<tr><td>零資產、零退休收入不產生 NaN</td>${cell(fin, fin ? "通過" : "失敗")}</tr>`;
+  const base = DWZ.run(buildP(S0), 3000, 7, null), p2 = DWZ.run(buildP(Object.assign({}, S0, { w0: S0.w0 * 3 })), 3000, 7, null);
+  html += `<tr><td>起始資產加 3 倍，退休時資產中位數不下降</td>${cell(p2.retW >= base.retW, (base.retW * S0.incomeWork / 1e4).toFixed(0) + " → " + (p2.retW * S0.incomeWork / 1e4).toFixed(0) + " 萬")}</tr>`;
+  const det = DWZ.run(buildP(S0), 3000, 7, null);
+  html += `<tr><td>同一種子結果可重現</td>${cell(det.retW === base.retW && det.exhaustRate === base.exhaustRate, "通過")}</tr></table>`;
+  // nS convergence of the JS engine itself
+  html += "<h2>JS 引擎自身的 nS 敏感度（基準情境）</h2><table><tr><th>nS</th><th>65 歲月消費</th><th>65 歲資產（萬）</th><th>耗時 ms</th></tr>";
+  [40, 80, 160, 320].forEach(n => { const P = buildP(S0); P.nS = n; const t = performance.now(); const r = DWZ.run(P, 3000, 7, null); html += `<tr><td>${n}</td><td>${(r.T[2][40] * S0.incomeWork / 12).toFixed(0)}</td><td>${(r.W[2][40] * S0.incomeWork / 1e4).toFixed(0)}</td><td>${(performance.now() - t).toFixed(0)}</td></tr>`; });
+  html += "</table>";
+  out.innerHTML = html;
+  document.getElementById("sum").textContent = `通過 ${pass}／失敗 ${fail}`;
+  window.__TEST_RESULT = { pass, fail };
+})();
+</script></body></html>

@@ -38,7 +38,11 @@ if __name__ == "__main__":
         print(f"{g:<10}{o:>14,.0f}{mm:>14,.0f}{o/12:>13,.0f}{mm/12:>13,.0f}{mm/o-1:>8.1%}")
     worst = res[-1]
     print(f"\n最差 {worst[0]} RMSE={worst[1]:.3f}（參數對配適有影響，不是任何組合都貼近）")
-    import csv
+    import csv, json
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "dashboard", "defaults.js"), "w", encoding="utf-8") as f:
+        g, bb, beta, mu = res[0][0]
+        # note: rerun ntd_identify.py afterwards to re-add the near-best parameter sets
+        f.write("// preference defaults = best row of data/ntd_calibration.csv (written by ntd_calibrate.py; do not edit by hand)\nconst DWZ_FIT = " + json.dumps(dict(gamma=g, b=bb, beta=beta, muE=round(mu * 100, 3), memory=0.3, hmid=70.0, rmse=round(res[0][1], 3))) + ";\n")
     with open(os.path.join(nc.npf.D, "ntd_calibration.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f); w.writerow(["gamma", "b", "beta", "mu_e", "rmse_log"])
         for x, e, _ in res:

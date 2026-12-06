@@ -75,6 +75,9 @@ python -X utf8 run_all.py --all --compare            # 全部重跑並與現行�
 | `ntd_calibrate.py` | 新台幣版 | `run_ntd_calibrate.txt`、`data/ntd_calibration.csv` | 約 5 分鐘（多進程）；前兩輪輸出為 `run_ntd_calibrate_round1/2.txt` |
 | `ntd_scenarios.py` | 新台幣版 | `run_ntd_scenarios.txt`、`data/ntd_scenarios.csv` | 約 5 分鐘（多進程） |
 | `build_dashboard.py` | 新台幣版 | `dashboard/dwz_dashboard.html` | 把儀表板打包成單檔 |
+| `ntd_identify.py` | 新台幣版 | `run_ntd_identify.txt`、`data/ntd_identify.csv`、`dashboard/defaults.js` | 約 6 分鐘（多進程）；寫入近似最佳參數組 |
+| `ntd_convergence.py` | 新台幣版 | `run_ntd_convergence.txt` | 約 5 分鐘（多進程） |
+| `ntd_golden.py` | 新台幣版 | `run_ntd_golden.txt`、`dashboard/golden.js` | 約 5 分鐘；之後在瀏覽器開 `dashboard/test.html` 跑 JS 引擎回歸測試 |
 
 ## 乾淨環境完整重跑結果（2026-12-02）
 

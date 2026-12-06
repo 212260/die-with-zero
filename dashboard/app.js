@@ -2,31 +2,17 @@
 (function () {
   "use strict";
   const D = DWZ_DATA, A0 = D.ages[0];
-  const avg = (arr, lo, hi) => { let s = 0, c = 0; D.ages.forEach((a, i) => { if (a >= lo && a <= hi) { s += arr[i]; c++; } }); return s / c; };
-  const dispWork = avg(D.profile.disp_income, 30, 64), ratioNA = D.income_mean / dispWork;
-  const medWorkData = Math.round(avg(D.profile.medical, 25, 64) / 100) * 100;
-  const med65Data = Math.round(D.profile.medical[D.profile.medical.length - 1] / 100) * 100;
+  const { DEF, buildP } = DWZ_PARAMS;
+  const dispWork = (() => { let t = 0, c = 0; D.ages.forEach((a, i) => { if (a >= 30 && a <= 64) { t += D.profile.disp_income[i]; c++; } }); return t / c; })(), ratioNA = D.income_mean / dispWork;
 
-  // ---------- parameters ----------
-  const DEF = {
-    incomeWork: Math.round(D.income_mean), incomeRet: Math.round(D.ret_income), flat: 0,
-    start: 25, retire: 65, w0: Math.round(0.3 * D.income_mean), sex: "total", shift: 0,
-    cmin: Math.round(D.cmin_q1),
-    medWork: medWorkData, med65: med65Data, medMult: 1, medK: 3, medSigma: 0.5,
-    gamma: 1.5, beta: 0.98, b: 30, memory: 0.3, hmid: 70, hfloor: 0.3,
-    muE: 2, sdE: 17, muB: 1, sdB: 5, corr: 0,
-    house: 0, houseAge: 75,
-    taxWork: 0, taxPension: 0, taxGain: 0, pensionInfl: 0,
-    ruleSave: 15, ruleWd: 4, ruleEq: 60,
-  };
   const CTL = [
     ["所得與年齡", [
       ["incomeWork", "工作期平均年所得（元）", 200000, 3000000, 10000, "n", "含薪資、經營所得、移轉、自用住宅設算租金，不含財產所得；預設＝全國 30–64 歲每位成人等值"],
       ["incomeRet", "退休後年收入（元）", 0, 2000000, 5000, "n", "預設＝65 歲以上全國平均（含年金、子女給付、設算租金）。只領勞保平均約 231,744（19,312×12）"],
       ["flat", "工作期所得曲線", null, null, null, "sel:0=依全國年齡曲線,1=整段持平", ""],
-      ["start", "起始年齡", 25, 50, 1, "n", "資料與起始資產都從這一歲開始"],
+      ["start", "目前年齡（模型起點）", 25, 75, 1, "n", "從這一歲開始算：搭配下方「目前持有資產」，就能問「我現在 X 歲、已存 Y 元，接下來怎麼花」。所得與醫療曲線仍取全國同年齡值"],
       ["retire", "退休年齡", 50, 75, 1, "n", "退休前領工作所得，之後領退休後年收入"],
-      ["w0", "起始資產（元）", 0, 10000000, 50000, "n", ""],
+      ["w0", "目前持有資產（元）", 0, 30000000, 50000, "n", "模型起點時的可動用資產（不含自住房，房產另有「房產」欄）"],
       ["sex", "死亡率表", null, null, null, "sel:total=全體,male=男性,female=女性", "內政部 113 年簡易生命表，85 歲以上以 Gompertz 外推"],
       ["shift", "多活幾年（壓力測試）", -5, 10, 1, "n", "把死亡風險整體下調，等於比預期多活"],
     ]],
@@ -39,11 +25,11 @@
       ["medSigma", "醫療單年波動（對數標準差）", 0, 1.2, 0.1, "x", "平均不變、只放大離散度"],
     ]],
     ["偏好（可由消費回推）", [
-      ["gamma", "風險趨避 γ", 0.5, 5, 0.1, "x", "越大越想把消費抹平"],
-      ["beta", "時間偏好 β", 0.9, 1.0, 0.005, "x", ""],
-      ["b", "遺產／留存動機 b", 0, 40, 1, "x", "預設 30 是由消費資料回推（ntd_calibrate.py，落在搜尋範圍上緣）；0＝死時剩零，越大越想留錢"],
-      ["memory", "記憶紅利", 0, 1, 0.05, "x", "年輕時花在體驗上的價值加成"],
-      ["hmid", "享受能力下滑中點（歲）", 60, 90, 1, "n", ""],
+      ["gamma", "風險趨避 γ", 0.5, 5, 0.1, "x", "越大，越不能接受各年消費忽高忽低、越傾向抹平；1 是對數效用。例：γ=3 的人寧可每年少花一點也不要某年大縮水"],
+      ["beta", "時間偏好 β", 0.9, 1.0, 0.005, "x", "每多等一年，滿足感打幾折；越低越想先花。1＝不在乎早晚"],
+      ["b", "遺產／留存動機 b", 0, 40, 1, "x", "留錢給下一代的重視程度。0＝死時剩零；預設 30 是由消費資料回推的配適值（參數識別度見 docs/ntd_dashboard.md），不是你的偏好"],
+      ["memory", "記憶紅利", 0, 1, 0.05, "x", "年輕時花在體驗上的價值加成：0.3＝30 歲的一元比晚年的一元多值約三成（線性遞減）"],
+      ["hmid", "享受能力下滑中點（歲）", 60, 90, 1, "n", "身體與體力讓同樣的花費變得沒那麼值得的年齡；越早，越該把體驗往前移"],
     ]],
     ["市場報酬（實質）", [
       ["muE", "股票報酬 %", -2, 10, 0.5, "n", "預設 2% 是配適消費資料的值；核心模型基準為 5%"],
@@ -68,7 +54,7 @@
       ["ruleEq", "股票比重 %", 0, 100, 10, "n", ""],
     ]],
   ];
-  let S = Object.assign({}, DEF);
+  let S = Object.assign({}, DEF, readHash());
   const q = k => D.quintile[k];
   const QK = Object.keys(D.quintile);
   const quintilePreset = i => { const inc = Math.round(q(QK[i]).disp * ratioNA); return { incomeWork: inc, incomeRet: Math.round(inc * D.ret_income / D.income_mean), w0: Math.round(0.3 * inc) }; };
@@ -79,29 +65,6 @@
     ["很怕風險 γ=3", { gamma: 3 }], ["死時剩零 b=0", { b: 0 }], ["股票 4%（較樂觀）", { muE: 4 }], ["醫療 ×2.5", { medMult: 2.5 }],
     ["低報酬 股0.5%", { muE: 0.5, muB: 0 }], ["多活 5 年", { shift: 5 }], ["名目年金 2%通膨", { pensionInfl: 2 }], ["加稅 10%", { taxWork: 10, taxPension: 5, taxGain: 15 }],
   ];
-
-  // ---------- build engine params ----------
-  function buildP(s) {
-    const U = s.incomeWork, start = s.start, end = 100, n = end - start;
-    const qx = D.qx[s.sex], qfull = a => qx[a - A0];
-    const inc = [], qxs = [];
-    for (let i = 0; i < n; i++) {
-      const a = start + i; qxs.push(qfull(a));
-      inc.push(a < s.retire ? (s.flat ? 1 : D.profile.income_shape[Math.min(a, 64) - A0]) : s.incomeRet / U);
-    }
-    // medical level at 65 such that the survivor-weighted 65+ average equals med65*mult
-    let lx = 1, num = 0, den = 0; const k = s.medK / 100;
-    for (let a = 65; a < end; a++) { num += lx * Math.exp(k * (a - 65)); den += lx; lx *= 1 - qfull(a); }
-    const m0 = (s.med65 * s.medMult / U) / (num / den);
-    return {
-      start, end, retire: s.retire, medAge: 65, w0: s.w0 / U, inc, qx: qxs, shift: s.shift, cmin: s.cmin / U,
-      medWork: s.medWork * s.medMult / U, medScale: m0, medK: k, medSigma: s.medSigma,
-      gamma: s.gamma, beta: s.beta, A: 2, b: s.b, memory: s.memory, hmid: s.hmid, hscale: 8, hfloor: s.hfloor,
-      muE: s.muE / 100, sdE: s.sdE / 100, muB: s.muB / 100, sdB: s.sdB / 100, corr: s.corr,
-      houseH: s.house / U, houseAge: s.houseAge, taxWork: s.taxWork / 100, taxPension: s.taxPension / 100, taxGain: s.taxGain / 100, pensionInfl: s.pensionInfl / 100,
-      nW: 110, nC: 40, nS: 80, wmax: 60,
-    };
-  }
 
   // ---------- helpers ----------
   const $ = id => document.getElementById(id);
@@ -173,7 +136,7 @@
     const sc = b => b.map(r => r.map(v => v * U));
     return { ages: out.ages, W: sc(out.W), T: sc(out.T), S: sc(out.S), inc: out.inc.map(v => v * U), med: out.med.map(v => v * U), out };
   }
-  function schedule() { runSeq++; clearTimeout(timer); timer = setTimeout(run, 180); $("busy").style.display = "block"; }
+  function schedule() { runSeq++; $("rangeOut").innerHTML = ""; $("rangeMsg").textContent = ""; clearTimeout(timer); history.replaceState(null, "", "#" + hashOf(S)); timer = setTimeout(run, 180); $("busy").style.display = "block"; }
   function run() {
     setTimeout(() => {
       const P = buildP(S), U = S.incomeWork, t0 = performance.now();
@@ -193,28 +156,36 @@
       }, 30);
     }, 5);
   }
+  function hashOf(s) { const q = new URLSearchParams(); Object.keys(DEF).forEach(k => { if (s[k] !== DEF[k]) q.set(k, s[k]); }); return q.toString(); }
+  function readHash() { const q = new URLSearchParams(location.hash.replace(/^#/, "")), o = {}; Object.keys(DEF).forEach(k => { if (q.has(k)) { const v = q.get(k); o[k] = typeof DEF[k] === "string" ? v : +v; if (typeof DEF[k] !== "string" && !Number.isFinite(o[k])) delete o[k]; } }); return o; }
+  function downloadCsv() {
+    const { c, P, U } = last, rows = ["年齡,資產P10,資產P25,資產中位,資產P75,資產P90,月消費P10,月消費中位,月消費P90,年收入,年自付醫療,年投資中位"];
+    c.ages.forEach((a, i) => rows.push([a, ...c.W.map(r => Math.round(r[i])), Math.round(c.T[0][i] / 12), Math.round(c.T[2][i] / 12), Math.round(c.T[4][i] / 12), Math.round(c.inc[i]), Math.round(c.med[i]), Math.round(c.S[2][i])].join(",")));
+    rows.push("", "# 實質（今天）新台幣；存活者的分位數；模型估計，非預測、非投資建議；設定：" + (hashOf(S) || "基準"));
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + rows.join("\n")], { type: "text/csv;charset=utf-8" })); a.download = "dwz_ntd.csv"; document.body.appendChild(a); a.click(); a.remove();
+  }
   const MODE_FIT = () => S.b === DEF.b, MODE_ZERO = () => S.b === 0;
   function renderKpis() {
     const { P, U, out, c, rule, alt, prev } = last, a0 = c.ages[0], at = (arr, a) => arr[2][a - a0];
     const cm = P.cmin * U, floorM = a => (cm + c.med[a - a0]) / 12;
-    const c65 = at(c.T, 65) / 12, c80 = c.ages.includes(80) ? at(c.T, 80) / 12 : NaN;
-    last.kp65 = c65; last.kpRet = out.retW * U;
+    const kA = Math.max(65, a0), c65 = at(c.T, kA) / 12, c80 = c.ages.includes(80) ? at(c.T, 80) / 12 : NaN;
+    last.kp65 = c65; last.kpRet = c.W[2][Math.max(P.retire - a0, 0)];
     const dlt = (v, p, f) => (p === undefined || p === null || !Number.isFinite(p) || Math.abs(v - p) < 1e-6) ? "" : `（較上次 ${v > p ? "+" : "−"}${f(Math.abs(v - p))}）`;
     const sfl = Number.isFinite(c80) && c.ages.includes(80) && c80 <= floorM(80) * 1.02;
     const tag = b => b === 0 ? "死時剩零" : "b=" + b;
     const exhMine = `${tag(S.b)}：<b>${pctf(out.exhaustRate)}</b>`;
     const exhAlt = alt ? `${tag(alt.b)}：<b>${pctf(alt.exh)}</b>` : "另一動機計算中…";
-    const p10 = c.W[0][P.retire - a0], p90 = c.W[4][P.retire - a0];
+    const ri = Math.max(P.retire - a0, 0), p10 = c.W[0][ri], p90 = c.W[4][ri];
     const main = [
-      ["65 歲每月消費（中位）", fmt(c65) + " 元", `含自付醫療；全國 65+ 平均 ${fmt(D.groups["65歲及以上"].cons / 12)}${dlt(c65, prev && prev.c65, v => fmt(v))}`],
-      ["退休後資產見底機率", pctf(out.exhaustRate), `${exhMine}｜${exhAlt}<br>傳統法則 ${pctf(out.rule.exhaustRate)}（口徑不同，僅供參考）`],
-      ["退休時資產（僅存活者）", wan(out.retW * U) + " 萬", `P10 ${wan(p10)}／P90 ${wan(p90)} 萬${dlt(out.retW * U, prev && prev.ret, v => wan(v) + " 萬")}`],
+      [`${kA} 歲每月消費（中位）`, fmt(c65) + " 元", `含自付醫療；全國 65+ 平均 ${fmt(D.groups["65歲及以上"].cons / 12)}${dlt(c65, prev && prev.c65, v => fmt(v))}`],
+      ["退休後需靠安全網的機率", pctf(out.exhaustRate), `${exhMine}｜${exhAlt}<br>＝資產降到 0.05 倍年所得以下、改由最低生活保障補足；不等於破產。傳統法則 ${pctf(out.rule.exhaustRate)}（口徑不同）`],
+      [P.retire <= a0 ? "目前資產（僅存活者）" : "退休時資產（僅存活者）", wan(c.W[2][ri]) + " 萬", `P10 ${wan(p10)}／P90 ${wan(p90)} 萬${dlt(out.retW * U, prev && prev.ret, v => wan(v) + " 萬")}`],
       ["遺產中位數", wan(out.bqMedian * U) + " 萬", alt ? `${tag(alt.b)}：${wan(alt.bq)} 萬` : "傳統法則 " + wan(out.rule.bqMedian * U) + " 萬"],
     ];
     const more = [
       ["資產高峰（中位）", wan(out.peakW * U) + " 萬", `${out.peakAge} 歲`],
       ["80 歲每月消費（中位）", Number.isFinite(c80) ? fmt(c80) + " 元" : "—", sfl ? "已貼在安全網下限：自有資產用完，由安全網補足" : `傳統法則 ${fmt(at(rule.T, 80) / 12)}`],
-      ["資產見底中位年齡", out.floorAge ? out.floorAge + " 歲" : "未見底", "中位數資產 < 0.05 倍年所得"],
+      ["資產見底中位年齡（安全網開始補足）", out.floorAge ? out.floorAge + " 歲" : "未見底", "中位數資產 < 0.05 倍年所得"],
       ["終身消費期望", wan(out.lifeCons * U) + " 萬", `傳統法則 ${wan(out.rule.lifeCons * U)} 萬；遺產與消費是互相替換，不能同時極大`],
     ];
     const card = k => `<div class="kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="d">${k[2]}</div></div>`;
@@ -222,13 +193,15 @@
     // conclusion sentence
     const mode = MODE_ZERO() ? "死時剩零（b=0）" : MODE_FIT() ? "依國人消費回推（b=" + DEF.b + "）" : "自訂（b=" + S.b + "）";
     let tail;
-    if (S.b === 0) tail = out.floorAge ? `中位數路徑的資產約在 <b>${out.floorAge} 歲</b>用完，之後靠安全網補到最低生活水位；退休後有 <b>${pctf(out.exhaustRate)}</b> 的路徑會見底。` : `退休後有 <b>${pctf(out.exhaustRate)}</b> 的路徑會見底。`;
-    else tail = `中位數路徑到 99 歲仍留有約 <b>${wan(c.W[2][99 - a0])} 萬</b>，這是遺產動機 b=${S.b} 的結果，不是「剩零」；退休後見底率 ${pctf(out.exhaustRate)}${alt ? "，若改成死時剩零則為 <b>" + pctf(alt.exh) + "</b>" : ""}。`;
-    $("concl").innerHTML = `${mode}：65 歲每月約可花 <b>${fmt(c65)}</b> 元（中位，含自付醫療），退休時資產約 <b>${wan(out.retW * U)}</b> 萬（P10–P90：${wan(p10)}–${wan(p90)} 萬）。${tail}`;
-    const chips = [`工作期年所得 ${fmt(S.incomeWork)}`, `退休 ${S.retire} 歲`, `退休後年收入 ${fmt(S.incomeRet)}`, `起始資產 ${wan(S.w0)} 萬`];
+    if (S.b === 0) tail = out.floorAge ? `中位數路徑的資產約在 <b>${out.floorAge} 歲</b>用完，之後靠安全網補到最低生活水位；退休後有 <b>${pctf(out.exhaustRate)}</b> 的路徑需要安全網補足（不等於破產）。` : `退休後有 <b>${pctf(out.exhaustRate)}</b> 的路徑需要安全網補足（不等於破產）。`;
+    else tail = `中位數路徑到 99 歲仍留有約 <b>${wan(c.W[2][99 - a0])} 萬</b>，這是遺產動機 b=${S.b} 的結果，不是「剩零」；退休後需安全網的機率 ${pctf(out.exhaustRate)}${alt ? "，若改成死時剩零則為 <b>" + pctf(alt.exh) + "</b>" : ""}。`;
+    $("concl").innerHTML = `${mode}：${kA} 歲每月約可花 <b>${fmt(c65)}</b> 元（中位，含自付醫療），${P.retire <= a0 ? "目前" : "退休時"}資產約 <b>${wan(c.W[2][ri])}</b> 萬（P10–P90：${wan(p10)}–${wan(p90)} 萬）。${tail}`;
+    const chips = [`工作期年所得 ${fmt(S.incomeWork)}`, `退休 ${S.retire} 歲`, `退休後年收入 ${fmt(S.incomeRet)}`, `${S.start > 25 ? "目前" : "起始"}資產 ${wan(S.w0)} 萬`];
     const changed = Object.keys(DEF).filter(k => S[k] !== DEF[k]).length;
     $("chips").innerHTML = chips.map(t => `<span class="chip">${t}</span>`).join("") + `<span class="chip">${changed ? "已改動 " + changed + " 項（相對基準）" : "全國平均基準"}</span>` +
-      `<span class="mode" role="group" aria-label="遺產動機"><button id="mFit" class="${MODE_FIT() ? "on" : ""}" aria-pressed="${MODE_FIT()}" title="b=${DEF.b}：由各年齡消費回推">依國人消費回推</button><button id="mZero" class="${MODE_ZERO() ? "on" : ""}" aria-pressed="${MODE_ZERO()}" title="b=0：效用最大化、死時剩零">死時剩零</button></span>`;
+      `<button id="btnLink" title="把目前設定編進網址">複製連結</button><button id="btnCsv" title="逐年資產、消費、收入、投資（新台幣）">下載 CSV</button><span class="mode" role="group" aria-label="遺產動機"><button id="mFit" class="${MODE_FIT() ? "on" : ""}" aria-pressed="${MODE_FIT()}" title="b=${DEF.b}：由各年齡消費回推">依國人消費回推</button><button id="mZero" class="${MODE_ZERO() ? "on" : ""}" aria-pressed="${MODE_ZERO()}" title="b=0：效用最大化、死時剩零">死時剩零</button></span>`;
+    $("btnLink").onclick = () => { const u = location.href; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { $("btnLink").textContent = "已複製"; setTimeout(() => $("btnLink").textContent = "複製連結", 1500); }, () => { prompt("複製這個連結：", u); }); };
+    $("btnCsv").onclick = downloadCsv;
     $("mFit").onclick = () => { S.b = DEF.b; syncControls(); schedule(); };
     $("mZero").onclick = () => { S.b = 0; syncControls(); schedule(); };
   }
@@ -332,9 +305,9 @@
   const METRICS = [
     ["retW", "退休時資產（萬）", (o, U, P) => o.retW * U / 1e4, v => v.toFixed(0)],
     ["peak", "資產高峰年齡", (o) => o.peakAge, v => v.toFixed(0)],
-    ["c65", "65 歲月消費（元）", (o, U) => o.T[2][65 - o.ages[0]] * U / 12, v => fmt(v)],
+    ["c65", "65 歲月消費（元）", (o, U) => o.T[2][Math.max(65 - o.ages[0], 0)] * U / 12, v => fmt(v)],
     ["c80", "80 歲月消費（元）", (o, U) => o.T[2][80 - o.ages[0]] * U / 12, v => fmt(v)],
-    ["exh", "退休後資產見底機率", o => o.exhaustRate * 100, v => v.toFixed(1) + "%"],
+    ["exh", "退休後需靠安全網的機率", o => o.exhaustRate * 100, v => v.toFixed(1) + "%"],
     ["floor", "資產見底中位年齡", o => o.floorAge || NaN, v => Number.isFinite(v) ? v.toFixed(0) : "未見底"],
     ["bq", "遺產中位數（萬）", (o, U) => o.bqMedian * U / 1e4, v => v.toFixed(0)],
     ["life", "終身消費期望（萬）", (o, U) => o.lifeCons * U / 1e4, v => v.toFixed(0)],
@@ -383,6 +356,33 @@
     const head = `<tr><th>${swRes.label}</th>${METRICS.map(mm => `<th>${mm[1]}</th>`).join("")}</tr>`;
     $("swTbl").innerHTML = head + swRes.res.map(r => `<tr><td>${Math.abs(r.v) >= 1000 ? fmt(r.v) : r.v}</td>${METRICS.map(mm => `<td>${mm[3](mm[2](r.o, r.U))}</td>`).join("")}</tr>`).join("");
   }
+
+  // ---------- parameter-uncertainty range ----------
+  function runRange() {
+    const near = (DWZ_FIT.near || []); if (!near.length) { $("rangeMsg").textContent = "沒有近似最佳參數組"; return; }
+    const res = []; $("btnRange").disabled = true;
+    const step = i => {
+      if (i >= near.length) {
+        $("btnRange").disabled = false; $("rangeMsg").textContent = `完成（${near.length} 組）`;
+        const rg = (f, fmtf) => { const v = res.map(f); return fmtf(Math.min(...v)) + " – " + fmtf(Math.max(...v)); };
+        const U = S.incomeWork;
+        $("rangeOut").innerHTML = `<table><tr><th>指標</th><th>範圍（${near.length} 組參數）</th><th>目前設定</th></tr>
+          <tr><td>65 歲每月消費（中位）</td><td>${rg(r => r.o.T[2][65 - r.o.ages[0]] * U / 12, fmt)} 元</td><td>${fmt(last.c.T[2][65 - last.c.ages[0]] / 12)} 元</td></tr>
+          <tr><td>退休時資產（中位）</td><td>${rg(r => r.o.retW * U, wan)} 萬</td><td>${wan(last.out.retW * U)} 萬</td></tr>
+          <tr><td>退休後需靠安全網的機率</td><td>${rg(r => r.o.exhaustRate, pctf)}</td><td>${pctf(last.out.exhaustRate)}</td></tr>
+          <tr><td>遺產中位數</td><td>${rg(r => r.o.bqMedian * U, wan)} 萬</td><td>${wan(last.out.bqMedian * U)} 萬</td></tr></table>
+          <p class="hint">各組的 γ 在 1–2、b 在 20–50、β 在 0.98–0.99、股票報酬在 1–2%，對 7 個年齡層消費的配適誤差都相差不到 0.02（求解有雜訊，0.01 內的差異不可區分）。你把 b 設成 0 時，各組也固定 b=0。範圍只反映偏好參數的不確定，不含模型結構、資料與市場風險。</p>`;
+        return;
+      }
+      $("rangeMsg").textContent = `計算中 ${i + 1}/${near.length}…`;
+      setTimeout(() => {
+        const n = near[i], S2 = Object.assign({}, S, { gamma: n.gamma, beta: n.beta, muE: n.muE, b: S.b === 0 ? 0 : n.b });
+        res.push({ o: DWZ.run(buildP(S2), 1500, 7, null) }); step(i + 1);
+      }, 10);
+    };
+    step(0);
+  }
+  $("btnRange").onclick = runRange;
 
   // ---------- init ----------
   $("about").innerHTML = `<p><b>資料：</b>主計總處 114 年家庭收支調查（附表 3 依戶長年齡、統計表 6 依所得五分位）、內政部 113 年簡易生命表。戶的數字以 人數<sup>0.5</sup> 換算成「每位成人等值」。</p>
