@@ -20,6 +20,10 @@
   - [die_with_zero_ltc.py](die_with_zero_ltc.py)：長照失能狀態
   - 其餘 `*.py` 是各章節的實驗、診斷與穩健性檢查腳本，章節對應見 [REPRODUCE.md](REPRODUCE.md) 的表格。
 
+## 新台幣版與儀表板
+
+用主計總處 114 年各年齡層消費回推參數，金額改以新台幣表示，並附瀏覽器儀表板（輸入變數即時重算）：見 [docs/ntd_dashboard.md](docs/ntd_dashboard.md)，儀表板檔案在 [dashboard/](dashboard/)（單檔版 `dashboard/dwz_dashboard.html`）。
+
 ## 主要結論
 
 完整報告：[中文版](docs/report.zh-TW.md)（原文，對帳工具讀這份）、[English translation](docs/report.md)（IMRaD 格式，含方法、結果、限制）。摘要如下，數字與條件以報告為準。

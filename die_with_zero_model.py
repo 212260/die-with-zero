@@ -71,9 +71,13 @@ class Params:
     gift_b: float = 0.3          # altruism weight b_g for gifts / bequests (same scale as b)
     gift_boost: float = 0.5      # money received when the child is young is worth `boost` times more (largest before the child is 26, 0 after 45); assumption
     gift_grid: tuple = (0.0, 0.05, 0.1, 0.2, 0.3, 0.5)
+    inc_path: object = None      # optional age-specific income path (multiples of the unit), index = age - start; None = flat `income` before retirement and `pension` after
     hist: object = None          # historical real returns, ndarray [n,2] = (gross equity return, gross bond return); None = use the lognormal assumption
 
 def income(p, a):
+    if p.inc_path is not None:
+        v = float(p.inc_path[a - p.start])
+        return v * (1.0 - p.tax_work) if a < p.retire else v * (1.0 - p.tax_pension) / (1.0 + p.pension_infl) ** (a - p.retire)
     if a < p.retire:
         return p.income * (1.0 - p.tax_work)
     return p.pension * (1.0 - p.tax_pension) / (1.0 + p.pension_infl) ** (a - p.retire)

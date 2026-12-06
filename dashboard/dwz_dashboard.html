@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>剩零生命週期儀表板（新台幣版）</title>
+<style>
+:root{--bg:#f6f7f9;--panel:#fff;--ink:#1b1f24;--ink2:#58606b;--line:#e1e4e8;--grid:#eceff2;--c1:#2a6fdb;--c2:#d9622b;--c3:#2a9d6f;--c4:#8a8f98;--warn:#b42318;--chip:#eef3fc}
+@media (prefers-color-scheme:dark){:root{--bg:#14171b;--panel:#1c2026;--ink:#e8eaed;--ink2:#a1a8b3;--line:#2c323a;--grid:#262b32;--c1:#6ea4ff;--c2:#ff9b6a;--c3:#4fd1a0;--c4:#8d95a1;--warn:#ff8a7a;--chip:#222c3d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif}
+header{padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{margin:0;font-size:18px}header p{margin:2px 0 0;color:var(--ink2);font-size:12.5px}
+.wrap{display:grid;grid-template-columns:340px 1fr;gap:16px;padding:16px 20px;max-width:1500px;margin:auto}
+@media(max-width:1000px){.wrap{grid-template-columns:1fr}}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;align-self:start;position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto}
+@media(max-width:1000px){aside{position:static;max-height:none}}
+details{border-top:1px solid var(--line);padding:6px 0}details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:600;padding:4px 0}
+.ctl{margin:8px 0}.ctl label{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--ink2)}
+.ctl .row{display:flex;gap:8px;align-items:center}
+.ctl input[type=range]{flex:1;min-width:0}
+.ctl input[type=number]{width:104px;padding:3px 5px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+.ctl select{width:100%;padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+.hint{font-size:11.5px;color:var(--ink2);margin:0}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+button{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:3px 10px;cursor:pointer}
+button:hover{border-color:var(--c1)}button.primary{background:var(--c1);color:#fff;border-color:var(--c1)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.card h2{margin:0 0 6px;font-size:14.5px}.card .sub{color:var(--ink2);font-size:12px;margin:0 0 6px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kpi .v{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}.kpi .l{font-size:12px;color:var(--ink2)}.kpi .d{font-size:11.5px;color:var(--ink2)}
+canvas{width:100%;display:block}
+.tip{position:fixed;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.15);display:none;z-index:9;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--ink2);margin:4px 0}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px;border-radius:2px}
+table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{padding:4px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}
+th{color:var(--ink2);font-weight:600;background:var(--panel);position:sticky;top:0}
+.scroll{overflow:auto;max-height:420px}
+.stage{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+.stage div{border-radius:8px;padding:8px 10px;font-size:12.5px;border:1px solid var(--line)}.stage b{display:block;margin-bottom:2px}
+.warn{color:var(--warn)}.note{font-size:12px;color:var(--ink2)}
+#busy{position:fixed;right:14px;bottom:14px;background:var(--c1);color:#fff;padding:5px 12px;border-radius:999px;font-size:12px;display:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:1200px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>剩零生命週期儀表板（新台幣版）</h1>
+<p>輸入你的條件，看「效用最大化、死時剩零」下的資產、消費、投資路徑；金額都是今天的新台幣（實質）。基準值由主計總處 114 年家庭收支調查回推。教育與研究用途，非投資建議。</p>
+</header>
+<div class="wrap">
+<aside id="panel">
+  <div class="presets" id="presets"></div>
+  <div id="controls"></div>
+  <p class="hint">改任何數值會自動重算（約 0.5–2 秒）。「存為對照」會把目前結果以灰色虛線留在圖上。</p>
+  <div class="presets"><button class="primary" id="btnSnap">存為對照</button><button id="btnClear">清除對照</button><button id="btnReset">全部重設</button></div>
+</aside>
+<main>
+  <div class="kpis" id="kpis"></div>
+  <div class="card"><h2>1. 資產（期初，單位：萬元）</h2><p class="sub">深色線＝中位數；淺色帶＝P25–P75、P10–P90（僅存活者）。背景色塊為人生階段。</p><canvas id="c1" height="260"></canvas></div>
+  <div class="card"><h2>2. 每月消費（含自付醫療，單位：元／月）</h2><p class="sub">與主計總處 114 年同年齡層「每位成人等值」平均消費（菱形）對照；那是全國平均，你的所得若不同請看「所得五分位」預設。</p><div class="legend" id="lg2"></div><canvas id="c2" height="280"></canvas></div>
+  <div class="card"><h2>3. 年投資＝收入 − 消費（單位：萬元／年，負值＝動用資產）</h2><canvas id="c3" height="220"></canvas></div>
+  <div class="card"><h2>人生階段（以中位數判定）</h2><div class="stage" id="stages"></div></div>
+  <div class="card"><h2>分年齡明細（新台幣）</h2><div class="scroll"><table id="tbl"></table></div></div>
+  <div class="card"><h2>4. 單一變數掃描：把一個變數從 A 變到 B，一次看結果</h2>
+    <div class="two"><div class="ctl"><label>要掃描的變數</label><select id="swVar"></select></div>
+    <div class="ctl"><label>顯示指標</label><select id="swMetric"></select></div></div>
+    <div class="row" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="note">從</span><input type="number" id="swFrom" style="width:110px"><span class="note">到</span><input type="number" id="swTo" style="width:110px"><span class="note">共</span><input type="number" id="swN" value="7" min="3" max="11" style="width:60px"><span class="note">點</span><button class="primary" id="btnSweep">執行掃描</button><span class="note" id="swMsg"></span></div>
+    <canvas id="c4" height="220"></canvas><div class="scroll"><table id="swTbl"></table></div></div>
+  <div class="card"><h2>說明與限制</h2><div class="note" id="about"></div></div>
+</main>
+</div>
+<div class="tip" id="tip"></div><div id="busy">計算中…</div>
+<script>
+// generated by ntd_profile.py from DGBAS ROC 114 household survey and MOI ROC 113 life table
+const DWZ_DATA = {"ages": [25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99], "profile": {"consumption": [546184.9722, 546184.9722, 546184.9722, 554365.1701, 562545.368, 570725.5658, 578905.7637, 587085.9616, 589905.9456, 592725.9296, 595545.9136, 598365.8977, 601185.8817, 600657.9268, 600129.9719, 599602.017, 599074.0621, 598546.1072, 598644.2285, 598742.3498, 598840.4712, 598938.5925, 599036.7138, 599134.8352, 599232.9565, 598570.9813, 597148.9096, 595726.8379, 594304.7662, 592882.6945, 591460.6228, 590038.5511, 588616.4794, 587194.4077, 585772.336, 574871.5675, 554492.1022, 534112.637, 513733.1717, 493353.7065, 472974.2413, 472974.2413, 472974.2413, 472974.2413, 472974.2413, 472974.2413, 472974.2413, 472974.2413, 472974.2413, 472974.2413, 472974.2413, 472974.2413, 472974.2413, 472974.2413, 472974.2413, 472974.2413, 472974.2413, 472974.2413, 472974.2413, 472974.2413, 472974.2413, 472974.2413, 472974.2413, 472974.2413, 472974.2413, 472974.2413, 472974.2413, 472974.2413, 472974.2413, 472974.2413, 472974.2413, 472974.2413, 472974.2413, 472974.2413, 472974.2413], "disp_income": [699389.1268, 699389.1268, 699389.1268, 715626.8065, 731864.4862, 748102.1659, 764339.8456, 780577.5253, 777456.3655, 774335.2057, 771214.0459, 768092.8861, 764971.7263, 771632.8708, 778294.0152, 784955.1597, 791616.3042, 798277.4486, 797019.4164, 795761.3842, 794503.352, 793245.3198, 791987.2876, 790729.2554, 789471.2232, 791615.7218, 797162.7511, 802709.7805, 808256.8098, 813803.8392, 819350.8685, 824897.8979, 830444.9272, 835991.9566, 841538.9859, 817781.0119, 764718.0345, 711655.0571, 658592.0797, 605529.1023, 552466.1249, 552466.1249, 552466.1249, 552466.1249, 552466.1249, 552466.1249, 552466.1249, 552466.1249, 552466.1249, 552466.1249, 552466.1249, 552466.1249, 552466.1249, 552466.1249, 552466.1249, 552466.1249, 552466.1249, 552466.1249, 552466.1249, 552466.1249, 552466.1249, 552466.1249, 552466.1249, 552466.1249, 552466.1249, 552466.1249, 552466.1249, 552466.1249, 552466.1249, 552466.1249, 552466.1249, 552466.1249, 552466.1249, 552466.1249, 552466.1249], "saving": [153204.7587, 153204.7587, 153204.7587, 161262.1197, 169319.4807, 177376.8417, 185434.2027, 193491.5637, 187550.4199, 181609.2761, 175668.1322, 169726.9884, 163785.8446, 170974.944, 178164.0433, 185353.1427, 192542.2421, 199731.3415, 198375.1879, 197019.0344, 195662.8809, 194306.7273, 192950.5738, 191594.4203, 190238.2667, 193044.7095, 200013.7485, 206982.7875, 213951.8266, 220920.8656, 227889.9047, 234858.9437, 241827.9827, 248797.0218, 255766.0608, 242908.8806, 210225.4812, 177542.0819, 144858.6825, 112175.2831, 79491.8837, 79491.8837, 79491.8837, 79491.8837, 79491.8837, 79491.8837, 79491.8837, 79491.8837, 79491.8837, 79491.8837, 79491.8837, 79491.8837, 79491.8837, 79491.8837, 79491.8837, 79491.8837, 79491.8837, 79491.8837, 79491.8837, 79491.8837, 79491.8837, 79491.8837, 79491.8837, 79491.8837, 79491.8837, 79491.8837, 79491.8837, 79491.8837, 79491.8837, 79491.8837, 79491.8837, 79491.8837, 79491.8837, 79491.8837, 79491.8837], "medical": [66125.392, 66125.392, 66125.392, 67775.8722, 69426.3524, 71076.8326, 72727.3128, 74377.7931, 74221.3819, 74064.9708, 73908.5597, 73752.1486, 73595.7375, 73243.1763, 72890.615, 72538.0538, 72185.4926, 71832.9313, 71841.0969, 71849.2624, 71857.428, 71865.5936, 71873.7591, 71881.9247, 71890.0902, 72271.4907, 73026.126, 73780.7614, 74535.3967, 75290.0321, 76044.6674, 76799.3028, 77553.9381, 78308.5734, 79063.2088, 80999.5611, 84117.6305, 87235.6999, 90353.7692, 93471.8386, 96589.9079, 96589.9079, 96589.9079, 96589.9079, 96589.9079, 96589.9079, 96589.9079, 96589.9079, 96589.9079, 96589.9079, 96589.9079, 96589.9079, 96589.9079, 96589.9079, 96589.9079, 96589.9079, 96589.9079, 96589.9079, 96589.9079, 96589.9079, 96589.9079, 96589.9079, 96589.9079, 96589.9079, 96589.9079, 96589.9079, 96589.9079, 96589.9079, 96589.9079, 96589.9079, 96589.9079, 96589.9079, 96589.9079, 96589.9079, 96589.9079], "property_income": [36524.6176, 36524.6176, 36524.6176, 36319.9642, 36115.3108, 35910.6573, 35706.0039, 35501.3504, 35265.3801, 35029.4098, 34793.4395, 34557.4692, 34321.4989, 35291.327, 36261.1551, 37230.9832, 38200.8112, 39170.6393, 39419.0536, 39667.4678, 39915.8821, 40164.2963, 40412.7106, 40661.1248, 40909.5391, 41807.3221, 43354.4738, 44901.6256, 46448.7773, 47995.9291, 49543.0808, 51090.2326, 52637.3843, 54184.5361, 55731.6878, 56615.3955, 56835.6592, 57055.9229, 57276.1866, 57496.4503, 57716.714, 57716.714, 57716.714, 57716.714, 57716.714, 57716.714, 57716.714, 57716.714, 57716.714, 57716.714, 57716.714, 57716.714, 57716.714, 57716.714, 57716.714, 57716.714, 57716.714, 57716.714, 57716.714, 57716.714, 57716.714, 57716.714, 57716.714, 57716.714, 57716.714, 57716.714, 57716.714, 57716.714, 57716.714, 57716.714, 57716.714, 57716.714, 57716.714, 57716.714, 57716.714], "nonasset_income": [662864.5092, 662864.5092, 662864.5092, 679306.8423, 695749.1754, 712191.5086, 728633.8417, 745076.1748, 742190.9853, 739305.7958, 736420.6063, 733535.4169, 730650.2274, 736341.5438, 742032.8601, 747724.1765, 753415.4929, 759106.8093, 757600.3629, 756093.9164, 754587.47, 753081.0235, 751574.5771, 750068.1306, 748561.6842, 749808.3997, 753808.2773, 757808.1549, 761808.0325, 765807.9101, 769807.7877, 773807.6653, 777807.5429, 781807.4205, 785807.2981, 761165.6164, 707882.3753, 654599.1342, 601315.8931, 548032.652, 494749.4109, 494749.4109, 494749.4109, 494749.4109, 494749.4109, 494749.4109, 494749.4109, 494749.4109, 494749.4109, 494749.4109, 494749.4109, 494749.4109, 494749.4109, 494749.4109, 494749.4109, 494749.4109, 494749.4109, 494749.4109, 494749.4109, 494749.4109, 494749.4109, 494749.4109, 494749.4109, 494749.4109, 494749.4109, 494749.4109, 494749.4109, 494749.4109, 494749.4109, 494749.4109, 494749.4109, 494749.4109, 494749.4109, 494749.4109, 494749.4109], "income_shape": [0.8982, 0.8982, 0.8982, 0.9205, 0.9428, 0.9651, 0.9873, 1.0096, 1.0057, 1.0018, 0.9979, 0.994, 0.9901, 0.9978, 1.0055, 1.0132, 1.0209, 1.0286, 1.0266, 1.0245, 1.0225, 1.0205, 1.0184, 1.0164, 1.0143, 1.016, 1.0214, 1.0269, 1.0323, 1.0377, 1.0431, 1.0485, 1.054, 1.0594, 1.0648, 1.0314, 0.9592, 0.887, 0.8148, 0.7426, 0.6704, 0.6704, 0.6704, 0.6704, 0.6704, 0.6704, 0.6704, 0.6704, 0.6704, 0.6704, 0.6704, 0.6704, 0.6704, 0.6704, 0.6704, 0.6704, 0.6704, 0.6704, 0.6704, 0.6704, 0.6704, 0.6704, 0.6704, 0.6704, 0.6704, 0.6704, 0.6704, 0.6704, 0.6704, 0.6704, 0.6704, 0.6704, 0.6704, 0.6704, 0.6704]}, "income_mean": 737979.0504029639, "ret_income": 494749.41090627416, "wage_mean": 757773.6841627291, "cmin_q1": 211379.21469062613, "quintile": {"第1組(最低20%)": {"n": 1.55, "disp": 319031.48846611247, "cons": 333250.88024567335, "med": 54657.468893157245, "sav": -14219.391779560938}, "第2組": {"n": 2.08, "disp": 503660.84442005516, "cons": 463256.4821270095, "med": 69423.50305856855, "sav": 40404.362293045684}, "第3組": {"n": 2.7, "disp": 634916.3371762718, "cons": 537619.5106416736, "med": 76074.40317313142, "sav": 97296.82653459825}, "第4組": {"n": 3.35, "disp": 784372.8299928834, "cons": 607111.2294302408, "med": 82707.7292495202, "sav": 177261.6005626426}, "第5組(最高20%)": {"n": 3.77, "disp": 1261476.3392413598, "cons": 785094.6127044897, "med": 104686.28605028766, "sav": 476382.2415630728}}, "groups": {"未滿30歲": {"age": 27.0, "n": 2.74, "cons": 546184.972213533, "disp": 699389.1268378792, "sav": 153204.75874643953, "med": 66125.39196964118, "wage": 618019.4805194805}, "30-34歲": {"age": 32.0, "n": 3.06, "cons": 587085.9615607962, "disp": 780577.5252619804, "sav": 193491.56370118418, "med": 74377.79305240513, "wage": 706551.7647058824}, "35-39歲": {"age": 37.0, "n": 3.18, "cons": 601185.8816931497, "disp": 764971.7262831213, "sav": 163785.84458997153, "med": 73595.73750303988, "wage": 741411.7283950617}, "40-44歲": {"age": 42.0, "n": 3.3, "cons": 598546.1071754193, "disp": 798277.448625818, "sav": 199731.34145039873, "med": 71832.93133755196, "wage": 830410.2564102564}, "45-54歲": {"age": 49.5, "n": 3.21, "cons": 599282.0171471962, "disp": 788842.2071008487, "sav": 189560.18995365244, "med": 71894.17300769972, "wage": 777574.846625767}, "55-64歲": {"age": 59.5, "n": 2.6, "cons": 585061.3001048561, "disp": 844312.5006064902, "sav": 259250.5803279611, "med": 79440.52646235033, "wage": 734065.625}, "65歲及以上": {"age": 72.0, "n": 1.9, "cons": 472974.24125922215, "disp": 552466.1249362763, "sav": 79491.8836770542, "med": 96589.90793964696, "wage": null}}, "qx": {"total": [0.00052, 0.00053, 0.00054, 0.00055, 0.00056, 0.00058, 0.0006, 0.00064, 0.00069, 0.00075, 0.00083, 0.00092, 0.00103, 0.00116, 0.0013, 0.00146, 0.00163, 0.00181, 0.002, 0.00221, 0.00243, 0.00266, 0.0029, 0.00315, 0.00342, 0.0037, 0.004, 0.00431, 0.00464, 0.00499, 0.00536, 0.00575, 0.00616, 0.00661, 0.00709, 0.0076, 0.00809, 0.00862, 0.00919, 0.00983, 0.01055, 0.01139, 0.01235, 0.01345, 0.01468, 0.01607, 0.0176, 0.0193, 0.02116, 0.02316, 0.02531, 0.02759, 0.03006, 0.03274, 0.03565, 0.03883, 0.04227, 0.04602, 0.05009, 0.05451, 0.06007464174233821, 0.06556504585232877, 0.07155723468240623, 0.07809706786334981, 0.08523459627698922, 0.09302444510737781, 0.10152623190017673, 0.11080502282975696, 0.12093183066593827, 0.13198415825142287, 0.14404659164928288, 0.15721144749999993, 0.17157947954243236, 0.18726064970588086, 0.20437496967460203], "male": [0.00068, 0.00069, 0.00071, 0.00072, 0.00073, 0.00075, 0.00078, 0.00083, 0.0009, 0.00099, 0.0011, 0.00124, 0.0014, 0.00159, 0.0018, 0.00203, 0.00229, 0.00256, 0.00286, 0.00319, 0.00353, 0.00388, 0.00424, 0.00461, 0.00498, 0.00537, 0.00579, 0.00624, 0.00674, 0.00727, 0.00783, 0.00842, 0.00903, 0.00968, 0.01036, 0.01107, 0.01177, 0.0125, 0.01328, 0.01414, 0.01511, 0.01622, 0.01748, 0.0189, 0.02049, 0.02226, 0.02419, 0.02631, 0.02859, 0.03104, 0.03364, 0.0364, 0.03936, 0.04255, 0.046, 0.04972, 0.05373, 0.05806, 0.06272, 0.06775, 0.07405899231991649, 0.08021177373911179, 0.08687572494345441, 0.09409331364493419, 0.10191053575030942, 0.11037720848163841, 0.1195472878491082, 0.12947921249933575, 0.14023627613040152, 0.1518870308469254, 0.16450572402566563, 0.17817277147567792, 0.19297526990836675, 0.20900755198327542, 0.22637178746678138], "female": [0.00035, 0.00036, 0.00036, 0.00037, 0.00038, 0.00039, 0.00041, 0.00043, 0.00046, 0.0005, 0.00054, 0.00059, 0.00065, 0.00072, 0.0008, 0.00089, 0.00098, 0.00108, 0.00117, 0.00127, 0.00137, 0.00148, 0.00161, 0.00177, 0.00193, 0.00211, 0.00229, 0.00247, 0.00265, 0.00282, 0.003, 0.0032, 0.00343, 0.00369, 0.004, 0.00432, 0.00465, 0.00501, 0.0054, 0.00586, 0.00638, 0.007, 0.00771, 0.00854, 0.00948, 0.01056, 0.01179, 0.01317, 0.01471, 0.0164, 0.01825, 0.02025, 0.02245, 0.02488, 0.02757, 0.03054, 0.03384, 0.03748, 0.0415, 0.04595, 0.051619410933688006, 0.05734301933785551, 0.06370126677744985, 0.07076452262033253, 0.07861095885547187, 0.0873274152548457, 0.09701036046530065, 0.10776695966717484, 0.11971626061590135, 0.13299051119301342, 0.14773662304842974, 0.16411779753276476, 0.1823153319145249, 0.2025306258723556, 0.2249874104690162]}};
+
+</script>
+<script>
+// Die with Zero life-cycle engine in NT$ (JavaScript port of die_with_zero_model.py, med mode, b>=0).
+// For education and research only; not investment advice.
+// All internal amounts are multiples of the unit U (NT$/year); the UI multiplies by U for display.
+// Speed-up vs. the Python solver: for each age and equity share e, the expected next-period value F_e(S) = E[V(S*R_e)] is computed once on the wealth grid
+// and then interpolated for every (wealth, consumption) pair, so the cost is O(nW*nS*nE + nW*nC*nE) per age instead of O(nW*nC*nE*nS).
+(function (root) {
+  "use strict";
+  function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function gauss(rng) { let u = 0, v = 0; while (u === 0) u = rng(); v = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+
+  const GH_Z = [-2.856970013872805, -1.355626179974266, 0, 1.355626179974266, 2.856970013872805];
+  const GH_W = [0.011257411327720, 0.222075922003115, 0.533333333333333, 0.222075922003115, 0.011257411327720];
+
+  function lognormFactor(mu, sd, z) { const s2 = Math.log(1 + (sd / (1 + mu)) ** 2); return Math.exp(Math.log(1 + mu) - s2 / 2 + Math.sqrt(s2) * z); }
+  function afterTax(R, tg) { return (tg > 0 && R > 1) ? 1 + (R - 1) * (1 - tg) : R; }
+
+  // P: parameters (units of U). P.inc[i] = income at age start+i (already combines work profile, pension, tax is applied here)
+  function makeModel(P) {
+    const n = P.end - P.start;
+    const M = { P, n };
+    M.wmax = P.wmax || 60; M.nW = P.nW || 110; M.nC = P.nC || 40;
+    M.Wg = new Float64Array(M.nW);
+    for (let i = 0; i < M.nW; i++) M.Wg[i] = M.wmax * Math.pow(i / (M.nW - 1), 2.5);
+    M.egrid = P.egrid || [0, 0.25, 0.5, 0.75, 1];
+    // survival probability per age (hazard scaled for longevity shift, as in the Python model)
+    M.surv = new Float64Array(n);
+    for (let i = 0; i < n; i++) { const q = Math.min(Math.max(P.qx[i], 0), 1); M.surv[i] = Math.pow(1 - q, Math.exp(-(P.shift || 0) / 9.5)); }
+    M.surv[n - 1] = 0;
+    M.enj = new Float64Array(n); M.inc = new Float64Array(n); M.med = new Float64Array(n);
+    for (let i = 0; i < n; i++) {
+      const a = P.start + i;
+      const health = P.hfloor + (1 - P.hfloor) / (1 + Math.exp((a - P.hmid) / P.hscale));
+      M.enj[i] = health * (1 + P.memory * (1 - i / (P.end - P.start)));
+      const base = P.inc[i];
+      M.inc[i] = a < P.retire ? base * (1 - P.taxWork) : base * (1 - P.taxPension) / Math.pow(1 + P.pensionInfl, a - P.retire);
+      M.med[i] = a < P.medAge ? P.medWork : P.medScale * Math.exp(P.medK * (a - P.medAge));
+    }
+    return M;
+  }
+
+  function interpIdx(M, x) { // returns [i, t] on the power grid
+    if (x <= 0) return [0, 0];
+    if (x >= M.wmax) return [M.nW - 2, 1];
+    let f = Math.pow(x / M.wmax, 0.4) * (M.nW - 1); let i = Math.floor(f);
+    // correct for rounding at the boundaries
+    if (i >= M.nW - 1) i = M.nW - 2;
+    while (i > 0 && x < M.Wg[i]) i--;
+    while (i < M.nW - 2 && x > M.Wg[i + 1]) i++;
+    return [i, (x - M.Wg[i]) / (M.Wg[i + 1] - M.Wg[i])];
+  }
+  function interp(M, arr, x) { const k = interpIdx(M, x); return arr[k[0]] * (1 - k[1]) + arr[k[0] + 1] * k[1]; }
+
+  function solve(M) {
+    const P = M.P, n = M.n, nW = M.nW, nC = M.nC, Wg = M.Wg, E = M.egrid;
+    const rng = mulberry32(12345);
+    const nS = P.nS || 80;
+    const Re = new Float64Array(nS), Rb = new Float64Array(nS);
+    for (let s = 0; s < nS; s++) {
+      const z1 = gauss(rng), z2 = P.corr * z1 + Math.sqrt(1 - P.corr * P.corr) * gauss(rng);
+      Re[s] = lognormFactor(P.muE, P.sdE, z1); Rb[s] = lognormFactor(P.muB, P.sdB, z2);
+    }
+    // moment-match the sample so that common random numbers do not bias the mean
+    let me = 0, mb = 0; for (let s = 0; s < nS; s++) { me += Re[s]; mb += Rb[s]; } me /= nS; mb /= nS;
+    for (let s = 0; s < nS; s++) { Re[s] *= (1 + P.muE) / me; Rb[s] *= (1 + P.muB) / mb; }
+    const Rm = E.map(e => { const r = new Float64Array(nS); for (let s = 0; s < nS; s++) r[s] = afterTax(e * Re[s] + (1 - e) * Rb[s], P.taxGain); return r; });
+    const useB = P.b > 0;
+    const cpol = [], epol = [];
+    let V = new Float64Array(nW); // value at the end age: bequest utility
+    const Bg = new Float64Array(nW); for (let i = 0; i < nW; i++) Bg[i] = P.b * Math.log1p(Wg[i]);
+    if (useB) for (let i = 0; i < nW; i++) V[i] = Bg[i];
+    const fr = new Float64Array(nC); for (let j = 0; j < nC; j++) fr[j] = j / (nC - 1);
+    const util = c => Math.abs(P.gamma - 1) < 1e-9 ? Math.log(c) + P.A : (Math.pow(c, 1 - P.gamma) - 1) / (1 - P.gamma) + P.A;
+    const FE = E.map(() => new Float64Array(nW)), BE = E.map(() => new Float64Array(nW));
+    const Vc = new Float64Array(nW);
+    for (let ia = n - 1; ia >= 0; ia--) {
+      const a = P.start + ia, s = M.surv[ia], enj = M.enj[ia];
+      // F_e(S) = E[V(S*R)] and B_e(S) = E[b*log1p(S*R)] on the grid
+      for (let ke = 0; ke < E.length; ke++) {
+        for (let i = 0; i < nW; i++) {
+          let f = 0, bq = 0; const S = Wg[i];
+          for (let q = 0; q < nS; q++) { const w = Math.min(S * Rm[ke][q], M.wmax); f += interp(M, V, w); if (useB) bq += P.b * Math.log1p(w); }
+          FE[ke][i] = f / nS; BE[ke][i] = bq / nS;
+        }
+      }
+      const cp = new Float64Array(nW), ep = new Float64Array(nW);
+      for (let i = 0; i < nW; i++) {
+        const X = Wg[i], avail = Math.max(X - P.cmin, 0);
+        let best = -Infinity, bc = P.cmin, be = 0;
+        for (let j = 0; j < nC; j++) {
+          const c = P.cmin + fr[j] * avail, S = Math.max(X - c, 0), flow = enj * util(c);
+          const k = interpIdx(M, S);
+          for (let ke = 0; ke < E.length; ke++) {
+            const F = FE[ke][k[0]] * (1 - k[1]) + FE[ke][k[0] + 1] * k[1];
+            const B = useB ? BE[ke][k[0]] * (1 - k[1]) + BE[ke][k[0] + 1] * k[1] : 0;
+            const q = flow + P.beta * (s * F + (1 - s) * B);
+            if (q > best) { best = q; bc = c; be = E[ke]; }
+          }
+        }
+        Vc[i] = best; cp[i] = bc; ep[i] = be;
+      }
+      cpol[ia] = cp; epol[ia] = ep;
+      // medical shock: map cash-on-hand value back to beginning-of-period wealth
+      const Vn = new Float64Array(nW);
+      const nodes = P.medSigma > 0 ? GH_Z.length : 1;
+      for (let i = 0; i < nW; i++) {
+        let v = 0, wsum = 0;
+        for (let k = 0; k < nodes; k++) {
+          const mult = P.medSigma > 0 ? Math.exp(P.medSigma * GH_Z[k] - P.medSigma * P.medSigma / 2) : 1;
+          const w = P.medSigma > 0 ? GH_W[k] : 1;
+          const Xn = Math.max(Wg[i] + M.inc[ia] - M.med[ia] * mult, 0);
+          v += w * interp(M, Vc, Xn); wsum += w;
+        }
+        Vn[i] = v / wsum;
+      }
+      if (P.houseH > 0 && a === P.houseAge) { const V2 = new Float64Array(nW); for (let i = 0; i < nW; i++) V2[i] = interp(M, Vn, Wg[i] + P.houseH); V = V2; }
+      else V = Vn;
+    }
+    M.cpol = cpol; M.epol = epol;
+    return M;
+  }
+
+  // Monte-Carlo simulation. Returns per-age arrays [age][path] (NaN when dead).
+  function simulate(M, N, seed, opts) {
+    opts = opts || {};
+    const P = M.P, n = M.n, rng = mulberry32(seed || 7);
+    const mk = () => { const a = []; for (let i = 0; i < n; i++) { const r = new Float32Array(N); r.fill(NaN); a.push(r); } return a; };
+    const W = mk(), C = mk(), MED = mk(), INC = mk();
+    let wcur = new Float64Array(N).fill(P.w0), alive = new Uint8Array(N).fill(1);
+    const bq = new Float64Array(N), dage = new Float64Array(N).fill(P.end), exhausted = new Uint8Array(N), gapY = new Float64Array(N);
+    const rule = opts.rule; let w65 = null;
+    for (let i = 0; i < n; i++) {
+      const a = P.start + i;
+      for (let k = 0; k < N; k++) {
+        const z1 = gauss(rng), z2 = P.corr * z1 + Math.sqrt(1 - P.corr * P.corr) * gauss(rng), zm = gauss(rng), ud = rng();
+        if (!alive[k]) continue;
+        if (P.houseH > 0 && a === P.houseAge) wcur[k] += P.houseH;
+        const m = M.med[i] * (P.medSigma > 0 ? Math.exp(P.medSigma * zm - P.medSigma * P.medSigma / 2) : 1);
+        const raw = wcur[k] + M.inc[i] - m;
+        if (raw < P.cmin) gapY[k] += 1;
+        const X = Math.max(raw, 0);
+        let c, e;
+        if (rule) {
+          if (a < P.retire) c = (1 - rule.saveRate) * M.inc[i]; else { if (w65 === null) w65 = new Float64Array(N).fill(NaN); if (isNaN(w65[k])) w65[k] = wcur[k]; c = M.inc[i] + rule.wd * w65[k]; }
+          // c is total consumption incl. medical here; subtract medical to keep C = discretionary
+          c = Math.max(c - m, P.cmin); e = rule.equity;
+        } else { c = interp(M, M.cpol[i], X); e = interp(M, M.epol[i], X); }
+        c = Math.min(Math.max(c, P.cmin), Math.max(X, P.cmin));
+        const S = Math.max(X - c, 0);
+        const R = afterTax(e * lognormFactor(P.muE, P.sdE, z1) + (1 - e) * lognormFactor(P.muB, P.sdB, z2), P.taxGain);
+        const Wn = S * R;
+        W[i][k] = wcur[k]; C[i][k] = c; MED[i][k] = m; INC[i][k] = M.inc[i];
+        if (a >= P.retire && wcur[k] < 0.05) exhausted[k] = 1;
+        if (ud > M.surv[i] || i === n - 1) { alive[k] = 0; bq[k] = Wn; dage[k] = a; wcur[k] = 0; } else wcur[k] = Wn;
+      }
+    }
+    return { W, C, MED, INC, bq, dage, exhausted, gapY, N, n };
+  }
+
+  function pcts(arr, qs) { // one sort for all quantiles; typed-array sort is numeric
+    let m = 0; for (let i = 0; i < arr.length; i++) if (!isNaN(arr[i])) m++;
+    if (!m) return qs.map(() => NaN);
+    const v = new Float32Array(m); let j = 0; for (let i = 0; i < arr.length; i++) if (!isNaN(arr[i])) v[j++] = arr[i];
+    v.sort();
+    return qs.map(q => { const x = q / 100 * (m - 1), lo = Math.floor(x), hi = Math.ceil(x); return v[lo] + (v[hi] - v[lo]) * (x - lo); });
+  }
+  function pct(arr, q) { // arr: Float32Array possibly with NaN
+    const v = []; for (let i = 0; i < arr.length; i++) if (!isNaN(arr[i])) v.push(arr[i]);
+    if (!v.length) return NaN; v.sort((a, b) => a - b);
+    const x = q / 100 * (v.length - 1), lo = Math.floor(x), hi = Math.ceil(x); return v[lo] + (v[hi] - v[lo]) * (x - lo);
+  }
+  function mean(arr) { let s = 0, c = 0; for (let i = 0; i < arr.length; i++) if (!isNaN(arr[i])) { s += arr[i]; c++; } return c ? s / c : NaN; }
+
+  // Summaries (units of U); caller multiplies by U
+  function summarize(M, sim) {
+    const P = M.P, n = M.n, QS = [10, 25, 50, 75, 90];
+    const band = arrs => { const out = QS.map(() => []); arrs.forEach(a => { const ps = pcts(a, QS); ps.forEach((v, j) => out[j].push(v)); }); return out; };
+    const W = band(sim.W);
+    const tot = sim.C.map((c, i) => { const t = new Float32Array(sim.N); for (let k = 0; k < sim.N; k++) t[k] = c[k] + sim.MED[i][k]; return t; });
+    const T = band(tot);
+    const SV = sim.C.map((c, i) => { const t = new Float32Array(sim.N); for (let k = 0; k < sim.N; k++) t[k] = sim.INC[i][k] - c[k] - sim.MED[i][k]; return t; });
+    const S = band(SV);
+    const inc = Array.from(M.inc);
+    const med = Array.from(M.med);
+    const ages = Array.from({ length: n }, (_, i) => P.start + i);
+    const w50 = W[2];
+    let peakI = 0; for (let i = 0; i < n; i++) if (w50[i] > w50[peakI]) peakI = i;
+    let flipI = -1; for (let i = 0; i < n; i++) if (S[2][i] < 0) { flipI = i; break; }
+    let floorI = -1; for (let i = Math.max(P.retire - P.start, 0); i < n; i++) if (w50[i] < 0.05) { floorI = i; break; }
+    let exh = 0, cnt = 0, gap = 0, lc = 0, bqs = [];
+    for (let k = 0; k < sim.N; k++) {
+      cnt++; exh += sim.exhausted[k]; gap += sim.gapY[k]; bqs.push(sim.bq[k]);
+      for (let i = 0; i < n; i++) { const t = tot[i][k]; if (!isNaN(t)) lc += t; }
+    }
+    bqs.sort((a, b) => a - b);
+    return {
+      ages, W, T, S, inc, med, QS,
+      peakAge: ages[peakI], peakW: w50[peakI], flipAge: flipI >= 0 ? ages[flipI] : null, floorAge: floorI >= 0 ? ages[floorI] : null,
+      retW: P.retire - P.start >= 0 && P.retire - P.start < n ? w50[P.retire - P.start] : NaN,
+      exhaustRate: exh / cnt, gapYears: gap / cnt, bqMedian: bqs[Math.floor(bqs.length / 2)], bqMean: bqs.reduce((s, x) => s + x, 0) / bqs.length,
+      bqOver10: bqs.filter(x => x > 10).length / bqs.length, lifeCons: lc / cnt,
+      deathAge: mean(Float32Array.from(sim.dage)),
+    };
+  }
+
+  function run(P, N, seed, withRule) {
+    const M = solve(makeModel(P));
+    const sim = simulate(M, N || 3000, seed || 7);
+    const out = summarize(M, sim);
+    if (withRule) { const sr = simulate(M, N || 3000, seed || 7, { rule: withRule }); out.rule = summarize(M, sr); }
+    return out;
+  }
+
+  root.DWZ = { run, makeModel, solve, simulate, summarize, mulberry32 };
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+// Dashboard UI for the NT$ Die-with-Zero model. For education and research only; not investment advice.
+(function () {
+  "use strict";
+  const D = DWZ_DATA, A0 = D.ages[0];
+  const avg = (arr, lo, hi) => { let s = 0, c = 0; D.ages.forEach((a, i) => { if (a >= lo && a <= hi) { s += arr[i]; c++; } }); return s / c; };
+  const dispWork = avg(D.profile.disp_income, 30, 64), ratioNA = D.income_mean / dispWork;
+  const medWorkData = Math.round(avg(D.profile.medical, 25, 64) / 100) * 100;
+  const med65Data = Math.round(D.profile.medical[D.profile.medical.length - 1] / 100) * 100;
+
+  // ---------- parameters ----------
+  const DEF = {
+    incomeWork: Math.round(D.income_mean), incomeRet: Math.round(D.ret_income), flat: 0,
+    start: 25, retire: 65, w0: Math.round(0.3 * D.income_mean), sex: "total", shift: 0,
+    cmin: Math.round(D.cmin_q1),
+    medWork: medWorkData, med65: med65Data, medMult: 1, medK: 3, medSigma: 0.5,
+    gamma: 1.5, beta: 0.98, b: 30, memory: 0.3, hmid: 70, hfloor: 0.3,
+    muE: 2, sdE: 17, muB: 1, sdB: 5, corr: 0,
+    house: 0, houseAge: 75,
+    taxWork: 0, taxPension: 0, taxGain: 0, pensionInfl: 0,
+    ruleSave: 15, ruleWd: 4, ruleEq: 60,
+  };
+  const CTL = [
+    ["所得與年齡", [
+      ["incomeWork", "工作期平均年所得（元）", 200000, 3000000, 10000, "n", "含薪資、經營所得、移轉、自用住宅設算租金，不含財產所得；預設＝全國 30–64 歲每位成人等值"],
+      ["incomeRet", "退休後年收入（元）", 0, 2000000, 5000, "n", "預設＝65 歲以上全國平均（含年金、子女給付、設算租金）。只領勞保平均約 231,744（19,312×12）"],
+      ["flat", "工作期所得曲線", null, null, null, "sel:0=依全國年齡曲線,1=整段持平", ""],
+      ["start", "起始年齡", 25, 50, 1, "n", "資料與起始資產都從這一歲開始"],
+      ["retire", "退休年齡", 50, 75, 1, "n", "退休前領工作所得，之後領退休後年收入"],
+      ["w0", "起始資產（元）", 0, 10000000, 50000, "n", ""],
+      ["sex", "死亡率表", null, null, null, "sel:total=全體,male=男性,female=女性", "內政部 113 年簡易生命表，85 歲以上以 Gompertz 外推"],
+      ["shift", "多活幾年（壓力測試）", -5, 10, 1, "n", "把死亡風險整體下調，等於比預期多活"],
+    ]],
+    ["必要消費與醫療", [
+      ["cmin", "最低生活消費（元／年）", 100000, 600000, 5000, "n", "預設＝最低所得 20% 家庭的食衣住行通訊支出（每位成人等值）；現金不足時由安全網補到此水位"],
+      ["medWork", "工作期自付醫療（元／年）", 0, 300000, 1000, "n", "114 年調查：每位成人等值平均"],
+      ["med65", "65 歲以上自付醫療（元／年）", 0, 500000, 1000, "n", "65 歲以上存活者平均；之後依成長率逐年增加"],
+      ["medMult", "醫療倍率", 0.5, 4, 0.1, "x", "以上兩項同乘。國民醫療保健支出口徑較高，可試 2–3 倍"],
+      ["medK", "65 歲後醫療年增率（%）", 0, 8, 0.5, "n", "假設值，非官方"],
+      ["medSigma", "醫療單年波動（對數標準差）", 0, 1.2, 0.1, "x", "平均不變、只放大離散度"],
+    ]],
+    ["偏好（可由消費回推）", [
+      ["gamma", "風險趨避 γ", 0.5, 5, 0.1, "x", "越大越想把消費抹平"],
+      ["beta", "時間偏好 β", 0.9, 1.0, 0.005, "x", ""],
+      ["b", "遺產／留存動機 b", 0, 40, 1, "x", "預設 30 是由消費資料回推（ntd_calibrate.py，落在搜尋範圍上緣）；0＝死時剩零，越大越想留錢"],
+      ["memory", "記憶紅利", 0, 1, 0.05, "x", "年輕時花在體驗上的價值加成"],
+      ["hmid", "享受能力下滑中點（歲）", 60, 90, 1, "n", ""],
+    ]],
+    ["市場報酬（實質）", [
+      ["muE", "股票報酬 %", -2, 10, 0.5, "n", "預設 2% 是配適消費資料的值；核心模型基準為 5%"],
+      ["sdE", "股票波動 %", 5, 35, 1, "n", ""],
+      ["muB", "債券報酬 %", -2, 5, 0.25, "n", ""],
+      ["sdB", "債券波動 %", 0, 15, 0.5, "n", ""],
+      ["corr", "股債相關", -0.5, 0.9, 0.1, "x", ""],
+    ]],
+    ["房產", [
+      ["house", "可變現房產淨值（元）", 0, 20000000, 100000, "n", "在下一欄的年齡一次轉成現金（縮屋或以房養老）"],
+      ["houseAge", "變現年齡", 60, 90, 1, "n", ""],
+    ]],
+    ["稅與通膨", [
+      ["taxWork", "工作期稅負 %", 0, 30, 1, "n", "假設的有效稅率"],
+      ["taxPension", "退休後稅負 %", 0, 30, 1, "n", ""],
+      ["taxGain", "投資利得稅 %", 0, 30, 1, "n", "只對正報酬課，虧損不抵"],
+      ["pensionInfl", "退休收入被通膨侵蝕 %／年", 0, 4, 0.25, "n", "0＝完全隨物價調整；>0＝名目固定給付"],
+    ]],
+    ["對照組：傳統法則", [
+      ["ruleSave", "工作期儲蓄率 %", 0, 50, 1, "n", "其餘全花"],
+      ["ruleWd", "退休後提領率 %", 1, 10, 0.5, "n", "按退休時資產固定提領，加上退休收入"],
+      ["ruleEq", "股票比重 %", 0, 100, 10, "n", ""],
+    ]],
+  ];
+  let S = Object.assign({}, DEF);
+  const q = k => D.quintile[k];
+  const QK = Object.keys(D.quintile);
+  const quintilePreset = i => { const inc = Math.round(q(QK[i]).disp * ratioNA); return { incomeWork: inc, incomeRet: Math.round(inc * D.ret_income / D.income_mean), w0: Math.round(0.3 * inc) }; };
+  const PRESETS = [
+    ["全國平均（基準）", {}],
+    ["低所得 20%", quintilePreset(0)], ["中間 20%", quintilePreset(2)], ["高所得 20%", quintilePreset(4)],
+    ["只領勞保年金", { incomeRet: 231744 }], ["55 歲退休", { retire: 55 }], ["70 歲退休", { retire: 70 }],
+    ["很怕風險 γ=3", { gamma: 3 }], ["死時剩零 b=0", { b: 0 }], ["股票 4%（較樂觀）", { muE: 4 }], ["醫療 ×2.5", { medMult: 2.5 }],
+    ["低報酬 股0.5%", { muE: 0.5, muB: 0 }], ["多活 5 年", { shift: 5 }], ["名目年金 2%通膨", { pensionInfl: 2 }], ["加稅 10%", { taxWork: 10, taxPension: 5, taxGain: 15 }],
+  ];
+
+  // ---------- build engine params ----------
+  function buildP(s) {
+    const U = s.incomeWork, start = s.start, end = 100, n = end - start;
+    const qx = D.qx[s.sex], qfull = a => qx[a - A0];
+    const inc = [], qxs = [];
+    for (let i = 0; i < n; i++) {
+      const a = start + i; qxs.push(qfull(a));
+      inc.push(a < s.retire ? (s.flat ? 1 : D.profile.income_shape[Math.min(a, 64) - A0]) : s.incomeRet / U);
+    }
+    // medical level at 65 such that the survivor-weighted 65+ average equals med65*mult
+    let lx = 1, num = 0, den = 0; const k = s.medK / 100;
+    for (let a = 65; a < end; a++) { num += lx * Math.exp(k * (a - 65)); den += lx; lx *= 1 - qfull(a); }
+    const m0 = (s.med65 * s.medMult / U) / (num / den);
+    return {
+      start, end, retire: s.retire, medAge: 65, w0: s.w0 / U, inc, qx: qxs, shift: s.shift, cmin: s.cmin / U,
+      medWork: s.medWork * s.medMult / U, medScale: m0, medK: k, medSigma: s.medSigma,
+      gamma: s.gamma, beta: s.beta, A: 2, b: s.b, memory: s.memory, hmid: s.hmid, hscale: 8, hfloor: s.hfloor,
+      muE: s.muE / 100, sdE: s.sdE / 100, muB: s.muB / 100, sdB: s.sdB / 100, corr: s.corr,
+      houseH: s.house / U, houseAge: s.houseAge, taxWork: s.taxWork / 100, taxPension: s.taxPension / 100, taxGain: s.taxGain / 100, pensionInfl: s.pensionInfl / 100,
+      nW: 110, nC: 40, nS: 80, wmax: 60,
+    };
+  }
+
+  // ---------- helpers ----------
+  const $ = id => document.getElementById(id);
+  const fmt = x => Number.isFinite(x) ? Math.round(x).toLocaleString("en-US") : "—";
+  const wan = x => Number.isFinite(x) ? (x / 1e4).toLocaleString("en-US", { maximumFractionDigits: 0 }) : "—";
+  const pctf = x => (x * 100).toFixed(1) + "%";
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  function hexA(h, a) { h = h.replace("#", ""); const n = parseInt(h, 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; }
+
+  // ---------- chart ----------
+  function niceTicks(lo, hi, m) {
+    const span = hi - lo || 1, raw = span / m, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+    const st = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p, t = [];
+    for (let v = Math.ceil(lo / st) * st; v <= hi + 1e-9; v += st) t.push(Math.round(v / st) * st);
+    return t;
+  }
+  const charts = {};
+  function drawChart(id, cfg, hover) {
+    const cv = $(id); charts[id] = cfg;
+    const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = +cv.getAttribute("height");
+    cv.width = W * dpr; cv.height = H * dpr;
+    const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    const L = 58, R = 14, T = 14, B = 28, pw = W - L - R, ph = H - T - B;
+    let lo = Infinity, hi = -Infinity;
+    cfg.series.forEach(s => { (s.lo || s.y).forEach(v => { if (Number.isFinite(v)) lo = Math.min(lo, v); }); (s.hi || s.y).forEach(v => { if (Number.isFinite(v)) hi = Math.max(hi, v); }); });
+    (cfg.points || []).forEach(p => { lo = Math.min(lo, p.y); hi = Math.max(hi, p.y); });
+    if (cfg.zero) { lo = Math.min(lo, 0); }
+    if (cfg.ymin !== undefined) lo = cfg.ymin;
+    if (cfg.clipHi !== undefined) hi = Math.min(hi, cfg.clipHi);
+    const pad = (hi - lo) * 0.05 || 1; if (cfg.ymin === undefined) lo -= pad; hi += pad;
+    const x0 = cfg.x0, x1 = cfg.x1, X = v => L + (v - x0) / (x1 - x0) * pw, Y = v => T + ph - (Math.min(Math.max(v, lo), hi) - lo) / (hi - lo) * ph;
+    g.font = "11.5px sans-serif"; g.textBaseline = "middle";
+    (cfg.stages || []).forEach((st, i) => { g.fillStyle = hexA(css("--c4"), i % 2 ? 0.07 : 0.14); g.fillRect(X(st.a), T, X(st.b) - X(st.a), ph); g.fillStyle = css("--ink2"); g.textAlign = "center"; g.textBaseline = "top"; g.fillText(st.label, (X(st.a) + X(st.b)) / 2, T + 2); });
+    g.textBaseline = "middle";
+    niceTicks(lo, hi, 5).forEach(v => { const y = Y(v); g.strokeStyle = css("--grid"); g.lineWidth = 1; g.beginPath(); g.moveTo(L, y); g.lineTo(W - R, y); g.stroke(); g.fillStyle = css("--ink2"); g.textAlign = "right"; g.fillText(cfg.yfmt(v), L - 6, y); });
+    g.textAlign = "center"; g.textBaseline = "top";
+    for (let a = Math.ceil(x0 / 5) * 5; a <= x1; a += 5) { g.fillStyle = css("--ink2"); g.fillText(a, X(a), H - B + 8); }
+    if (cfg.zero) { g.strokeStyle = css("--ink2"); g.lineWidth = 1; g.beginPath(); g.moveTo(L, Y(0)); g.lineTo(W - R, Y(0)); g.stroke(); }
+    (cfg.vlines || []).forEach(v => { g.setLineDash([3, 3]); g.strokeStyle = css("--c4"); g.beginPath(); g.moveTo(X(v), T); g.lineTo(X(v), T + ph); g.stroke(); g.setLineDash([]); });
+    cfg.series.forEach(s => {
+      if (s.lo) { g.fillStyle = hexA(s.color, s.alpha || 0.15); g.beginPath(); s.x.forEach((a, i) => { const f = i ? g.lineTo : g.moveTo; f.call(g, X(a), Y(s.hi[i])); }); for (let i = s.x.length - 1; i >= 0; i--) g.lineTo(X(s.x[i]), Y(s.lo[i])); g.closePath(); g.fill(); }
+      else { g.strokeStyle = s.color; g.lineWidth = s.w || 2; g.setLineDash(s.dash || []); g.beginPath(); let st = false; s.x.forEach((a, i) => { if (!Number.isFinite(s.y[i])) { st = false; return; } if (!st) { g.moveTo(X(a), Y(s.y[i])); st = true; } else g.lineTo(X(a), Y(s.y[i])); }); g.stroke(); g.setLineDash([]); }
+    });
+    (cfg.points || []).forEach(p => { g.fillStyle = css("--ink"); g.strokeStyle = css("--panel"); g.lineWidth = 2; g.beginPath(); const x = X(p.x), y = Y(p.y); g.moveTo(x, y - 6); g.lineTo(x + 6, y); g.lineTo(x, y + 6); g.lineTo(x - 6, y); g.closePath(); g.stroke(); g.fill(); });
+    if (hover !== undefined && hover !== null) {
+      const x = X(cfg.series[0].x[hover]); g.strokeStyle = css("--ink2"); g.lineWidth = 1; g.beginPath(); g.moveTo(x, T); g.lineTo(x, T + ph); g.stroke();
+      cfg.series.filter(s => !s.lo && Number.isFinite(s.y[hover])).forEach(s => { g.fillStyle = s.color; g.strokeStyle = css("--panel"); g.lineWidth = 2; g.beginPath(); g.arc(x, Y(s.y[hover]), 4, 0, 6.3); g.stroke(); g.fill(); });
+    }
+    cfg._geom = { L, R, pw, x0, x1 };
+  }
+  function bindHover(id) {
+    const cv = $(id), tip = $("tip");
+    cv.addEventListener("mousemove", ev => {
+      const cfg = charts[id]; if (!cfg || !cfg._geom) return;
+      const r = cv.getBoundingClientRect(), gm = cfg._geom, a = gm.x0 + (ev.clientX - r.left - gm.L) / gm.pw * (gm.x1 - gm.x0);
+      const xs = cfg.series[0].x; let i = Math.round(a - xs[0]); if (i < 0 || i >= xs.length) { tip.style.display = "none"; return; }
+      drawChart(id, cfg, i);
+      const rows = cfg.series.filter(s => s.name).map(s => `<div><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${s.color};margin-right:6px"></span>${s.name}：<b>${s.lo ? cfg.yfmt(s.lo[i]) + " – " + cfg.yfmt(s.hi[i]) : cfg.yfmt(s.y[i])}</b></div>`).join("");
+      tip.innerHTML = `<div><b>${xs[i]} 歲</b></div>${rows}`; tip.style.display = "block";
+      tip.style.left = Math.min(ev.clientX + 14, window.innerWidth - 260) + "px"; tip.style.top = (ev.clientY + 14) + "px";
+    });
+    cv.addEventListener("mouseleave", () => { tip.style.display = "none"; if (charts[id]) drawChart(id, charts[id]); });
+  }
+
+  // ---------- run + render ----------
+  let last = null, snap = null, timer = null, runSeq = 0;
+  function convert(out, U) { // units of U -> NT$ arrays
+    const sc = b => b.map(r => r.map(v => v * U));
+    return { ages: out.ages, W: sc(out.W), T: sc(out.T), S: sc(out.S), inc: out.inc.map(v => v * U), med: out.med.map(v => v * U), out };
+  }
+  function schedule() { clearTimeout(timer); timer = setTimeout(run, 180); $("busy").style.display = "block"; }
+  function run() {
+    setTimeout(() => {
+      const P = buildP(S), U = S.incomeWork, t0 = performance.now();
+      const out = DWZ.run(P, 3000, 7, { saveRate: S.ruleSave / 100, wd: S.ruleWd / 100, equity: S.ruleEq / 100 });
+      last = { P, U, out, c: convert(out, U), rule: convert(out.rule, U), ms: performance.now() - t0 };
+      render(); $("busy").style.display = "none";
+    }, 5);
+  }
+  const idx = (c, a) => a - c.ages[0];
+  function render() {
+    const { P, U, out, c, rule } = last, ages = c.ages, a0 = ages[0];
+    const peakNT = out.peakW * U, retNT = out.retW * U;
+    const at = (arr, a) => arr[2][a - a0];
+    const kp = [
+      ["退休時資產（中位）", wan(retNT) + " 萬", `${P.retire} 歲，約為年所得 ${(out.retW).toFixed(1)} 倍`],
+      ["資產高峰（中位）", wan(peakNT) + " 萬", `${out.peakAge} 歲`],
+      ["65 歲每月消費（中位）", fmt(at(c.T, 65) / 12), "含自付醫療"],
+      ["80 歲每月消費（中位）", out.ages.includes(80) ? fmt(at(c.T, 80) / 12) : "—", `傳統法則 ${fmt(at(rule.T, 80) / 12)}`],
+      ["退休後資產見底機率", pctf(out.exhaustRate), `傳統法則 ${pctf(out.rule.exhaustRate)}`],
+      ["資產見底中位年齡", out.floorAge ? out.floorAge + " 歲" : "未見底", "中位數資產 < 0.05 倍年所得"],
+      ["遺產（中位）", wan(out.bqMedian * U) + " 萬", `傳統法則 ${wan(out.rule.bqMedian * U)} 萬`],
+      ["終身消費期望", wan(out.lifeCons * U) + " 萬", `傳統法則 ${wan(out.rule.lifeCons * U)} 萬`],
+    ];
+    $("kpis").innerHTML = kp.map(k => `<div class="kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="d">${k[2]}</div></div>`).join("");
+    const x = ages, c1 = css("--c1"), c2 = css("--c2"), c3 = css("--c3"), c4 = css("--c4");
+    const flip = out.flipAge, floorA = out.floorAge;
+    const st = [];
+    const s0 = P.start, endA = 99;
+    const b1 = flip && flip < P.retire ? flip : P.retire, b2 = floorA && floorA > P.retire ? floorA : endA;
+    st.push({ a: s0, b: b1, label: "累積期" });
+    if (b1 < P.retire) st.push({ a: b1, b: P.retire, label: "高原期" });
+    st.push({ a: P.retire, b: b2, label: "提領期" });
+    if (b2 < endA) st.push({ a: b2, b: endA, label: "尾段" });
+    const snapS = key => snap && snap.ages[0] === a0 ? [{ x: snap.ages, y: snap[key], color: c4, dash: [6, 4], w: 2, name: "對照（中位）" }] : [];
+    const band = (b, col) => [{ x, lo: b[0], hi: b[4], color: col, alpha: 0.12 }, { x, lo: b[1], hi: b[3], color: col, alpha: 0.25 }];
+    drawChart("c1", { x0: a0, x1: endA, yfmt: v => wan(v), zero: true, vlines: [P.retire], stages: st, ymin: 0,
+      series: [...band(c.W, c1), ...snapS("Wm"), { x, y: c.W[2], color: c1, w: 2.4, name: "資產中位數（萬）" }, { x, lo: c.W[1], hi: c.W[3], color: c1, name: "P25–P75（萬）" }, { x, lo: c.W[0], hi: c.W[4], color: c1, name: "P10–P90（萬）" }].filter(s => true) });
+    const mo = v => v / 12;
+    const pts = Object.entries(D.groups).map(([g, v]) => ({ x: v.age >= 65 ? 72 : v.age, y: v.cons / 12, name: g })).filter(p => p.x >= a0);
+    drawChart("c2", { x0: a0, x1: endA, yfmt: v => fmt(v), zero: true, vlines: [P.retire], points: pts, ymin: 0,
+      series: [...band(c.T.map(r => r.map(mo)), c1), ...snapS("Tm"),
+        { x, y: c.T[2].map(mo), color: c1, w: 2.4, name: "你的模型（中位）" },
+        { x, y: rule.T[2].map(mo), color: c2, w: 2, dash: [5, 3], name: "傳統法則（中位）" },
+        { x, y: c.inc.map(mo), color: c3, w: 1.6, dash: [2, 3], name: "稅後收入" },
+        { x, y: c.med.map(mo), color: c4, w: 1.2, name: "自付醫療" }] });
+    $("lg2").innerHTML = `<span><i style="background:${c1}"></i>模型消費中位數（帶：P25–P75／P10–P90）</span><span><i style="background:${c2}"></i>傳統法則</span><span><i style="background:${c3}"></i>稅後收入</span><span><i style="background:${c4}"></i>自付醫療／對照</span><span>◆ 主計總處同年齡層每位成人等值平均消費（65 歲以上為單一組，畫在 72 歲）</span>`;
+    drawChart("c3", { x0: a0, x1: endA, yfmt: v => wan(v), zero: true, vlines: [P.retire],
+      series: [...band(c.S, c1), ...snapS("Sm"), { x, y: c.S[2], color: c1, w: 2.4, name: "年投資中位數（萬）" }, { x, lo: c.S[1], hi: c.S[3], color: c1, name: "P25–P75（萬）" }] });
+    // stages
+    const mean = (arr, lo, hi) => { let s = 0, n = 0; for (let a = lo; a < hi; a++) { const v = arr[a - a0]; if (Number.isFinite(v)) { s += v; n++; } } return n ? s / n : NaN; };
+    const sdesc = (a, b, name, col) => `<div style="background:${hexA(col, 0.1)}"><b>${name}　${a}–${b} 歲</b>月消費均 ${fmt(mean(c.T[2], a, b) / 12)} 元<br>年投資均 ${wan(mean(c.S[2], a, b))} 萬／年<br>期末資產 ${wan(c.W[2][Math.min(b, endA) - a0])} 萬</div>`;
+    $("stages").innerHTML = st.map((s, i) => sdesc(s.a, s.b, s.label, [c1, c2, c3, c4][i % 4])).join("");
+    // table
+    const rows = []; for (let a = Math.ceil(a0 / 5) * 5; a <= 95; a += 5) {
+      const i = a - a0, grp = Object.entries(D.groups).find(([g, v]) => (a < 30 ? v.age === 27 : a < 35 ? v.age === 32 : a < 40 ? v.age === 37 : a < 45 ? v.age === 42 : a < 55 ? v.age === 49.5 : a < 65 ? v.age === 59.5 : v.age === 72));
+      rows.push(`<tr><td>${a}</td><td>${wan(c.W[2][i])}</td><td>${fmt(c.inc[i] / 12)}</td><td>${fmt(c.T[0][i] / 12)}</td><td><b>${fmt(c.T[2][i] / 12)}</b></td><td>${fmt(c.T[4][i] / 12)}</td><td>${wan(c.S[2][i])}</td><td>${wan(c.med[i])}</td><td>${fmt(rule.T[2][i] / 12)}</td><td>${grp ? fmt(grp[1].cons / 12) : "—"}</td></tr>`);
+    }
+    $("tbl").innerHTML = `<tr><th>年齡</th><th>資產中位（萬）</th><th>月收入（稅後）</th><th>月消費 P10</th><th>月消費 中位</th><th>月消費 P90</th><th>年投資中位（萬）</th><th>自付醫療（萬／年）</th><th>傳統法則月消費</th><th>主計總處同齡月消費</th></tr>` + rows.join("");
+    window._lastSnap = { ages: x, Wm: c.W[2], Tm: c.T[2].map(mo), Sm: c.S[2] };
+  }
+
+  // ---------- controls ----------
+  function buildControls() {
+    const root = $("controls"); root.innerHTML = "";
+    CTL.forEach(([title, items], gi) => {
+      const d = document.createElement("details"); if (gi < 3) d.open = true;
+      d.innerHTML = `<summary>${title}</summary>`;
+      items.forEach(([k, label, mn, mx, step, type, help]) => {
+        const w = document.createElement("div"); w.className = "ctl";
+        if (type.startsWith("sel:")) {
+          const opts = type.slice(4).split(",").map(o => o.split("="));
+          w.innerHTML = `<label>${label}</label><select data-k="${k}">${opts.map(o => `<option value="${o[0]}">${o[1]}</option>`).join("")}</select>` + (help ? `<p class="hint">${help}</p>` : "");
+        } else {
+          w.innerHTML = `<label><span>${label}</span></label><div class="row"><input type="range" min="${mn}" max="${mx}" step="${step}" data-k="${k}"><input type="number" min="${mn}" max="${mx}" step="${step}" data-k="${k}"></div>` + (help ? `<p class="hint">${help}</p>` : "");
+        }
+        d.appendChild(w);
+      });
+      root.appendChild(d);
+    });
+    root.querySelectorAll("[data-k]").forEach(el => el.addEventListener("input", () => {
+      const k = el.dataset.k; let v = el.tagName === "SELECT" ? (isNaN(+el.value) ? el.value : +el.value) : +el.value;
+      if (el.type === "number" && el.value === "") return;
+      S[k] = v; syncControls(); schedule();
+    }));
+    syncControls();
+  }
+  function syncControls() {
+    document.querySelectorAll("[data-k]").forEach(el => { const v = S[el.dataset.k]; if (document.activeElement !== el || el.type === "range") el.value = v; });
+  }
+  function buildPresets() {
+    $("presets").innerHTML = "";
+    PRESETS.forEach(([name, o]) => { const b = document.createElement("button"); b.textContent = name; b.onclick = () => { S = Object.assign({}, DEF, o); syncControls(); schedule(); }; $("presets").appendChild(b); });
+  }
+
+  // ---------- sweep ----------
+  const SWEEP = [
+    ["retire", "退休年齡", 55, 70], ["gamma", "風險趨避 γ", 1, 4], ["b", "遺產動機 b", 0, 40], ["beta", "時間偏好 β", 0.94, 1], ["memory", "記憶紅利", 0, 1],
+    ["incomeRet", "退休後年收入（元）", 150000, 600000], ["incomeWork", "工作期年所得（元）", 400000, 1600000], ["w0", "起始資產（元）", 0, 3000000],
+    ["muE", "股票報酬 %", 0, 6], ["sdE", "股票波動 %", 10, 30], ["medMult", "醫療倍率", 0.5, 3], ["shift", "多活幾年", -3, 8], ["taxWork", "工作期稅負 %", 0, 25], ["cmin", "最低生活消費（元）", 120000, 400000], ["house", "房產變現（元）", 0, 12000000],
+  ];
+  const METRICS = [
+    ["retW", "退休時資產（萬）", (o, U, P) => o.retW * U / 1e4, v => v.toFixed(0)],
+    ["peak", "資產高峰年齡", (o) => o.peakAge, v => v.toFixed(0)],
+    ["c65", "65 歲月消費（元）", (o, U) => o.T[2][65 - o.ages[0]] * U / 12, v => fmt(v)],
+    ["c80", "80 歲月消費（元）", (o, U) => o.T[2][80 - o.ages[0]] * U / 12, v => fmt(v)],
+    ["exh", "退休後資產見底機率", o => o.exhaustRate * 100, v => v.toFixed(1) + "%"],
+    ["floor", "資產見底中位年齡", o => o.floorAge || NaN, v => Number.isFinite(v) ? v.toFixed(0) : "未見底"],
+    ["bq", "遺產中位數（萬）", (o, U) => o.bqMedian * U / 1e4, v => v.toFixed(0)],
+    ["life", "終身消費期望（萬）", (o, U) => o.lifeCons * U / 1e4, v => v.toFixed(0)],
+    ["gap", "靠安全網補足的平均年數", o => o.gapYears, v => v.toFixed(1)],
+  ];
+  let swRes = null;
+  function buildSweepUI() {
+    $("swVar").innerHTML = SWEEP.map((s, i) => `<option value="${i}">${s[1]}</option>`).join("");
+    $("swMetric").innerHTML = METRICS.map((m, i) => `<option value="${i}">${m[1]}</option>`).join("");
+    const setr = () => { const s = SWEEP[+$("swVar").value]; $("swFrom").value = s[2]; $("swTo").value = s[3]; };
+    $("swVar").onchange = setr; setr();
+    $("swMetric").onchange = () => swRes && drawSweep();
+    $("btnSweep").onclick = runSweep;
+  }
+  function runSweep() {
+    const s = SWEEP[+$("swVar").value], from = +$("swFrom").value, to = +$("swTo").value, n = Math.max(3, Math.min(11, +$("swN").value || 7));
+    const vals = Array.from({ length: n }, (_, i) => from + (to - from) * i / (n - 1));
+    const res = []; $("btnSweep").disabled = true;
+    const step = i => {
+      if (i >= vals.length) { swRes = { key: s[0], label: s[1], vals, res }; $("btnSweep").disabled = false; $("swMsg").textContent = "完成"; drawSweep(); return; }
+      $("swMsg").textContent = `計算中 ${i + 1}/${vals.length}…`;
+      setTimeout(() => {
+        const S2 = Object.assign({}, S, { [s[0]]: ["retire", "shift", "house"].includes(s[0]) || vals[i] > 100 ? Math.round(vals[i]) : +vals[i].toFixed(3) });
+        const P = buildP(S2), out = DWZ.run(P, 1500, 7, null);
+        res.push({ v: S2[s[0]], o: out, U: S2.incomeWork }); step(i + 1);
+      }, 10);
+    };
+    step(0);
+  }
+  function drawSweep() {
+    const m = METRICS[+$("swMetric").value], x = swRes.res.map(r => r.v);
+    const y = swRes.res.map(r => m[2](r.o, r.U));
+    const cfgx = x.map((_, i) => i);
+    // chart over index; tick labels are drawn below the canvas through the table instead
+    const cv = $("c4"), dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = +cv.getAttribute("height");
+    cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    const L = 62, R = 20, T = 14, B = 34, pw = W - L - R, ph = H - T - B;
+    const fin = y.filter(Number.isFinite); let lo = Math.min(...fin), hi = Math.max(...fin); if (lo === hi) { lo -= 1; hi += 1; } const pad = (hi - lo) * .12; lo -= pad; hi += pad;
+    const X = i => L + (x.length === 1 ? pw / 2 : i / (x.length - 1) * pw), Y = v => T + ph - (v - lo) / (hi - lo) * ph;
+    g.font = "11.5px sans-serif"; g.textBaseline = "middle";
+    niceTicks(lo, hi, 4).forEach(v => { g.strokeStyle = css("--grid"); g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(W - R, Y(v)); g.stroke(); g.fillStyle = css("--ink2"); g.textAlign = "right"; g.fillText(m[3](v), L - 6, Y(v)); });
+    g.textAlign = "center"; g.textBaseline = "top"; x.forEach((v, i) => { g.fillStyle = css("--ink2"); g.fillText(Math.abs(v) >= 1000 ? fmt(v) : String(+(+v).toFixed(2)), X(i), H - B + 8); });
+    g.strokeStyle = css("--c1"); g.lineWidth = 2.4; g.beginPath(); let st = false; y.forEach((v, i) => { if (!Number.isFinite(v)) { st = false; return; } if (!st) { g.moveTo(X(i), Y(v)); st = true; } else g.lineTo(X(i), Y(v)); }); g.stroke();
+    y.forEach((v, i) => { if (!Number.isFinite(v)) return; g.fillStyle = css("--c1"); g.strokeStyle = css("--panel"); g.lineWidth = 2; g.beginPath(); g.arc(X(i), Y(v), 4.5, 0, 6.3); g.stroke(); g.fill(); g.fillStyle = css("--ink"); g.textAlign = "center"; g.textBaseline = "bottom"; g.fillText(m[3](v), X(i), Y(v) - 8); });
+    const head = `<tr><th>${swRes.label}</th>${METRICS.map(mm => `<th>${mm[1]}</th>`).join("")}</tr>`;
+    $("swTbl").innerHTML = head + swRes.res.map(r => `<tr><td>${Math.abs(r.v) >= 1000 ? fmt(r.v) : r.v}</td>${METRICS.map(mm => `<td>${mm[3](mm[2](r.o, r.U))}</td>`).join("")}</tr>`).join("");
+  }
+
+  // ---------- init ----------
+  $("about").innerHTML = `<p><b>資料：</b>主計總處 114 年家庭收支調查（附表 3 依戶長年齡、統計表 6 依所得五分位）、內政部 113 年簡易生命表。戶的數字以 人數<sup>0.5</sup> 換算成「每位成人等值」。</p>
+  <p><b>模型：</b>與 die_with_zero_model.py 相同的動態規劃（狀態＝財富，決策＝消費與股票比重），差別是所得依全國年齡曲線、必要消費與醫療用新台幣資料、輸出以新台幣顯示。為了在瀏覽器即時計算，格點與情境數較少（約 110×40×80），結果與 Python 版略有差異（見 REPRODUCE／報告第 3.24 節）。</p>
+  <p><b>限制：</b>家庭調查是橫斷面，戶長年齡只是個人年齡的代理；沒有財富資料，起始資產與報酬為假設；65 歲以上只有單一組；不含長照失能、配偶子女、借貸與所得波動；付不出來的醫療由安全網免費吸收。所有金額是實質（今天的新台幣）。教育與研究用途，非投資建議。</p>`;
+  buildControls(); buildPresets(); buildSweepUI(); ["c1", "c2", "c3"].forEach(bindHover);
+  $("btnSnap").onclick = () => { if (window._lastSnap) { snap = window._lastSnap; render(); } };
+  $("btnClear").onclick = () => { snap = null; render(); };
+  $("btnReset").onclick = () => { S = Object.assign({}, DEF); snap = null; syncControls(); schedule(); };
+  window.addEventListener("resize", () => { if (last) { render(); if (swRes) drawSweep(); } });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (last) { render(); if (swRes) drawSweep(); } });
+  window.DWZ_APP = { get S() { return S; }, set S(v) { S = v; }, buildP, run, get last() { return last; } };
+  run();
+})();
+
+</script>
+</body>
+</html>

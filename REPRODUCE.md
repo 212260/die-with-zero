@@ -71,6 +71,10 @@ python -X utf8 run_all.py --all --compare            # 全部重跑並與現行�
 | `multiseed.py` | 3.1,3.11 | `run_multiseed_exact_fixalpha.txt` | manual:輸出依腳本內 NS、EXACT 常數而異，需手動切換 |
 | `sens_global_seed.py` | 3.14,3.19 | `run_sens_global_seed101_fixalpha.txt` | manual:種子在腳本內 SEED 常數，需手動改 |
 | `tw_age_table.py` | 2.2 | `run_tw_age_table_output.txt` | manual:需要外部原始檔作為參數 |
+| `ntd_profile.py` | 新台幣版 | `data/tw_ntd_profile.csv`、`dashboard/data.js` | 見 `docs/ntd_dashboard.md` |
+| `ntd_calibrate.py` | 新台幣版 | `run_ntd_calibrate.txt`、`data/ntd_calibration.csv` | 約 5 分鐘（多進程）；前兩輪輸出為 `run_ntd_calibrate_round1/2.txt` |
+| `ntd_scenarios.py` | 新台幣版 | `run_ntd_scenarios.txt`、`data/ntd_scenarios.csv` | 約 5 分鐘（多進程） |
+| `build_dashboard.py` | 新台幣版 | `dashboard/dwz_dashboard.html` | 把儀表板打包成單檔 |
 
 ## 乾淨環境完整重跑結果（2026-12-02）
 
