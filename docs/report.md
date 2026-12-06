@@ -166,7 +166,7 @@ Multiple random seeds; a comparison of solve scenario counts of 120, 500, 1500 a
 
 ## 3 Results
 
-Unless stated otherwise, everything below is an exact solve, 22-year sample, equity shifted to 5%, annuity replacement rate 0.30, with simulation noise of about 0.3 percentage points (standard deviation across seeds). This noise reflects only the simulated paths and does not include the uncertainty of the historical sample itself. This chapter is organized by the book's rules: Sections 3.1-3.6 each test one or two rules, Sections 3.7-3.9 cover the medical and LTC risks the book does not discuss, and Sections 3.10-3.22 are supplements, robustness, numerical checks, illustrative extensions, data reinforcement and follow-up tests after the committee review.
+Unless stated otherwise, everything below is an exact solve, 22-year sample, equity shifted to 5%, annuity replacement rate 0.30, with simulation noise of about 0.3 percentage points (standard deviation across seeds). This noise reflects only the simulated paths and does not include the uncertainty of the historical sample itself. This chapter is organized by the book's rules: Sections 3.1-3.6 each test one or two rules, Sections 3.7-3.9 cover the medical and LTC risks the book does not discuss, and Sections 3.10-3.23 are supplements, robustness, numerical checks, illustrative extensions, data reinforcement and follow-up tests after the committee review.
 
 ### 3.1 Rules 3 and 4: die-with-zero vs the 4% rule, and the equity return level
 
@@ -725,6 +725,7 @@ When the cost goes from 0.331 to 0.413, annuitization falls from 17% to 14% and 
 | 2026-11-30 | Fair price of the LTC annuity: healthy-person mortality was used; changed to the actual survival of the cohort fully healthy at 65 (price factor 21.52 reduced to 20.20) | Annuitization shares in the LTC sections rise; the conclusion "annuitization falls as the disabled's mortality multiple rises" reverses (Section 3.9) |
 | 2026-11-30 | Bequest utility discounted one period too few (bq\_u) | Affects only diagnostic quantities read by early\_giving.py and check\_code\_issues.py; the policy is unchanged |
 | 2026-12-01 | Added configuration robustness and follow-up tests (Sections 3.20-3.22); C1 of the global sensitivity downgraded to internal consistency (Section 3.14) | The depletion-rate conclusion must be read together with the return level and the value of shortfall |
+| 2026-12-06 | Added the life-cycle path, nominal-pension and tax scenarios (Section 3.23); the core model gained pension\_infl, tax\_work, tax\_pension and tax\_gain (default 0; old results are unaffected); the plots use the average of 5 seeds with nS=500 because single-seed wealth levels were biased high | New scenario results only; earlier chapters unchanged |
 
 After writing Sections 3.1-3.18, I asked five committee members (a reality checker, a financial analyst, an investment researcher, a code reviewer and a software architect) to look for flaws in the system. They are AI agents, and their opinions are reasoning plus partial reading of the code, not review by human experts; below I list only the items I verified or reran myself.
 
@@ -870,6 +871,47 @@ The committee pointed out that in the original model, when cash on hand is below
 
 **Limitations.** kappa has no data to calibrate it; the penalty is proportional to the shortfall (linear), and there is no simulation of means testing (assets must be used up first to receive aid), family support, or caps on assistance; the 4% rule and the amortization rule were not re-optimized to a version that "knows the shortfall is costly" (they are only charged the same penalty in the comparison), so the DP's gap over them is biased high; tested only without annuitization and in a single sample setting; two simulation seeds.
 
+### 3.23 Life-cycle path, nominal pension and tax scenarios (plot\_lifecycle.py, plot\_nominal\_pension.py, plot\_tax\_scenarios.py, low\_noise\_rerun.py)
+
+This section answers three questions at once: what the die-with-zero path looks like at each stage of life (wealth, consumption, investment), how much it changes if the pension is not indexed to inflation, and how much it changes when taxes are added. Everything uses the baseline parameters and the die-with-zero policy (b=0), survivors only, in multiples of annual pre-tax working-life income. "Annual investment" means net saving, that is, after-tax income minus consumption (negative means drawing down wealth); it does not include market returns. The solver uses 500 return scenarios (default 120) and every result is the average over 5 seeds (per-age percentiles are computed per seed, then averaged). The single-seed version drawn earlier was biased high: median wealth at 65 was 7.16 in the seed first used, against 5.11 as a 5-seed average (seed standard deviation of the baseline is 0.97, nS=500), so no absolute level from a single seed should be quoted.
+
+![Life-cycle path](lifecycle_stages.png)
+
+| Age | 30 | 40 | 50 | 60 | 65 | 70 | 80 | 90 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Wealth (median) | 0.50 | 2.57 | 3.81 | 4.48 | 5.11 | 2.98 | 0.25 | 0.00 |
+| Consumption (median) | 0.79 | 0.94 | 1.07 | 1.09 | 1.02 | 0.88 | 0.51 | 0.40 |
+| Annual investment (median) | +0.21 | +0.06 | -0.07 | -0.09 | -0.62 | -0.48 | -0.11 | 0.00 |
+
+**Stages (medians).** Accumulation until about age 45: income exceeds consumption and the net flow into wealth is positive. Plateau from 45 to 65: consumption exceeds income (peak about 1.1 near age 56), and wealth still rises to its peak at 65 only through investment returns. Drawdown from 65 to about 86: wealth is spent down and net investment is most negative right after retirement (about -0.62), shrinking as wealth runs out. Tail after about 86: wealth is zero and consumption equals the pension (0.4). The tail is the price of b=0: the P90 curve lives longer, but the policy keeps no extra buffer for them.
+
+**Nominal pension.** The model gained a parameter pension\_infl (default 0, which leaves all earlier results unchanged). In the comparison case the pension is a fixed nominal amount eroded by 2% a year after 65 (real value 0.40 at 65, 0.30 at 80, 0.20 at 99), and the policy is re-solved.
+
+![Nominal pension comparison](nominal_pension.png)
+
+| Gap to baseline (5-seed paired, mean ± standard error) | Wealth at 65 | Consumption at 65 | Consumption at 80 | Consumption at 90 | Lifetime consumption |
+| --- | --- | --- | --- | --- | --- |
+| Nominal pension, inflation 2% | +0.59 ± 0.01 | -0.02 ± 0.01 | -0.02 ± 0.00 | -0.15 | -1.14 ± 0.02 |
+
+Knowing the pension will shrink, the policy saves about 11.5% more by 65, spends slightly less in the 65-80 window, and the wealth gets used up two to three years later (median wealth at 80 is 0.69 against 0.25). From the mid-80s consumption falls below the baseline (0.31 against 0.40 at 85) and from 90 it is 0.25 against 0.40; the 0.15 gap at 90 is deterministic because both are pinned by the consumption floor. Lifetime consumption is about 2.4% lower.
+
+**Taxes.** The model gained three parameters, all default 0: tax\_work (effective tax rate on working income), tax\_pension (on pension income) and tax\_gain (tax on the positive part of the portfolio return each year, losses not offset). The scenarios are: 10% on working income; and 10% on working income plus 10% on investment gains. The rates are illustrative assumptions, not Taiwan's tax schedule.
+
+![Tax scenarios](tax_scenarios.png)
+
+| Gap to baseline (5-seed paired, mean ± standard error) | Wealth at 65 | Consumption at 50 | Consumption at 65 | Consumption at 80 | Lifetime consumption |
+| --- | --- | --- | --- | --- | --- |
+| Working-income tax 10% | -0.89 ± 0.04 | -0.10 ± 0.00 | -0.09 ± 0.01 | -0.04 ± 0.00 | -4.15 ± 0.04 |
+| 10% + gains tax 10% | -2.21 ± 0.11 | -0.13 ± 0.00 | -0.21 ± 0.01 | -0.10 ± 0.02 | -6.35 ± 0.12 |
+
+Baseline lifetime consumption (median, undiscounted) is 48.3, so the working-income tax removes about 8.6% and adding the gains tax about 13%; wealth at 65 falls by about 17% and 43%. Consumption at 90 is unchanged because it is pinned by the pension and the consumption floor. The gains tax lowers wealth more than consumption: the policy accepts a lower peak and spends the remaining wealth over a shorter drawdown (wealth runs out around age 82 instead of 85).
+
+**Reading.** (1) The direction and rough size of all three effects are stable once noise is reduced; the paired standard errors are small because the scenarios share seeds. (2) The absolute levels (for example 5.11 at 65) carry a seed uncertainty of about plus or minus 1, so quote the gaps rather than the levels. (3) Tax and inflation do not change the stage structure (accumulation, plateau, drawdown, tail); they shift the ages and lower or reorder the amounts.
+
+**Limitations.** The tax rates and the 2% inflation are assumptions, with no Taiwan calibration (Taiwan's progressive schedule, exemptions, the securities transaction tax and dividend taxation are not modeled); the gains tax is applied to the whole portfolio return rather than to dividends and capital gains separately, and tax\_pension was left at 0 in these scenarios. Amounts remain in multiples of pre-tax income, so after-tax income is below 1.0 in the tax scenarios. In the nominal-pension case, when the real pension falls below the minimum living consumption (0.25, from about age 90) the model still lets consumption sit at 0.25 with the gap unfunded, so late-age consumption is optimistic. Only 5 seeds were used, and a paired standard error covers solver and simulation noise only, not the uncertainty of the assumed rates. Inflation is deterministic; there is no random inflation shock and no correlation between inflation and returns.
+
+&#91;embedded content: plot\_lifecycle.py, plot\_nominal\_pension.py, plot\_tax\_scenarios.py, low\_noise\_rerun.py; outputs run\_lifecycle\_stages.txt, run\_nominal\_pension.txt, run\_tax\_scenarios.txt, run\_low\_noise\_rerun.txt\]
+
 ## 4 Discussion
 
 In this model, the claims of *Die with Zero* hold only under some conditions. By the global sensitivity of 3.14, three tiers: the robust one is "die-with-zero beats the benchmark rule optimized under the same utility, under its own utility function" (the equivalent-annual-consumption gap is positive across 150 parameter draws, median about 5.2%; the earlier "welfare higher than the 4% rule" is internal consistency of the model); the conditional ones are "a high annuitization share" (63%) and "die-with-zero depletion rate above the 4% rule" (22%), depending mainly on gamma and the minimum living consumption; the ones that need more extreme parameters are "a net-worth peak at ages 45-60" (15%) and "early giving to children" (31%). These shares are results within the assumed ranges I set and are not real-world probabilities.
@@ -905,7 +947,7 @@ In this model, the claims of *Die with Zero* hold only under some conditions. By
 
 - **Official data system:** the calibration parameters include media-reported figures (retirement annuity, average salary), and the LTC disability data are mainly from search abstracts; mortality at 85 and above is extrapolated.
 - **Return samples:** 22 years is too short and on the high side, 54 years includes a reconstructed series and a bubble period; bonds count only the coupon; "equity 5%" locks only the arithmetic mean, and the geometric return in the 22-year sample is about 1.99% (Section 3.20). The cross-country JST samples (3.16) draw only 300 country-years and assume iid returns (the block bootstrap was done only for the 22- and 54-year samples in Section 3.20); with 4 different sampling seeds for the pooled 17-country sample, the die-with-zero depletion rate is 48%-52% and gamma=2 annuitization 51%-83% (Section 3.19).
-- **Model:** only one person is simulated, with no income volatility, no exchange rates (housing is only the one-off conversion demonstration of 3.17), no long-term-care insurance, no children or spouse, and no borrowing. Medical and care costs that cannot be paid are absorbed free by the safety net, and in the original model the shortfall does not enter the decision; after the shortfall is made costly in Section 3.22, the result that the die-with-zero depletion rate is above the 4% rule is highly sensitive to this assumption.
+- **Model:** only one person is simulated, with no income volatility, no exchange rates (housing is only the one-off conversion demonstration of 3.17), no long-term-care insurance, no children or spouse, and no borrowing; taxes are not in the main results (Section 3.23 gives illustrative scenarios with assumed rates), and the pension is assumed fully indexed to inflation except in the 3.23 comparison. Medical and care costs that cannot be paid are absorbed free by the safety net, and in the original model the shortfall does not enter the decision; after the shortfall is made costly in Section 3.22, the result that the die-with-zero depletion rate is above the 4% rule is highly sensitive to this assumption.
 - **Assumptions:** initial wealth, time preference, the enjoyment-capacity curve, memory dividend, gamma, the age distribution and dispersion of out-of-pocket medical cost, the age distribution of the disability rate, and the mortality hazard of the disabled.
 - **Uncalibrated parameters and numerical validation:** gamma, the free-time discount lam, the altruism weight and the disability parameters have no Taiwan data; the ranges in 3.14 are assumptions; the global sensitivity was rerun with 3 simulation seeds (the shares in which the conclusions hold are almost unchanged, with sampling points and ranges fixed), and the other experiments use a single seed; the branch models (labor supply, LTC, early giving, time buckets) did not each get a grid-convergence check; the consumption-ratio error in the Merton comparison exceeds 1% when young (3.13).
 - **Understanding of the book:** the body text and notes of the book were read in full; the fulfillment-score program mentioned in the appendix was not obtained and cannot be compared; the details of the author's "optimal net-worth peak" simulation are not public.
@@ -991,7 +1033,7 @@ There is also DGBAS "ROC Year 114 Household Income and Expenditure Survey Report
 
 ### Programs and rerunning
 
-Core model die\_with\_zero\_model.py, annuity die\_with\_zero\_annuity.py, LTC die\_with\_zero\_ltc.py; calibration calibrate\_real.py, calibrate\_medical.py, build\_long\_returns.py; main experiments multiseed.py, convergence.py, long\_sample.py, diag\_ushape.py, diag\_cmin.py, med\_rerun.py, med\_long.py, ltc\_rerun.py, ltc\_mort\_sens.py, book\_claims\_test.py. Added later: num\_validation.py, num\_validation\_D.py (3.13), sens\_global.py (3.14), gap\_metric.py (3.15), jst\_returns.py, ltc\_age\_check.py (3.16), housing\_test.py (3.17), ltc\_cost\_check.py (3.18); the core model gained two parameters, house\_h and house\_age (default 0; old results are unaffected). How to run: `python -X utf8 -I <file name>`. Added later still: geo\_block.py, merton\_diag.py (3.20), annuity\_stress.py (3.21), safety\_net.py (3.22), sens\_global\_ce.py (3.14); the one-step rerun, the chapter-to-script table and the package versions are in REPRODUCE.md.
+Core model die\_with\_zero\_model.py, annuity die\_with\_zero\_annuity.py, LTC die\_with\_zero\_ltc.py; calibration calibrate\_real.py, calibrate\_medical.py, build\_long\_returns.py; main experiments multiseed.py, convergence.py, long\_sample.py, diag\_ushape.py, diag\_cmin.py, med\_rerun.py, med\_long.py, ltc\_rerun.py, ltc\_mort\_sens.py, book\_claims\_test.py. Added later: num\_validation.py, num\_validation\_D.py (3.13), sens\_global.py (3.14), gap\_metric.py (3.15), jst\_returns.py, ltc\_age\_check.py (3.16), housing\_test.py (3.17), ltc\_cost\_check.py (3.18); the core model gained two parameters, house\_h and house\_age (default 0; old results are unaffected). How to run: `python -X utf8 -I <file name>`. Added later still: geo\_block.py, merton\_diag.py (3.20), annuity\_stress.py (3.21), safety\_net.py (3.22), sens\_global\_ce.py (3.14), plot\_lifecycle.py, plot\_nominal\_pension.py, plot\_tax\_scenarios.py, low\_noise\_rerun.py (3.23); the one-step rerun, the chapter-to-script table and the package versions are in REPRODUCE.md.
 
 ### List of assumptions
 
