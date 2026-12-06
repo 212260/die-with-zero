@@ -7,6 +7,7 @@
 | cbc_rates.csv | 十年期中央政府公債次級市場利率（年底，%） | 中央銀行利率統計 https://www.cbc.gov.tw/public/data/economic/statistics/key/interest-y.pdf （原資料來源：櫃買中心） |
 | twse_taiex_tr_monthly.csv | 發行量加權股價報酬指數（含股利再投資）月底值，2002-01 起 | 臺灣證券交易所 API `https://www.twse.com.tw/rwd/zh/TAIEX/MFI94U` |
 | tw_household_by_age_114.csv | 114 年（2025）家庭收支調查附表 3：平均每戶家庭收支按經濟戶長年齡組別分（戶數、每戶人數、所得、消費、醫療保健、儲蓄等）；65 歲以上僅一組；調查不含財富 | 行政院主計總處 https://www.stat.gov.tw/News_Content.aspx?n=3911&s=236589 （159-164.xls），由 tw_age_table.py 轉成 CSV |
+| tw_household_by_quintile_114.csv | 114 年（2025）家庭收支調查統計表 6：平均每戶家庭收支按可支配所得五等分位組別分（每戶人數、可支配所得平均數與中位數、消費支出 13 大類與細項、儲蓄）；分位依可支配所得而非消費；無消費中位數；套裝旅遊以外沒有獨立的國外旅遊項目；取得日 2026-12-06 | 行政院主計總處《114 年家庭收支調查報告》（115 年 10 月）統計表 6，每戶人數取自附表 27 之 2025 列 https://ws.dgbas.gov.tw/001/Upload/466/ebook/ebook_387031/pdf/full.pdf |
 
 ## 醫療自付支出（calibrate_medical.py 直接引用，未建檔）
 
