@@ -842,11 +842,31 @@ dwzEngineInit(typeof window !== "undefined" ? window : globalThis);
     }
     return w;
   }
+  // Optional helper: the user types their own retirement income items (annual NT$); the sum is written into incomeRet.
+  // No pension formulas here on purpose: the numbers come from the user's own statements (勞保局、勞退個人專戶試算等).
+  function retBreakdown() {
+    const d = document.createElement("details"); d.className = "fold"; d.id = "retBreak";
+    const items = [["rbLabor", "勞保老年年金（元／年）"], ["rbPension", "勞退（月領或年金化，元／年）"], ["rbOther", "其他固定收入（元／年）：租金、國民年金、公職年金等"]];
+    d.innerHTML = `<summary>用分項填寫退休收入（選填）</summary><p class="hint">自己填你查到的數字，會加總後填入上面的「退休後年收入」。這裡不幫你試算年金。</p>` +
+      items.map(([k, l]) => `<div class="ctl"><label for="${k}"><span>${l}</span></label><input id="${k}" type="number" inputmode="decimal" min="0" step="1000" placeholder="未填視為 0"></div>`).join("") +
+      `<p class="hint" id="rbMsg"></p>`;
+    const upd = () => {
+      const v = items.map(([k]) => d.querySelector("#" + k).value), any = v.some(x => x !== ""), sum = v.reduce((a, x) => a + (+x || 0), 0);
+      if (!any) { d.querySelector("#rbMsg").textContent = ""; return; }
+      S.incomeRet = Math.round(sum); syncControls(); schedule();
+      d.querySelector("#rbMsg").innerHTML = `合計 ${fmt(S.incomeRet)} 元／年（每月約 ${fmt(Math.round(S.incomeRet / 12))}）。注意：預設值 ${fmt(DEF.incomeRet)} 含子女給付與自住房設算租金，所以只填年金時會比預設低很多，這是正常的；若你有自住房，可到進階參數的「房產」處理。`;
+    };
+    items.forEach(([k]) => d.querySelector("#" + k).addEventListener("input", upd));
+    return d;
+  }
   function buildControls() {
     const root = $("controls"); root.innerHTML = "";
     const all = {}; CTL.forEach(([t, items]) => items.forEach(it => all[it[0]] = it));
     const basic = document.createElement("div"); basic.innerHTML = `<h3 style="margin:4px 0;font-size:14px">我的基本條件</h3>`;
-    BASIC.forEach(k => basic.appendChild(ctlEl(...all[k])));
+    BASIC.forEach(k => {
+      const el = ctlEl(...all[k]); basic.appendChild(el);
+      if (k === "incomeRet") basic.appendChild(retBreakdown());
+    });
     root.appendChild(basic);
     const adv = document.createElement("details"); adv.id = "adv"; adv.innerHTML = `<summary>進階參數（研究者模式）</summary><p class="hint">遺產動機 b 請用上方結論區的切換鈕；這裡也能微調。</p>`;
     CTL.forEach(([title, items]) => {
@@ -859,6 +879,7 @@ dwzEngineInit(typeof window !== "undefined" ? window : globalThis);
     root.querySelectorAll("[data-k]").forEach(el => el.addEventListener("input", () => {
       const k = el.dataset.k; let v = el.tagName === "SELECT" ? (isNaN(+el.value) ? el.value : +el.value) : +el.value;
       if (el.type === "number" && el.value === "") return;
+      if (k === "incomeRet") clearRB();
       S[k] = v; syncControls(); schedule();
     }));
     syncControls();
@@ -867,7 +888,8 @@ dwzEngineInit(typeof window !== "undefined" ? window : globalThis);
     document.querySelectorAll("[data-k]").forEach(el => { const v = S[el.dataset.k]; if (document.activeElement !== el || el.type === "range") el.value = v; });
   }
   const MAIN_PRESETS = ["全國平均（基準）", "只領勞保年金", "55 歲退休", "醫療 ×2.5"];
-  function applyPreset(o) { S = Object.assign({}, DEF, o); syncControls(); schedule(); }
+  function clearRB() { document.querySelectorAll("#retBreak input").forEach(e => e.value = ""); const m = $("rbMsg"); if (m) m.textContent = ""; }
+  function applyPreset(o) { S = Object.assign({}, DEF, o); clearRB(); syncControls(); schedule(); }
   function buildPresets() {
     const box = $("presets"); box.innerHTML = "";
     PRESETS.filter(([n]) => MAIN_PRESETS.includes(n)).forEach(([name, o]) => { const b = document.createElement("button"); b.textContent = name; b.onclick = () => applyPreset(o); box.appendChild(b); });
@@ -1014,7 +1036,7 @@ dwzEngineInit(typeof window !== "undefined" ? window : globalThis);
   buildControls(); buildPresets(); buildSweepUI(); ["c1", "c2", "c3"].forEach(bindHover);
   $("btnSnap").onclick = () => { if (window._lastSnap) { snap = window._lastSnap; render(); } };
   $("btnClear").onclick = () => { snap = null; render(); };
-  $("btnReset").onclick = () => { S = Object.assign({}, DEF); snap = null; syncControls(); schedule(); };
+  $("btnReset").onclick = () => { S = Object.assign({}, DEF); snap = null; clearRB(); syncControls(); schedule(); };
   const redraw = (() => { let q = 0; return () => { if (q) return; q = requestAnimationFrame(() => { q = 0; if (last) { render(); if (swRes) drawSweep(); } }); }; })();
   if (window.ResizeObserver) { const ro = new ResizeObserver(redraw); ["c1", "c2", "c3", "c4"].forEach(id => ro.observe($(id))); } else window.addEventListener("resize", redraw);
   document.querySelectorAll("details.fold").forEach(d => d.addEventListener("toggle", redraw));
