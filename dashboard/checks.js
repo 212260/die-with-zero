@@ -59,6 +59,14 @@ function dwzChecks() {
     const dJ = js.on.retW / js.off.retW - 1, dP = avg("retW", "on") / avg("retW", "off") - 1;
     rec("長照 golden：" + c.name, "長照對退休資產的相對影響（含/不含）", Math.abs(dJ - dP) <= 0.06, `JS ${pc(dJ)}｜Python ${pc(dP)}`);
   });
+  // ---- 5. numerical convergence: refining the grids must not move the answer (audit: docs/ntd_dashboard.md) ----
+  const conv = [["基準", {}], ["高資產（所得 60 萬、期初 100 萬、股票 5%）", { incomeWork: 600000, w0: 1000000, muE: 5 }], ["b=0", { b: 0 }], ["含長照", { ltc: 1 }]];
+  conv.forEach(([nm, over]) => {
+    const S = Object.assign({}, DEF, over), U = S.incomeWork, run = ex => { const P = buildP(S); Object.assign(P, ex); const o = DWZ.run(P, 4000, 7, null); return { o, a0: o.ages[0] }; };
+    const A = run({}), B = run({ nW: 400, nC: 160, wmax: 480 }), g = (r, a) => r.o.T[2][a - r.a0] * U / 12, w = (r, a) => r.o.W[2][a - r.a0] * U / 1e4;
+    [45, 65, 85].forEach(a => { const d = g(A, a) / g(B, a) - 1; rec("數值收斂：" + nm, a + " 歲月消費（格點加密一倍）", Math.abs(d) <= 0.03, `${g(A, a).toFixed(0)} → ${g(B, a).toFixed(0)}｜${pc(d)}`); });
+    if (S.b > 0) [65, 85].forEach(a => { const d = w(A, a) / w(B, a) - 1; rec("數值收斂：" + nm, a + " 歲資產（格點加密一倍）", Math.abs(d) <= 0.03, `${w(A, a).toFixed(0)} → ${w(B, a).toFixed(0)}｜${pc(d)}`); });
+  });
   return R;
 }
 if (typeof module !== "undefined") module.exports = { dwzChecks };
