@@ -191,7 +191,7 @@
 改完要等約 1 秒重算；若畫面還在「計算中…」請稍候。重新整理頁面會依網址 hash 還原設定。
 
 **Q7. 可以直接開檔案，還是要放伺服器？**
-單檔設計成直接開即可。Worker 平行模式只在 `http://localhost` 測過，直接用 `file://` 開啟尚未實測；程式設計上在 Worker 無法使用時會改在主執行緒計算（較慢、結果相同），但這個退路沒有在 `file://` 下驗證過。若遇到計算卡住，請改用本機伺服器（例如在 `dashboard` 資料夾執行 `python -m http.server`）。
+單檔設計成直接開即可。Worker 平行模式在 `http://localhost` 測過；直接用 `file://` 開啟的真實環境仍未實測（內建瀏覽器會把本機檔案轉成 `data:` 頁面，不等於 `file://`）。Worker 無法使用時會改在主執行緒計算，這個退路已用「強制 Worker 建立失敗」模擬驗證：結果與 Worker 版逐位相同，只是較慢（基準情境含壓力測試約 3.7 秒，期間畫面會卡住）。若遇到計算卡住，請改用本機伺服器（例如在 `dashboard` 資料夾執行 `python -m http.server`）。
 
 **Q8. 想自己驗證數字？**
 見 `docs/ntd_dashboard.md`（方法、校準、收斂審計、各項限制）、`dashboard/test.html`（回歸檢查）與 `README`／`REPRODUCE` 的重現步驟。
