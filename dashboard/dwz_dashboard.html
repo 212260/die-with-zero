@@ -57,6 +57,7 @@ select.more{border:1px solid var(--line);border-radius:999px;background:var(--pa
 .tip{position:fixed;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.15);display:none;z-index:9;white-space:nowrap}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--ink2);margin:4px 0}
 .legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px;border-radius:2px}
+@media print{body.printplan>*:not(main){display:none}body.printplan .card:not(#planCard),body.printplan details,body.printplan header,body.printplan .foot{display:none!important}}
 table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
 th,td{padding:4px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}
 th{color:var(--ink2);font-weight:600;background:var(--panel);position:sticky;top:0}
@@ -110,6 +111,7 @@ dialog#manualDlg::backdrop{background:rgba(0,0,0,.45)}
   <div class="card"><h2>1. 每月消費（含自付醫療，單位：元／月）</h2><p class="sub"><b>怎麼看：</b>深色線是中間那一組每月能花多少；它不是你該花的金額，而是這組假設下的模擬結果。菱形＝主計總處 114 年同年齡層「每位成人等值」全國平均；你的所得若不同，請看所得五分位情境。灰色虛線＝安全網下限（最低生活消費＋醫療）；中位數貼在這條線上，代表自有資產已用完、由安全網補足，不是預測的消費水準。</p><div class="legend" id="lg2"></div><canvas id="c2" class="chart" role="img" aria-label="每月消費路徑圖"></canvas></div>
   <div class="card"><h2>2. 資產（期初，單位：萬元）</h2><p class="sub"><b>怎麼看：</b>深色線是「中間那一組」的資產，淺色帶是大多數情況的範圍；帶越寬，結果越不確定。深色線＝中位數；淺色帶＝P25–P75、P10–P90（僅存活者，長壽風險因此被低估）。背景色塊為人生階段。</p><canvas id="c1" class="chart" role="img" aria-label="資產路徑圖"></canvas></div>
   <div class="card"><h2>人生階段（以中位數判定）</h2><div class="stage" id="stages"></div></div>
+  <div class="card" id="planCard"><h2>你的行動計劃表（逐年檢查點）</h2><p class="sub"><b>怎麼用：</b>每年對照一次。「偏保守」＝這組假設下較差的四分之一情境（P25）還能做到的程度，建議以它規劃；「中位」＝中間情境。實際資產若低於「警戒線」（P10，約每十次有一次比它差），就該重新檢視：多存、晚退休或降低花費。這是模擬結果，不是保證，也不是建議你該花多少。</p><div class="scroll"><table id="planTbl"></table></div><p class="sub" id="planNote"></p><div class="row" style="gap:8px;margin-top:6px"><button id="btnPlanCsv" type="button">下載 CSV</button><button id="btnPlanPrint" type="button">列印計劃表</button></div></div>
   <details class="fold" id="stressD"><summary>進階：退休初期遇到壞報酬會怎樣（壓力測試）</summary><div id="stressOut" style="margin-top:6px"></div></details>
   <details class="fold"><summary>年投資＝收入 − 消費（圖）</summary><p class="sub">單位：萬元／年，負值＝動用資產。</p><canvas id="c3" class="chart sm" role="img" aria-label="年投資路徑圖"></canvas></details>
   <details class="fold"><summary>分年齡明細（新台幣表）</summary><div class="scroll"><table id="tbl"></table></div></details>
@@ -165,6 +167,9 @@ dialog#manualDlg::backdrop{background:rgba(0,0,0,.45)}
 <h4 id="mn5">4.4 其他區塊</h4>
 <ul><li><b>人生階段</b>：以中位數判定各階段的平均月消費、年投資、期末資產。</li><li><b>分年齡明細</b>（收合）：每 5 歲的表格，含月消費 P10／中位／P90、自付醫療、傳統法則、主計總處同齡值。</li><li><b>更多指標</b>（收合）：更多 KPI。</li></ul>
 <hr>
+<h4 id="mn5">行動計劃表</h4>
+<p>圖表下方的「你的行動計劃表」把結果整理成逐年檢查點：每個年齡列出每月可花、每月投資（負數＝當年動用資產）、資產檢查點與警戒線。</p>
+<ul><li><b>偏保守（P25）</b>：較差的四分之一情境的水準，建議以它規劃；<b>中位</b>是中間情境。</li><li><b>警戒線（P10）</b>：實際資產若低於它，表示你的狀況比約九成的模擬人生還差，建議重新檢視（多存、晚退休、降低花費）。</li><li>可按「下載 CSV」存成試算表，或按「列印計劃表」只列印這張表。</li><li>這是模擬結果，不是保證，也不是建議你該花多少；改了上方任何設定，表格會隨之重算。</li></ul>
 <h3 id="mn5">5. 比較與分享</h3>
 <div class="scroll"><table><tr><th>功能</th><th>做法</th></tr><tr><td>存為對照</td><td>按左下「存為對照」，目前結果會以<b>灰色虛線</b>留在圖上；改參數就能對比。「清除對照」移除。起點年齡不同時不顯示對照</td></tr><tr><td>全部重設</td><td>回到全國平均基準，同時清除對照與分項欄</td></tr><tr><td>複製連結</td><td>結論區的「複製連結」把目前設定編進網址（只編入與基準不同的項目）；對方開啟就會看到同一組設定</td></tr><tr><td>下載 CSV</td><td>逐年的資產、消費、收入、投資（實質新台幣，存活者分位數），檔頭註明設定</td></tr></table></div>
 <hr>
@@ -967,6 +972,42 @@ dwzEngineInit(typeof window !== "undefined" ? window : globalThis);
       `<div class="scroll"><table><tr><th>指標</th><th>原本</th><th>壞報酬情境</th><th>變化</th></tr>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td><b>${r[2]}</b></td><td>${d(r)}</td></tr>`).join("")}</table></div>` +
       `<p class="note">用同一組隨機數比較，所以差距主要來自這段壞報酬。主要模型假設每年報酬彼此獨立；這個測試只是用強制的順序補看「退休初期運氣差」的影響。</p>`;
   }
+  // ---------- action plan table (P25 = conservative, with median) ----------
+  let planRows = [];
+  function renderPlan(st) {
+    const { P, out, c } = last, a0 = c.ages[0], endA = 99, tb = $("planTbl");
+    const flipA = out.flipAge, floorA = out.floorAge;
+    const set = new Set([a0, P.retire, 65, 80, 90]);
+    for (let a = Math.ceil(a0 / 5) * 5; a <= 95; a += 5) set.add(a);
+    if (flipA) set.add(flipA);
+    if (floorA) set.add(floorA);
+    const ages = [...set].filter(a => a >= a0 && a <= 95 && a - a0 < c.ages.length).sort((x, y) => x - y);
+    const stageOf = a => { const s = st.find(s => a >= s.a && a < s.b); return s ? s.label : "—"; };
+    const mo = v => fmt(v / 12), sg = v => (v < 0 ? "−" : "") + fmt(Math.abs(v) / 12);
+    planRows = [["年齡", "階段", "每月可花・偏保守(P25)", "每月可花・中位", "每月投資・偏保守(P25)", "每月投資・中位", "資產檢查點・偏保守(P25，萬)", "資產檢查點・中位(萬)", "警戒線 P10(萬)", "本年重點"]];
+    const rowsHtml = ages.map(a => {
+      const i = a - a0, few = out.alive[i] < 50, nets = c.W[2][i] < 0.05 * last.U && a >= P.retire;
+      const notes = [];
+      if (a === a0) notes.push("起點（今天）");
+      if (a === P.retire) notes.push("退休：開始提領");
+      if (flipA && a === flipA) notes.push("開始動用資產");
+      if (floorA && a === floorA) notes.push("自有資產近用完，靠安全網補足");
+      if (a === 65) notes.push("65 歲檢視：長照／醫療風險升高");
+      if (nets && !(floorA && a === floorA)) notes.push("安全網補足中");
+      if (few) notes.push("存活樣本少，僅供參考");
+      const row = [a, stageOf(a), few ? "—" : mo(c.T[1][i]), few ? "—" : mo(c.T[2][i]), few ? "—" : sg(c.S[1][i]), few ? "—" : sg(c.S[2][i]), few ? "—" : wan(c.W[1][i]), few ? "—" : wan(c.W[2][i]), few ? "—" : wan(c.W[0][i]), notes.join("；")];
+      planRows.push(row);
+      return `<tr${a === P.retire ? ' style="font-weight:600"' : ""}>${row.map((v, j) => `<td${j === 9 ? ' style="white-space:normal;min-width:11em"' : ""}>${v}</td>`).join("")}</tr>`;
+    });
+    tb.innerHTML = "<tr>" + planRows[0].map(h => `<th>${h}</th>`).join("") + "</tr>" + rowsHtml.join("");
+    $("planNote").textContent = "每月投資為負（−）＝當年平均每月動用資產；階段以中位數判定。表中「偏保守」不是保證下限，只是較差四分之一情境的水準；P10 以後的情境仍可能發生。";
+  }
+  function planCsv() {
+    const esc = v => '"' + String(v).replace(/"/g, '""') + '"';
+    const body = planRows.map(r => r.map(esc).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob(["\ufeff" + body], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a"); a.href = url; a.download = "行動計劃表.csv"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
   function render() {
     const { P, U, out, c, rule } = last, ages = c.ages, a0 = ages[0];
     renderKpis();
@@ -1003,6 +1044,7 @@ dwzEngineInit(typeof window !== "undefined" ? window : globalThis);
     };
     $("stages").innerHTML = st.map((s, i) => sdesc(s.a, s.b, s.label, [c1, c2, c3, c4][i % 4])).join("");
     renderStress();
+    renderPlan(st);
     // table
     const rows = []; for (let a = Math.ceil(a0 / 5) * 5; a <= 95; a += 5) {
       const i = a - a0, grp = Object.entries(D.groups).find(([g, v]) => (a < 30 ? v.age === 27 : a < 35 ? v.age === 32 : a < 40 ? v.age === 37 : a < 45 ? v.age === 42 : a < 55 ? v.age === 49.5 : a < 65 ? v.age === 59.5 : v.age === 72));
@@ -1233,6 +1275,7 @@ dwzEngineInit(typeof window !== "undefined" ? window : globalThis);
       if (anchor) { const t = document.getElementById(anchor); if (t) t.scrollIntoView(); } else body.scrollTop = 0;
     };
     const close = () => { if (dlg.close) dlg.close(); else dlg.removeAttribute("open"); };
+    $("btnPlanCsv").onclick = planCsv; $("btnPlanPrint").onclick = () => { document.body.classList.add("printplan"); window.print(); setTimeout(() => document.body.classList.remove("printplan"), 500); };
     $("btnManual").onclick = () => open(); $("btnManual2").onclick = () => open(); $("manualClose").onclick = close;
     dlg.querySelectorAll(".mnav a").forEach(a => a.addEventListener("click", e => { e.preventDefault(); const t = document.getElementById(a.dataset.mn); if (t) t.scrollIntoView(); }));
     dlg.addEventListener("click", e => { if (e.target === dlg) close(); });

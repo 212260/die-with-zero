@@ -199,6 +199,42 @@
       `<div class="scroll"><table><tr><th>指標</th><th>原本</th><th>壞報酬情境</th><th>變化</th></tr>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td><b>${r[2]}</b></td><td>${d(r)}</td></tr>`).join("")}</table></div>` +
       `<p class="note">用同一組隨機數比較，所以差距主要來自這段壞報酬。主要模型假設每年報酬彼此獨立；這個測試只是用強制的順序補看「退休初期運氣差」的影響。</p>`;
   }
+  // ---------- action plan table (P25 = conservative, with median) ----------
+  let planRows = [];
+  function renderPlan(st) {
+    const { P, out, c } = last, a0 = c.ages[0], endA = 99, tb = $("planTbl");
+    const flipA = out.flipAge, floorA = out.floorAge;
+    const set = new Set([a0, P.retire, 65, 80, 90]);
+    for (let a = Math.ceil(a0 / 5) * 5; a <= 95; a += 5) set.add(a);
+    if (flipA) set.add(flipA);
+    if (floorA) set.add(floorA);
+    const ages = [...set].filter(a => a >= a0 && a <= 95 && a - a0 < c.ages.length).sort((x, y) => x - y);
+    const stageOf = a => { const s = st.find(s => a >= s.a && a < s.b); return s ? s.label : "—"; };
+    const mo = v => fmt(v / 12), sg = v => (v < 0 ? "−" : "") + fmt(Math.abs(v) / 12);
+    planRows = [["年齡", "階段", "每月可花・偏保守(P25)", "每月可花・中位", "每月投資・偏保守(P25)", "每月投資・中位", "資產檢查點・偏保守(P25，萬)", "資產檢查點・中位(萬)", "警戒線 P10(萬)", "本年重點"]];
+    const rowsHtml = ages.map(a => {
+      const i = a - a0, few = out.alive[i] < 50, nets = c.W[2][i] < 0.05 * last.U && a >= P.retire;
+      const notes = [];
+      if (a === a0) notes.push("起點（今天）");
+      if (a === P.retire) notes.push("退休：開始提領");
+      if (flipA && a === flipA) notes.push("開始動用資產");
+      if (floorA && a === floorA) notes.push("自有資產近用完，靠安全網補足");
+      if (a === 65) notes.push("65 歲檢視：長照／醫療風險升高");
+      if (nets && !(floorA && a === floorA)) notes.push("安全網補足中");
+      if (few) notes.push("存活樣本少，僅供參考");
+      const row = [a, stageOf(a), few ? "—" : mo(c.T[1][i]), few ? "—" : mo(c.T[2][i]), few ? "—" : sg(c.S[1][i]), few ? "—" : sg(c.S[2][i]), few ? "—" : wan(c.W[1][i]), few ? "—" : wan(c.W[2][i]), few ? "—" : wan(c.W[0][i]), notes.join("；")];
+      planRows.push(row);
+      return `<tr${a === P.retire ? ' style="font-weight:600"' : ""}>${row.map((v, j) => `<td${j === 9 ? ' style="white-space:normal;min-width:11em"' : ""}>${v}</td>`).join("")}</tr>`;
+    });
+    tb.innerHTML = "<tr>" + planRows[0].map(h => `<th>${h}</th>`).join("") + "</tr>" + rowsHtml.join("");
+    $("planNote").textContent = "每月投資為負（−）＝當年平均每月動用資產；階段以中位數判定。表中「偏保守」不是保證下限，只是較差四分之一情境的水準；P10 以後的情境仍可能發生。";
+  }
+  function planCsv() {
+    const esc = v => '"' + String(v).replace(/"/g, '""') + '"';
+    const body = planRows.map(r => r.map(esc).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob(["\ufeff" + body], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a"); a.href = url; a.download = "行動計劃表.csv"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
   function render() {
     const { P, U, out, c, rule } = last, ages = c.ages, a0 = ages[0];
     renderKpis();
@@ -235,6 +271,7 @@
     };
     $("stages").innerHTML = st.map((s, i) => sdesc(s.a, s.b, s.label, [c1, c2, c3, c4][i % 4])).join("");
     renderStress();
+    renderPlan(st);
     // table
     const rows = []; for (let a = Math.ceil(a0 / 5) * 5; a <= 95; a += 5) {
       const i = a - a0, grp = Object.entries(D.groups).find(([g, v]) => (a < 30 ? v.age === 27 : a < 35 ? v.age === 32 : a < 40 ? v.age === 37 : a < 45 ? v.age === 42 : a < 55 ? v.age === 49.5 : a < 65 ? v.age === 59.5 : v.age === 72));
@@ -465,6 +502,7 @@
       if (anchor) { const t = document.getElementById(anchor); if (t) t.scrollIntoView(); } else body.scrollTop = 0;
     };
     const close = () => { if (dlg.close) dlg.close(); else dlg.removeAttribute("open"); };
+    $("btnPlanCsv").onclick = planCsv; $("btnPlanPrint").onclick = () => { document.body.classList.add("printplan"); window.print(); setTimeout(() => document.body.classList.remove("printplan"), 500); };
     $("btnManual").onclick = () => open(); $("btnManual2").onclick = () => open(); $("manualClose").onclick = close;
     dlg.querySelectorAll(".mnav a").forEach(a => a.addEventListener("click", e => { e.preventDefault(); const t = document.getElementById(a.dataset.mn); if (t) t.scrollIntoView(); }));
     dlg.addEventListener("click", e => { if (e.target === dlg) close(); });

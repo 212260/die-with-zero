@@ -57,6 +57,7 @@ select.more{border:1px solid var(--line);border-radius:999px;background:var(--pa
 .tip{position:fixed;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.15);display:none;z-index:9;white-space:nowrap}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--ink2);margin:4px 0}
 .legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px;border-radius:2px}
+@media print{body.printplan>*:not(main){display:none}body.printplan .card:not(#planCard),body.printplan details,body.printplan header,body.printplan .foot{display:none!important}}
 table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
 th,td{padding:4px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}
 th{color:var(--ink2);font-weight:600;background:var(--panel);position:sticky;top:0}
@@ -110,6 +111,7 @@ dialog#manualDlg::backdrop{background:rgba(0,0,0,.45)}
   <div class="card"><h2>1. 每月消費（含自付醫療，單位：元／月）</h2><p class="sub"><b>怎麼看：</b>深色線是中間那一組每月能花多少；它不是你該花的金額，而是這組假設下的模擬結果。菱形＝主計總處 114 年同年齡層「每位成人等值」全國平均；你的所得若不同，請看所得五分位情境。灰色虛線＝安全網下限（最低生活消費＋醫療）；中位數貼在這條線上，代表自有資產已用完、由安全網補足，不是預測的消費水準。</p><div class="legend" id="lg2"></div><canvas id="c2" class="chart" role="img" aria-label="每月消費路徑圖"></canvas></div>
   <div class="card"><h2>2. 資產（期初，單位：萬元）</h2><p class="sub"><b>怎麼看：</b>深色線是「中間那一組」的資產，淺色帶是大多數情況的範圍；帶越寬，結果越不確定。深色線＝中位數；淺色帶＝P25–P75、P10–P90（僅存活者，長壽風險因此被低估）。背景色塊為人生階段。</p><canvas id="c1" class="chart" role="img" aria-label="資產路徑圖"></canvas></div>
   <div class="card"><h2>人生階段（以中位數判定）</h2><div class="stage" id="stages"></div></div>
+  <div class="card" id="planCard"><h2>你的行動計劃表（逐年檢查點）</h2><p class="sub"><b>怎麼用：</b>每年對照一次。「偏保守」＝這組假設下較差的四分之一情境（P25）還能做到的程度，建議以它規劃；「中位」＝中間情境。實際資產若低於「警戒線」（P10，約每十次有一次比它差），就該重新檢視：多存、晚退休或降低花費。這是模擬結果，不是保證，也不是建議你該花多少。</p><div class="scroll"><table id="planTbl"></table></div><p class="sub" id="planNote"></p><div class="row" style="gap:8px;margin-top:6px"><button id="btnPlanCsv" type="button">下載 CSV</button><button id="btnPlanPrint" type="button">列印計劃表</button></div></div>
   <details class="fold" id="stressD"><summary>進階：退休初期遇到壞報酬會怎樣（壓力測試）</summary><div id="stressOut" style="margin-top:6px"></div></details>
   <details class="fold"><summary>年投資＝收入 − 消費（圖）</summary><p class="sub">單位：萬元／年，負值＝動用資產。</p><canvas id="c3" class="chart sm" role="img" aria-label="年投資路徑圖"></canvas></details>
   <details class="fold"><summary>分年齡明細（新台幣表）</summary><div class="scroll"><table id="tbl"></table></div></details>
