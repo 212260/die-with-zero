@@ -39,5 +39,93 @@
       ltc: !!s.ltc, ltcCost: s.ltcCost / U, ltcTarget: s.ltcTarget / 100, ltcMort: s.ltcMort, ltcK: 0.08,
     };
   }
-  root.DWZ_PARAMS = { DEF, buildP };
+  const CTL = [
+    ["所得與年齡", [
+      ["incomeWork", "工作期平均年所得（元）", 200000, 3000000, 10000, "n", "含薪資、經營所得、移轉、自用住宅設算租金，不含財產所得；預設＝全國 30–64 歲每位成人等值"],
+      ["incomeRet", "退休後年收入（元）", 0, 2000000, 5000, "n", "預設＝65 歲以上全國平均（含年金、子女給付、設算租金）。只領勞保平均約 231,744（19,312×12）"],
+      ["flat", "工作期所得曲線", null, null, null, "sel:0=依全國年齡曲線,1=整段持平", ""],
+      ["start", "目前年齡（模型起點）", 25, 75, 1, "n", "從這一歲開始算：搭配下方「目前持有資產」，就能問「我現在 X 歲、已存 Y 元，接下來怎麼花」。所得與醫療曲線仍取全國同年齡值"],
+      ["retire", "退休年齡", 50, 75, 1, "n", "退休前領工作所得，之後領退休後年收入"],
+      ["w0", "目前持有資產（元）", 0, 30000000, 50000, "n", "模型起點時的可動用資產（不含自住房，房產另有「房產」欄）"],
+      ["sex", "死亡率表", null, null, null, "sel:total=全體,male=男性,female=女性", "內政部 113 年簡易生命表，85 歲以上以 Gompertz 外推"],
+      ["shift", "多活幾年（壓力測試）", -5, 10, 1, "n", "把死亡風險整體下調，等於比預期多活"],
+    ]],
+    ["必要消費與醫療", [
+      ["cmin", "最低生活消費（元／年）", 100000, 600000, 5000, "n", "預設＝最低所得 20% 家庭的食衣住行通訊支出（每位成人等值）；現金不足時由安全網補到此水位"],
+      ["medWork", "工作期自付醫療（元／年）", 0, 300000, 1000, "n", "114 年調查：每位成人等值平均"],
+      ["med65", "65 歲以上自付醫療（元／年）", 0, 500000, 1000, "n", "65 歲以上存活者平均；之後依成長率逐年增加"],
+      ["medMult", "醫療倍率", 0.5, 4, 0.1, "x", "同時放大工作期與 65 歲以上的自付醫療（兩項在進階參數）。國民醫療保健支出口徑較高，可試 2–3 倍"],
+      ["medK", "65 歲後醫療年增率（%）", 0, 8, 0.5, "n", "假設值，非官方"],
+      ["medSigma", "醫療單年波動（對數標準差）", 0, 1.2, 0.1, "x", "平均不變、只放大離散度"],
+    ]],
+    ["偏好（可由消費回推）", [
+      ["gamma", "風險趨避 γ", 0.5, 5, 0.1, "x", "越大，越不能接受各年消費忽高忽低、越傾向抹平；1 是對數效用。例：γ=3 的人寧可每年少花一點也不要某年大縮水"],
+      ["beta", "時間偏好 β", 0.9, 1.0, 0.005, "x", "每多等一年，滿足感打幾折；越低越想先花。1＝不在乎早晚"],
+      ["b", "遺產／留存動機 b", 0, 40, 1, "x", "留錢給下一代的重視程度。0＝死時剩零；預設 30 是由消費資料回推的配適值（參數識別度見 docs/ntd_dashboard.md），不是你的偏好"],
+      ["memory", "記憶紅利", 0, 1, 0.05, "x", "年輕時花在體驗上的價值加成：0.3＝30 歲的一元比晚年的一元多值約三成（線性遞減）"],
+      ["hmid", "享受能力下滑中點（歲）", 60, 90, 1, "n", "身體與體力讓同樣的花費變得沒那麼值得的年齡；越早，越該把體驗往前移"],
+    ]],
+    ["市場報酬（實質）", [
+      ["muE", "股票報酬 %", -2, 10, 0.5, "n", "預設 2% 是配適消費資料的值；核心模型基準為 5%"],
+      ["sdE", "股票波動 %", 5, 35, 1, "n", ""],
+      ["muB", "債券報酬 %", -2, 5, 0.25, "n", ""],
+      ["sdB", "債券波動 %", 0, 15, 0.5, "n", ""],
+      ["corr", "股債相關", -0.5, 0.9, 0.1, "x", ""],
+    ]],
+    ["房產", [
+      ["house", "可變現房產淨值（元）", 0, 20000000, 100000, "n", "在下一欄的年齡一次轉成現金（縮屋或以房養老）"],
+      ["houseAge", "變現年齡", 60, 90, 1, "n", ""],
+    ]],
+    ["稅與通膨", [
+      ["taxWork", "工作期稅負 %", 0, 30, 1, "n", "假設的有效稅率"],
+      ["taxPension", "退休後稅負 %", 0, 30, 1, "n", ""],
+      ["taxGain", "投資利得稅 %", 0, 30, 1, "n", "只對正報酬課，虧損不抵"],
+      ["pensionInfl", "退休收入被通膨侵蝕 %／年", 0, 4, 0.25, "n", "0＝完全隨物價調整；>0＝名目固定給付"],
+    ]],
+    ["長照（未驗證的示意情境）", [
+      ["ltc", "納入長照情境", null, null, null, "sel:0=不納入（預設）,1=納入", "開啟後多一個「需要長照」的狀態：一旦進入就不會康復，每年多一筆長照費用，死亡風險也較高"],
+      ["ltcCost", "長照年費用（元／年）", 0, 1500000, 10000, "n", "快速設定：官方自付約 122,000（≈12.2 萬）、外看／部分機構約 252,000（≈25.2 萬）；這兩個數字是設計時的估計值，未在本專案內獨立查證，請自行改成你的情況"],
+      ["ltcTarget", "一生需要長照的機率 %", 5, 60, 0.5, "n", "預設 16.47%（設計時採用的目標值，來源未在本專案查證）；模型依此反推各年齡的發生率（每歲約 +8%）"],
+      ["ltcMort", "需長照後的死亡風險倍數", 1, 4, 0.25, "x", "存活率取 s 的該次方，2 約等於死亡風險加倍（假設值）"],
+    ]],
+    ["對照組：傳統法則", [
+      ["ruleSave", "工作期儲蓄率 %", 0, 50, 1, "n", "其餘全花"],
+      ["ruleWd", "退休後提領率 %", 1, 10, 0.5, "n", "按退休時資產固定提領，加上退休收入"],
+      ["ruleEq", "股票比重 %", 0, 100, 10, "n", ""],
+    ]],
+  ];
+
+  // ---- input spec + normalizer (pure, no DOM): the single place that decides which setting values are acceptable ----
+  const SPEC = {};
+  CTL.forEach(([t, items]) => items.forEach(it => {
+    const [k, label, mn, mx, , type] = it;
+    SPEC[k] = { label, min: typeof mn === "number" ? mn : null, max: typeof mx === "number" ? mx : null, opts: String(type).startsWith("sel:") ? String(type).slice(4).split(",").map(o => o.split("=")[0]) : null };
+  }));
+  const INTEGER_KEYS = { start: 1, retire: 1, houseAge: 1 }; // ages are used as array indices / compared with ===, so a fractional value would silently break the model
+  const fmtN = v => Number(v).toLocaleString("en-US");
+  // raw: {key: value} (strings from the URL, numbers from inputs ...). Returns {S: complete valid settings, notes: what was corrected}.
+  // Unknown keys are dropped; non-finite or non-numeric values and select values outside the options fall back to the default; numbers are clamped to the control range.
+  function normalize(raw) {
+    const S = Object.assign({}, DEF), notes = []; raw = raw && typeof raw === "object" ? raw : {};
+    Object.keys(DEF).forEach(k => {
+      if (!Object.prototype.hasOwnProperty.call(raw, k)) return;
+      const sp = SPEC[k], v = raw[k], label = sp ? sp.label : k;
+      if (sp && sp.opts) {
+        const sv = String(v);
+        if (sp.opts.includes(sv)) S[k] = typeof DEF[k] === "string" ? sv : +sv; else notes.push(`「${label}」的值「${sv.slice(0, 20)}」不在選項內，已改用預設值`);
+        return;
+      }
+      let x = typeof v === "number" ? v : (typeof v === "string" && v.trim() !== "" ? Number(v) : NaN);
+      if (!Number.isFinite(x)) { notes.push(`「${label}」不是有效數字，已改用預設值`); return; }
+      if (sp && sp.min !== null) {
+        const c = Math.min(Math.max(x, sp.min), sp.max);
+        if (c !== x) notes.push(`「${label}」${fmtN(x)} 超出可輸入範圍（${fmtN(sp.min)}–${fmtN(sp.max)}），已改為 ${fmtN(c)}`);
+        x = c;
+      }
+      if (INTEGER_KEYS[k] && !Number.isInteger(x)) { const r = Math.round(x); notes.push(`「${label}」${fmtN(x)} 必須是整數歲，已改為 ${fmtN(r)}`); x = r; }
+      S[k] = x;
+    });
+    return { S, notes };
+  }
+  root.DWZ_PARAMS = { DEF, buildP, CTL, SPEC, normalize };
 })(typeof window !== "undefined" ? window : globalThis);

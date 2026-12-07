@@ -77,6 +77,45 @@ function dwzChecks() {
   });
   const nos = DWZ.run(buildP(DEF), 3000, 7, null), nos2 = DWZ.run(buildP(DEF), 3000, 7, null, null);
   rec("壓力測試：核心模型", "不帶壓力參數時結果與原本逐位相同", nos.W[2].every((v, i) => v === nos2.W[2][i]) && !nos2.stress, "stress=null");
+  // ---- 7. input guard: normalize() + engine entry (poison values, idempotence, seeded fuzz) ----
+  const { SPEC, normalize } = DWZ_PARAMS, poison = ["", " ", "NaN", "abc", null, undefined, NaN, Infinity, -Infinity, -1, 1e9, 1e-9, "0x10", "1e9", "1e400", {}, [], "__proto__", "x".repeat(1000), true];
+  const keys = Object.keys(SPEC);
+  let badKeys = [], idemBad = 0, poisonN = 0;
+  keys.forEach(k => poison.forEach(v => {
+    poisonN++;
+    try {
+      const n = normalize({ [k]: v }), x = n.S[k], sp = SPEC[k];
+      const ok = sp.opts ? sp.opts.includes(String(x)) : (Number.isFinite(x) && (sp.min === null || (x >= sp.min && x <= sp.max)));
+      if (!ok) badKeys.push(k + "=" + String(v).slice(0, 12));
+      const n2 = normalize(n.S); if (n2.notes.length || JSON.stringify(n2.S) !== JSON.stringify(n.S)) idemBad++;
+    } catch (e) { badKeys.push(k + " 丟例外：" + String(e).slice(0, 40)); }
+  }));
+  rec("輸入防呆", `毒值表：${keys.length} 個欄位 × ${poison.length} 種壞值（${poisonN} 組）normalize 後皆為有限且在範圍內／選項內`, badKeys.length === 0, badKeys.slice(0, 5).join("；") || "全部通過");
+  rec("輸入防呆", "normalize 冪等（輸出再正規化不再修正、不變）", idemBad === 0, idemBad + " 組不冪等");
+  const evil = normalize(JSON.parse('{"__proto__":{"polluted":1},"constructor":"x","foo":1,"incomeWork":"300000"}'));
+  rec("輸入防呆", "未知鍵與 __proto__ 被丟棄、不汙染原型；合法鍵照常讀入", !("foo" in evil.S) && !({}).polluted && evil.S.incomeWork === 300000, JSON.stringify({ incomeWork: evil.S.incomeWork, foo: evil.S.foo }));
+  rec("輸入防呆", "選單值不在選項內時改回預設（sex=abc）", normalize({ sex: "abc" }).S.sex === DEF.sex && normalize({ sex: "abc" }).notes.length === 1, "sex=" + normalize({ sex: "abc" }).S.sex);
+  rec("輸入防呆", "超出範圍會夾住並留下提示（工作期年所得 50,000）", normalize({ incomeWork: "50000" }).S.incomeWork === SPEC.incomeWork.min && normalize({ incomeWork: "50000" }).notes.length === 1, "→ " + normalize({ incomeWork: "50000" }).S.incomeWork);
+  // engine entry guard: parameters that bypass normalize must still be refused with a named field
+  [["年所得 0", { incomeWork: 0 }, "w0"], ["年所得 NaN", { incomeWork: NaN }, ""], ["年所得為負", { incomeWork: -1 }, ""], ["持有資產為負", { w0: -100000 }, "w0"], ["股票波動為負", { sdE: -1 }, "sdE"], ["相關係數 2", { corr: 2 }, "corr"], ["γ=0", { gamma: 0 }, "gamma"], ["稅率 150%", { taxWork: 150 }, "taxWork"]].forEach(([nm, over, fld]) => {
+    let msg = ""; try { DWZ.run(buildP(Object.assign({}, DEF, over)), 100, 7, null); } catch (e) { msg = String(e.message || e); }
+    rec("輸入防呆", "引擎入口拒絕：" + nm, msg.startsWith("INVALID_PARAM:") && (!fld || msg === "INVALID_PARAM:" + fld), msg || "沒有丟錯");
+  });
+  // seeded fuzz: random settings (valid, out-of-range, poison) through normalize -> buildP -> run; outputs must be finite wherever somebody is alive
+  { const rng = DWZ.mulberry32(20261207); let fails = [], ran = 0;
+    for (let t = 0; t < 400; t++) { // normalize + buildP only
+      const raw = {}; keys.forEach(k => { if (rng() < 0.3) { const sp = SPEC[k], r = rng(); raw[k] = r < 0.25 ? poison[Math.floor(rng() * poison.length)] : sp.opts ? sp.opts[Math.floor(rng() * sp.opts.length)] : sp.min + (sp.max - sp.min) * (r < 0.6 ? rng() : (rng() * 3 - 1)); } });
+      try { const S = normalize(raw).S; const P = buildP(S); DWZ.validateP(P); } catch (e) { fails.push(String(e.message || e).slice(0, 50) + " @" + JSON.stringify(raw).slice(0, 80)); }
+    }
+    rec("輸入防呆", "fuzz：400 組隨機／壞值設定經 normalize→buildP→引擎驗證皆不丟錯", fails.length === 0, fails.slice(0, 3).join(" ｜ ") || "全部通過");
+    let nanFails = [];
+    for (let t = 0; t < 8; t++) {
+      const raw = {}; keys.forEach(k => { if (rng() < 0.35) { const sp = SPEC[k]; raw[k] = sp.opts ? sp.opts[Math.floor(rng() * sp.opts.length)] : sp.min + (sp.max - sp.min) * rng(); } });
+      const S = normalize(raw).S, o = DWZ.run(buildP(S), 150, 11, null); ran++;
+      const bad = o.W[2].some((v, i) => o.alive[i] > 0 && !Number.isFinite(v)) || o.T[2].some((v, i) => o.alive[i] > 0 && !Number.isFinite(v)) || !(o.exhaustRate >= 0 && o.exhaustRate <= 1) || !Number.isFinite(o.bqMedian);
+      if (bad) nanFails.push(JSON.stringify(raw).slice(0, 120));
+    }
+    rec("輸入防呆", `fuzz：${ran} 組合法隨機設定跑完整引擎，輸出皆有限、機率介於 0–1`, nanFails.length === 0, nanFails[0] || "全部通過"); }
   return R;
 }
 if (typeof module !== "undefined") module.exports = { dwzChecks };

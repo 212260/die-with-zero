@@ -143,7 +143,7 @@ dialog#manualDlg::backdrop{background:rgba(0,0,0,.45)}
 <h3 id="mn3">3. 輸入欄位說明</h3>
 <h4 id="mn4">3.1 我的基本條件（左側，預設展開）</h4>
 <div class="scroll"><table><tr><th>欄位</th><th>意思</th><th>注意</th></tr><tr><td>工作期平均年所得（元）</td><td>工作期間每年的平均所得</td><td>預設 737,979＝全國 30–64 歲每位成人等值，含薪資、經營所得、移轉、自用住宅設算租金，不含財產所得</td></tr><tr><td>退休後年收入（元）</td><td>退休後每年的固定收入</td><td>預設 494,749＝65 歲以上全國平均，<b>含年金、子女給付、設算租金</b>。只領勞保平均約 231,744</td></tr><tr><td>退休年齡</td><td>幾歲開始領退休收入</td><td>50–75 歲</td></tr><tr><td>目前年齡（模型起點）</td><td>從幾歲開始算</td><td>25–75 歲；搭配「目前持有資產」可問「我現在 X 歲、已存 Y 元，接下來怎麼花」。所得與醫療曲線仍取全國同年齡值</td></tr><tr><td>目前持有資產（元）</td><td>模型起點時的可動用資產</td><td><b>不含自住房</b>；房產另有「房產」欄</td></tr><tr><td>醫療倍率</td><td>同時放大工作期與 65 歲以上的自付醫療</td><td>國民醫療保健支出口徑較高，可試 2–3 倍</td></tr><tr><td>股票報酬 %</td><td>股票的長期實質報酬</td><td>預設 2% 是「配適消費資料的值」，<b>不是市場預期</b>；核心模型基準為 5%</td></tr><tr><td>納入長照情境</td><td>開啟長照狀態</td><td>見第 7 節，是<b>未驗證的示意情境</b></td></tr></table></div>
-<p><b>輸入範圍</b>：每個數字欄位都有可輸入範圍（與滑桿相同）。從網址帶入或手動打入超出範圍的數字，離開欄位後會被改回範圍內，並在結論上方顯示「已改為 …」的提示。</p>
+<p><b>輸入範圍</b>：每個數字欄位都有可輸入範圍（與滑桿相同）。從網址帶入的值會立刻檢查：超出範圍的數字改回範圍內，不是數字或不在選項內的值改用預設，年齡必須是整數；手動輸入超出範圍的數字，離開欄位後才改回（打字途中不計算）。被修正的欄位會在結論上方列出。若計算真的失敗，結論位置會顯示「沒有算出結果」與「還原為預設值」按鈕，而不是一直停在「計算中…」。</p>
 <p><b>退休收入分項填寫（選填）</b>：在「退休後年收入」下方可展開，填勞保老年年金、勞退、其他固定收入（元／年），合計會自動填入上面的欄位。這裡<b>不會幫你試算年金</b>，數字請自己從勞保局、勞退個人專戶等查到的結果填入。手動改退休收入、按情境按鈕或「全部重設」時，分項欄會清空。</p>
 <h4 id="mn4">3.2 進階參數（研究者模式，預設收合）</h4>
 <div class="scroll"><table><tr><th>分組</th><th>內容</th></tr><tr><td>所得與年齡</td><td>工作期所得曲線（依全國年齡或整段持平）、死亡率表（全體／男／女）、多活幾年（壓力測試）</td></tr><tr><td>必要消費與醫療</td><td>最低生活消費、工作期與 65 歲以上自付醫療、醫療年增率、單年波動</td></tr><tr><td>偏好</td><td>風險趨避 γ、時間偏好 β、遺產動機 b、記憶紅利、享受能力下滑中點</td></tr><tr><td>市場報酬</td><td>股票與債券的報酬、波動、相關</td></tr><tr><td>房產</td><td>可變現房產淨值與變現年齡</td></tr><tr><td>稅與通膨</td><td>工作期／退休後稅負、投資利得稅、退休收入被通膨侵蝕</td></tr><tr><td>長照</td><td>年費用、一生機率、需長照後的死亡風險倍數</td></tr><tr><td>對照組：傳統法則</td><td>工作期儲蓄率、退休後提領率、股票比重</td></tr></table></div>
@@ -534,7 +534,23 @@ function dwzEngineInit(root) { // self-contained: its source text is also run in
     };
   }
 
+  // Entry guard: refuse parameters the solver cannot give a meaningful answer for (non-finite numbers, non-positive income unit, negative assets ...). Throws an Error whose message starts with "INVALID_PARAM:<field>".
+  function validateP(P) {
+    const bad = f => { throw new Error("INVALID_PARAM:" + f); };
+    const fin = (f, lo, hi) => { const v = P[f]; if (typeof v !== "number" || !Number.isFinite(v) || (lo !== undefined && v < lo) || (hi !== undefined && v > hi)) bad(f); };
+    ["start", "end", "retire", "houseAge", "medAge"].forEach(f => fin(f));
+    fin("w0", 0); fin("cmin", 0); fin("medWork", 0); fin("medScale", 0); fin("medK"); fin("medSigma", 0); fin("houseH", 0);
+    fin("gamma", 1e-6); fin("beta", 1e-6, 1.0000001); fin("b", 0); fin("memory"); fin("hmid"); fin("hscale", 1e-6); fin("hfloor");
+    fin("muE", -0.99); fin("muB", -0.99); fin("sdE", 0); fin("sdB", 0); fin("corr", -1, 1);
+    fin("taxWork", 0, 1); fin("taxPension", 0, 1); fin("taxGain", 0, 1); fin("pensionInfl", -0.5);
+    if (!(P.start < P.end)) bad("start");
+    if (!Array.isArray(P.inc) || P.inc.length !== P.end - P.start || P.inc.some(v => !Number.isFinite(v) || v < 0)) bad("inc");
+    if (!Array.isArray(P.qx) || P.qx.length !== P.end - P.start || P.qx.some(v => !Number.isFinite(v) || v < 0 || v > 1)) bad("qx");
+    if (P.ltc) { fin("ltcCost", 0); fin("ltcTarget", 1e-6, 0.99); fin("ltcMort", 1); fin("ltcK"); }
+  }
+
   function run(P, N, seed, withRule, stress) {
+    validateP(P);
     const M = P.ltc ? solveLTC(makeModel(P)) : solve(makeModel(P));
     const sim = P.ltc ? simulateLTC(M, N || 3000, seed || 7) : simulate(M, N || 3000, seed || 7);
     const out = summarize(M, sim);
@@ -543,7 +559,7 @@ function dwzEngineInit(root) { // self-contained: its source text is also run in
     return out;
   }
 
-  root.DWZ = { run, makeModel, solve, simulate, summarize, mulberry32 };
+  root.DWZ = { run, validateP, makeModel, solve, simulate, summarize, mulberry32 };
 }
 dwzEngineInit(typeof window !== "undefined" ? window : globalThis);
 
@@ -657,18 +673,6 @@ dwzEngineInit(typeof window !== "undefined" ? window : globalThis);
       ltc: !!s.ltc, ltcCost: s.ltcCost / U, ltcTarget: s.ltcTarget / 100, ltcMort: s.ltcMort, ltcK: 0.08,
     };
   }
-  root.DWZ_PARAMS = { DEF, buildP };
-})(typeof window !== "undefined" ? window : globalThis);
-
-</script>
-<script>
-// Dashboard UI for the NT$ Die-with-Zero model. For education and research only; not investment advice.
-(function () {
-  "use strict";
-  const D = DWZ_DATA, A0 = D.ages[0];
-  const { DEF, buildP } = DWZ_PARAMS;
-  const dispWork = (() => { let t = 0, c = 0; D.ages.forEach((a, i) => { if (a >= 30 && a <= 64) { t += D.profile.disp_income[i]; c++; } }); return t / c; })(), ratioNA = D.income_mean / dispWork;
-
   const CTL = [
     ["所得與年齡", [
       ["incomeWork", "工作期平均年所得（元）", 200000, 3000000, 10000, "n", "含薪資、經營所得、移轉、自用住宅設算租金，不含財產所得；預設＝全國 30–64 歲每位成人等值"],
@@ -724,18 +728,55 @@ dwzEngineInit(typeof window !== "undefined" ? window : globalThis);
       ["ruleEq", "股票比重 %", 0, 100, 10, "n", ""],
     ]],
   ];
-  // numeric input ranges = the control ranges; values from the URL or typed in a box are pulled back into them (and the user is told)
-  const RANGE = {}; CTL.forEach(([t, items]) => items.forEach(it => { if (typeof it[2] === "number") RANGE[it[0]] = [it[2], it[3], it[1]]; }));
-  let clampNotes = [];
-  function clampVal(k, v) {
-    const r = RANGE[k]; if (!r || !Number.isFinite(v)) return v;
-    const c = Math.min(Math.max(v, r[0]), r[1]);
-    if (c !== v) clampNotes.push(`「${r[2]}」${v.toLocaleString("en-US")} 超出可輸入範圍（${r[0].toLocaleString("en-US")}–${r[1].toLocaleString("en-US")}），已改為 ${c.toLocaleString("en-US")}`);
-    return c;
+
+  // ---- input spec + normalizer (pure, no DOM): the single place that decides which setting values are acceptable ----
+  const SPEC = {};
+  CTL.forEach(([t, items]) => items.forEach(it => {
+    const [k, label, mn, mx, , type] = it;
+    SPEC[k] = { label, min: typeof mn === "number" ? mn : null, max: typeof mx === "number" ? mx : null, opts: String(type).startsWith("sel:") ? String(type).slice(4).split(",").map(o => o.split("=")[0]) : null };
+  }));
+  const INTEGER_KEYS = { start: 1, retire: 1, houseAge: 1 }; // ages are used as array indices / compared with ===, so a fractional value would silently break the model
+  const fmtN = v => Number(v).toLocaleString("en-US");
+  // raw: {key: value} (strings from the URL, numbers from inputs ...). Returns {S: complete valid settings, notes: what was corrected}.
+  // Unknown keys are dropped; non-finite or non-numeric values and select values outside the options fall back to the default; numbers are clamped to the control range.
+  function normalize(raw) {
+    const S = Object.assign({}, DEF), notes = []; raw = raw && typeof raw === "object" ? raw : {};
+    Object.keys(DEF).forEach(k => {
+      if (!Object.prototype.hasOwnProperty.call(raw, k)) return;
+      const sp = SPEC[k], v = raw[k], label = sp ? sp.label : k;
+      if (sp && sp.opts) {
+        const sv = String(v);
+        if (sp.opts.includes(sv)) S[k] = typeof DEF[k] === "string" ? sv : +sv; else notes.push(`「${label}」的值「${sv.slice(0, 20)}」不在選項內，已改用預設值`);
+        return;
+      }
+      let x = typeof v === "number" ? v : (typeof v === "string" && v.trim() !== "" ? Number(v) : NaN);
+      if (!Number.isFinite(x)) { notes.push(`「${label}」不是有效數字，已改用預設值`); return; }
+      if (sp && sp.min !== null) {
+        const c = Math.min(Math.max(x, sp.min), sp.max);
+        if (c !== x) notes.push(`「${label}」${fmtN(x)} 超出可輸入範圍（${fmtN(sp.min)}–${fmtN(sp.max)}），已改為 ${fmtN(c)}`);
+        x = c;
+      }
+      if (INTEGER_KEYS[k] && !Number.isInteger(x)) { const r = Math.round(x); notes.push(`「${label}」${fmtN(x)} 必須是整數歲，已改為 ${fmtN(r)}`); x = r; }
+      S[k] = x;
+    });
+    return { S, notes };
   }
+  root.DWZ_PARAMS = { DEF, buildP, CTL, SPEC, normalize };
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+// Dashboard UI for the NT$ Die-with-Zero model. For education and research only; not investment advice.
+(function () {
+  "use strict";
+  const D = DWZ_DATA, A0 = D.ages[0];
+  const { DEF, buildP } = DWZ_PARAMS;
+  const dispWork = (() => { let t = 0, c = 0; D.ages.forEach((a, i) => { if (a >= 30 && a <= 64) { t += D.profile.disp_income[i]; c++; } }); return t / c; })(), ratioNA = D.income_mean / dispWork;
+
+  const CTL = DWZ_PARAMS.CTL, normalize = DWZ_PARAMS.normalize;
+  let clampNotes = []; // corrections made by normalize (URL values, typed values); shown above the conclusion
   function showClamp() { const el = $("clampMsg"); if (!el) return; el.style.display = clampNotes.length ? "block" : "none"; el.textContent = clampNotes.join("；") + (clampNotes.length ? "。超出範圍的輸入會讓結果失去意義。" : ""); }
-  let S = Object.assign({}, DEF, readHash());
-  if (clampNotes.length) history.replaceState(null, "", "#" + hashOf(S)); // keep the address bar in step with the corrected values
+  let S; { const init = normalize(readHash()); S = init.S; clampNotes = init.notes; if (clampNotes.length) history.replaceState(null, "", "#" + hashOf(S)); } // keep the address bar in step with the corrected values
   const q = k => D.quintile[k];
   const QK = Object.keys(D.quintile);
   const quintilePreset = i => { const inc = Math.round(q(QK[i]).disp * ratioNA); return { incomeWork: inc, incomeRet: Math.round(inc * D.ret_income / D.income_mean), w0: Math.round(0.3 * inc) }; };
@@ -824,6 +865,12 @@ dwzEngineInit(typeof window !== "undefined" ? window : globalThis);
   }
   function schedule() { runSeq++; rangeTok++; DWZ_POOL.cancel("range"); $("btnRange").disabled = false; $("rangeOut").innerHTML = ""; $("rangeMsg").textContent = ""; clearTimeout(timer); history.replaceState(null, "", "#" + hashOf(S)); timer = setTimeout(run, 180); $("busy").style.display = "block"; }
   const STRESS = { years: 3, ret: -0.15 }; // illustrative, not a forecast and not calibrated: stocks fall 15% a year for the first 3 years of retirement (about -39% cumulative)
+  const FIELD_NAMES = { start: "目前年齡", retire: "退休年齡", w0: "目前持有資產", cmin: "最低生活消費", inc: "所得（可能是工作期年所得 ≤ 0）", qx: "死亡率表", gamma: "風險趨避 γ", beta: "時間偏好 β", b: "遺產動機 b", sdE: "股票波動", sdB: "債券波動", corr: "股債相關", muE: "股票報酬", muB: "債券報酬", houseH: "房產", houseAge: "房產變現年齡", medWork: "工作期自付醫療", medScale: "65 歲以上自付醫療", ltcCost: "長照年費用", ltcTarget: "一生長照機率", ltcMort: "長照死亡風險倍數" };
+  function showRunError(e) { // calculation failed: say so instead of leaving "計算中…" on screen
+    const m = /INVALID_PARAM:(\w+)/.exec(String(e && e.message || e)), what = m ? "「" + (FIELD_NAMES[m[1]] || m[1]) + "」的值無法計算" : "計算發生錯誤（" + String(e && e.message || e).slice(0, 80) + "）";
+    $("concl").innerHTML = `<span class="warn"><b>沒有算出結果：</b>${what}。圖表仍是上一次的結果，請改回合理的數字，或</span> <button id="btnErrReset" class="primary">還原為預設值</button>`;
+    $("btnErrReset").onclick = () => { S = Object.assign({}, DEF); snap = null; clearRB(); clampNotes = []; showClamp(); syncControls(); schedule(); };
+  }
   function run() {
     const seq = ++runSeq, P = buildP(S), U = S.incomeWork, t0 = performance.now(), rule = { saveRate: S.ruleSave / 100, wd: S.ruleWd / 100, equity: S.ruleEq / 100 };
     const bAlt = S.b === 0 ? DEF.b : 0;
@@ -843,10 +890,10 @@ dwzEngineInit(typeof window !== "undefined" ? window : globalThis);
         last.alt = { b: bAlt, exh: a.exhaustRate, floor: a.floorAge, bq: a.bqMedian * U };
         renderKpis();
       }).catch(console.error);
-    }).catch(e => { console.error(e); $("busy").style.display = "none"; });
+    }).catch(e => { console.error(e); if (seq !== runSeq) return; $("busy").style.display = "none"; showRunError(e); });
   }
   function hashOf(s) { const q = new URLSearchParams(); Object.keys(DEF).forEach(k => { if (s[k] !== DEF[k]) q.set(k, s[k]); }); return q.toString(); }
-  function readHash() { const q = new URLSearchParams(location.hash.replace(/^#/, "")), o = {}; Object.keys(DEF).forEach(k => { if (q.has(k)) { const v = q.get(k); o[k] = typeof DEF[k] === "string" ? v : clampVal(k, +v); if (typeof DEF[k] !== "string" && !Number.isFinite(o[k])) delete o[k]; } }); return o; }
+  function readHash() { const q = new URLSearchParams(location.hash.replace(/^#/, "")), o = {}; Object.keys(DEF).forEach(k => { if (q.has(k)) o[k] = q.get(k).slice(0, 40); }); return o; } // raw strings; DWZ_PARAMS.normalize validates them
   function downloadCsv() {
     const { c, P, U } = last, rows = ["年齡,資產P10,資產P25,資產中位,資產P75,資產P90,月消費P10,月消費中位,月消費P90,年收入,年自付醫療,年投資中位"];
     c.ages.forEach((a, i) => rows.push([a, ...c.W.map(r => Math.round(r[i])), Math.round(c.T[0][i] / 12), Math.round(c.T[2][i] / 12), Math.round(c.T[4][i] / 12), Math.round(c.inc[i]), Math.round(c.med[i]), Math.round(c.S[2][i])].join(",")));
@@ -1015,19 +1062,21 @@ dwzEngineInit(typeof window !== "undefined" ? window : globalThis);
     });
     root.appendChild(adv);
     root.querySelectorAll("[data-k]").forEach(el => el.addEventListener("input", () => {
-      const k = el.dataset.k; let v = el.tagName === "SELECT" ? (isNaN(+el.value) ? el.value : +el.value) : +el.value;
+      const k = el.dataset.k;
       if (el.type === "number" && el.value === "") return;
+      const n = normalize({ [k]: el.value });
+      if (n.notes.length) return; // half-typed or out-of-range number: wait for the box to lose focus (see bindClamp) instead of computing nonsense
       clampNotes = [];
       if (k === "incomeRet") clearRB();
-      S[k] = v; syncControls(); schedule();
+      S[k] = n.S[k]; syncControls(); schedule();
     }));
     bindClamp(); syncControls();
   }
   function bindClamp() { // typed numbers are clamped when the box loses focus (not while typing, so a half-typed number is not rewritten)
     document.querySelectorAll('#controls input[type="number"][data-k]').forEach(el => el.addEventListener("change", () => {
-      const k = el.dataset.k, v = +el.value; if (el.value === "" || !Number.isFinite(v)) return;
-      clampNotes = []; const c = clampVal(k, v);
-      if (c !== v) { S[k] = c; el.value = c; syncControls(); schedule(); }
+      const k = el.dataset.k; if (el.value === "") { el.value = S[k]; return; }
+      const n = normalize({ [k]: el.value }); if (!n.notes.length) return;
+      clampNotes = n.notes; S[k] = n.S[k]; el.value = S[k]; if (k === "incomeRet") clearRB(); syncControls(); schedule();
     }));
   }
   function syncControls() {
@@ -1035,7 +1084,7 @@ dwzEngineInit(typeof window !== "undefined" ? window : globalThis);
   }
   const MAIN_PRESETS = ["全國平均（基準）", "只領勞保年金", "55 歲退休", "醫療 ×2.5"];
   function clearRB() { document.querySelectorAll("#retBreak input").forEach(e => e.value = ""); const m = $("rbMsg"); if (m) m.textContent = ""; }
-  function applyPreset(o) { S = Object.assign({}, DEF, o); clearRB(); syncControls(); schedule(); }
+  function applyPreset(o) { S = normalize(o).S; clearRB(); syncControls(); schedule(); }
   function buildPresets() {
     const box = $("presets"); box.innerHTML = "";
     PRESETS.filter(([n]) => MAIN_PRESETS.includes(n)).forEach(([name, o]) => { const b = document.createElement("button"); b.textContent = name; b.onclick = () => applyPreset(o); box.appendChild(b); });

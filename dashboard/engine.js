@@ -319,7 +319,23 @@ function dwzEngineInit(root) { // self-contained: its source text is also run in
     };
   }
 
+  // Entry guard: refuse parameters the solver cannot give a meaningful answer for (non-finite numbers, non-positive income unit, negative assets ...). Throws an Error whose message starts with "INVALID_PARAM:<field>".
+  function validateP(P) {
+    const bad = f => { throw new Error("INVALID_PARAM:" + f); };
+    const fin = (f, lo, hi) => { const v = P[f]; if (typeof v !== "number" || !Number.isFinite(v) || (lo !== undefined && v < lo) || (hi !== undefined && v > hi)) bad(f); };
+    ["start", "end", "retire", "houseAge", "medAge"].forEach(f => fin(f));
+    fin("w0", 0); fin("cmin", 0); fin("medWork", 0); fin("medScale", 0); fin("medK"); fin("medSigma", 0); fin("houseH", 0);
+    fin("gamma", 1e-6); fin("beta", 1e-6, 1.0000001); fin("b", 0); fin("memory"); fin("hmid"); fin("hscale", 1e-6); fin("hfloor");
+    fin("muE", -0.99); fin("muB", -0.99); fin("sdE", 0); fin("sdB", 0); fin("corr", -1, 1);
+    fin("taxWork", 0, 1); fin("taxPension", 0, 1); fin("taxGain", 0, 1); fin("pensionInfl", -0.5);
+    if (!(P.start < P.end)) bad("start");
+    if (!Array.isArray(P.inc) || P.inc.length !== P.end - P.start || P.inc.some(v => !Number.isFinite(v) || v < 0)) bad("inc");
+    if (!Array.isArray(P.qx) || P.qx.length !== P.end - P.start || P.qx.some(v => !Number.isFinite(v) || v < 0 || v > 1)) bad("qx");
+    if (P.ltc) { fin("ltcCost", 0); fin("ltcTarget", 1e-6, 0.99); fin("ltcMort", 1); fin("ltcK"); }
+  }
+
   function run(P, N, seed, withRule, stress) {
+    validateP(P);
     const M = P.ltc ? solveLTC(makeModel(P)) : solve(makeModel(P));
     const sim = P.ltc ? simulateLTC(M, N || 3000, seed || 7) : simulate(M, N || 3000, seed || 7);
     const out = summarize(M, sim);
@@ -328,6 +344,6 @@ function dwzEngineInit(root) { // self-contained: its source text is also run in
     return out;
   }
 
-  root.DWZ = { run, makeModel, solve, simulate, summarize, mulberry32 };
+  root.DWZ = { run, validateP, makeModel, solve, simulate, summarize, mulberry32 };
 }
 dwzEngineInit(typeof window !== "undefined" ? window : globalThis);
