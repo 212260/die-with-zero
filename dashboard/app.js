@@ -60,7 +60,18 @@
       ["ruleEq", "股票比重 %", 0, 100, 10, "n", ""],
     ]],
   ];
+  // numeric input ranges = the control ranges; values from the URL or typed in a box are pulled back into them (and the user is told)
+  const RANGE = {}; CTL.forEach(([t, items]) => items.forEach(it => { if (typeof it[2] === "number") RANGE[it[0]] = [it[2], it[3], it[1]]; }));
+  let clampNotes = [];
+  function clampVal(k, v) {
+    const r = RANGE[k]; if (!r || !Number.isFinite(v)) return v;
+    const c = Math.min(Math.max(v, r[0]), r[1]);
+    if (c !== v) clampNotes.push(`「${r[2]}」${v.toLocaleString("en-US")} 超出可輸入範圍（${r[0].toLocaleString("en-US")}–${r[1].toLocaleString("en-US")}），已改為 ${c.toLocaleString("en-US")}`);
+    return c;
+  }
+  function showClamp() { const el = $("clampMsg"); if (!el) return; el.style.display = clampNotes.length ? "block" : "none"; el.textContent = clampNotes.join("；") + (clampNotes.length ? "。超出範圍的輸入會讓結果失去意義。" : ""); }
   let S = Object.assign({}, DEF, readHash());
+  if (clampNotes.length) history.replaceState(null, "", "#" + hashOf(S)); // keep the address bar in step with the corrected values
   const q = k => D.quintile[k];
   const QK = Object.keys(D.quintile);
   const quintilePreset = i => { const inc = Math.round(q(QK[i]).disp * ratioNA); return { incomeWork: inc, incomeRet: Math.round(inc * D.ret_income / D.income_mean), w0: Math.round(0.3 * inc) }; };
@@ -171,7 +182,7 @@
     }).catch(e => { console.error(e); $("busy").style.display = "none"; });
   }
   function hashOf(s) { const q = new URLSearchParams(); Object.keys(DEF).forEach(k => { if (s[k] !== DEF[k]) q.set(k, s[k]); }); return q.toString(); }
-  function readHash() { const q = new URLSearchParams(location.hash.replace(/^#/, "")), o = {}; Object.keys(DEF).forEach(k => { if (q.has(k)) { const v = q.get(k); o[k] = typeof DEF[k] === "string" ? v : +v; if (typeof DEF[k] !== "string" && !Number.isFinite(o[k])) delete o[k]; } }); return o; }
+  function readHash() { const q = new URLSearchParams(location.hash.replace(/^#/, "")), o = {}; Object.keys(DEF).forEach(k => { if (q.has(k)) { const v = q.get(k); o[k] = typeof DEF[k] === "string" ? v : clampVal(k, +v); if (typeof DEF[k] !== "string" && !Number.isFinite(o[k])) delete o[k]; } }); return o; }
   function downloadCsv() {
     const { c, P, U } = last, rows = ["年齡,資產P10,資產P25,資產中位,資產P75,資產P90,月消費P10,月消費中位,月消費P90,年收入,年自付醫療,年投資中位"];
     c.ages.forEach((a, i) => rows.push([a, ...c.W.map(r => Math.round(r[i])), Math.round(c.T[0][i] / 12), Math.round(c.T[2][i] / 12), Math.round(c.T[4][i] / 12), Math.round(c.inc[i]), Math.round(c.med[i]), Math.round(c.S[2][i])].join(",")));
@@ -214,10 +225,15 @@
     let tail;
     if (S.b === 0) tail = out.floorAge ? `中位數那一組的資產約在 <b>${out.floorAge} 歲</b>用完，之後靠安全網補到最低生活水位；退休後有 <b>${pctf(out.exhaustRate)}</b> 的模擬人生需要安全網補足（不等於破產）。` : `退休後有 <b>${pctf(out.exhaustRate)}</b> 的模擬人生需要安全網補足（不等於破產）。`;
     else tail = `中位數那一組到 99 歲仍留有約 <b>${wan(c.W[2][99 - a0])} 萬</b>，這是遺產動機 b=${S.b} 的結果，不是「剩零」；退休後需安全網的機率 ${pctf(out.exhaustRate)}${alt ? "，若改成死時剩零則為 <b>" + pctf(alt.exh) + "</b>" : ""}。`;
+    const avg = arr => arr.reduce((x, y) => x + y, 0) / arr.length;
+    let floorNote = ""; { // working years pinned to the safety-net floor: the optimizer has no choice there
+      let n = 0, bind = 0, gap = 0; for (let i = 0; i < Math.min(P.retire - a0, c.ages.length); i++) { n++; if (c.T[2][i] <= (cm + c.med[i]) * 1.02) bind++; gap += Math.max(c.T[2][i] - c.inc[i], 0); }
+      if (n >= 5 && bind / n >= 0.9) floorNote = `<br><span class="warn"><b>注意：</b>工作期的稅後所得（約每月 ${fmt(avg(c.inc.slice(0, n)) / 12)} 元）低於最低生活消費加醫療（約每月 ${fmt(avg(c.med.slice(0, n).map(m => cm + m)) / 12)} 元），每年約 ${wan(gap / n)} 萬的缺口由安全網補足，不是動用資產。這段年齡模型沒有可選擇的空間，所以「模型」「傳統法則」「安全網下限」三條線會重疊，資產也是 0。</span>`; }
     const ltcNote = out.ltc ? `<br>已納入<b>未驗證的示意</b>長照情境（費用與機率參數來源待查）：一生用到長照的比例約 ${pctf(out.ltc.everCare)}，年費用 ${wan(S.ltcCost)} 萬；「不納入」的對照見下方指標。` : "";
     const c25 = c.T[1][kA - a0] / 12, changedN = Object.keys(DEF).filter(k => S[k] !== DEF[k]).length;
     $("demo").style.display = changedN === 0 ? "block" : "none";
-    $("concl").innerHTML = `${mode}：在這組假設下，約一半的模擬人生在 ${kA} 歲每月能花 <b>${fmt(c65)}</b> 元以上（中位，含自付醫療）；較差的四分之一只有 <b>${fmt(c25)}</b> 元以下。${P.retire <= a0 ? "目前" : "退休時"}資產中位約 <b>${wan(c.W[2][ri])}</b> 萬（P10–P90：${wan(p10)}–${wan(p90)} 萬）。${tail}${ltcNote}<br><span class="note"><b>這是模擬結果，不是保證，也不是建議你該花多少。</b></span>`;
+    showClamp();
+    $("concl").innerHTML = `${mode}：在這組假設下，約一半的模擬人生在 ${kA} 歲每月能花 <b>${fmt(c65)}</b> 元以上（中位，含自付醫療）；較差的四分之一只有 <b>${fmt(c25)}</b> 元以下。${P.retire <= a0 ? "目前" : "退休時"}資產中位約 <b>${wan(c.W[2][ri])}</b> 萬（P10–P90：${wan(p10)}–${wan(p90)} 萬）。${tail}${ltcNote}${floorNote}<br><span class="note"><b>這是模擬結果，不是保證，也不是建議你該花多少。</b></span>`;
     const chips = [`工作期年所得 ${fmt(S.incomeWork)}`, `退休 ${S.retire} 歲`, `退休後年收入 ${fmt(S.incomeRet)}`, `${S.start > 25 ? "目前" : "起始"}資產 ${wan(S.w0)} 萬`];
     const changed = Object.keys(DEF).filter(k => S[k] !== DEF[k]).length;
     $("chips").innerHTML = chips.map(t => `<span class="chip">${t}</span>`).join("") + `<span class="chip">${changed ? "已改動 " + changed + " 項（相對基準）" : "全國平均基準"}</span>` +
@@ -249,7 +265,7 @@
     const s0 = P.start, endA = 99;
     const b1 = flip && flip < P.retire ? flip : P.retire, b2 = floorA && floorA > P.retire ? floorA : endA;
     st.push({ a: s0, b: b1, label: "累積期" });
-    if (b1 < P.retire) st.push({ a: b1, b: P.retire, label: "高原期" });
+    if (b1 < P.retire) st.push({ a: b1, b: P.retire, label: b1 === s0 ? "工作期（未累積）" : "高原期" });
     st.push({ a: P.retire, b: b2, label: "提領期" });
     if (b2 < endA) st.push({ a: b2, b: endA, label: "尾段" });
     for (let i = st.length - 1; i >= 0; i--) if (st[i].b - st[i].a < 1) st.splice(i, 1);   // drop zero-length stages (e.g. b=0: saving is negative from the start age)
@@ -270,7 +286,10 @@
       series: [...band(c.S, c1), ...snapS("Sm"), { x, y: c.S[2], color: c1, w: 2.4, name: "年投資中位數（萬）" }, { x, lo: c.S[1], hi: c.S[3], color: c1, name: "P25–P75（萬）" }] });
     // stages
     const mean = (arr, lo, hi) => { let s = 0, n = 0; for (let a = lo; a < hi; a++) { const v = arr[a - a0]; if (Number.isFinite(v)) { s += v; n++; } } return n ? s / n : NaN; };
-    const sdesc = (a, b, name, col) => `<div style="background:${hexA(col, 0.1)}"><b>${name}　${a}–${b} 歲</b>月消費均 ${fmt(mean(c.T[2], a, b) / 12)} 元<br>年投資均 ${wan(mean(c.S[2], a, b))} 萬／年<br>期末資產 ${wan(c.W[2][Math.min(b, endA) - a0])} 萬</div>`;
+    const sdesc = (a, b, name, col) => {
+      const sMean = mean(c.S[2], a, b), endW = c.W[2][Math.min(b, endA) - a0], onNet = sMean < 0 && endW < 0.05 * U; // negative saving with ~no assets = covered by the safety net, not by selling assets
+      return `<div style="background:${hexA(col, 0.1)}"><b>${name}　${a}–${b} 歲</b>月消費均 ${fmt(mean(c.T[2], a, b) / 12)} 元<br>${onNet ? "安全網補貼均 " + wan(-sMean) + " 萬／年（不是動用資產）" : "年投資均 " + wan(sMean) + " 萬／年"}<br>期末資產 ${wan(endW)} 萬</div>`;
+    };
     $("stages").innerHTML = st.map((s, i) => sdesc(s.a, s.b, s.label, [c1, c2, c3, c4][i % 4])).join("");
     renderStress();
     // table
@@ -334,10 +353,18 @@
     root.querySelectorAll("[data-k]").forEach(el => el.addEventListener("input", () => {
       const k = el.dataset.k; let v = el.tagName === "SELECT" ? (isNaN(+el.value) ? el.value : +el.value) : +el.value;
       if (el.type === "number" && el.value === "") return;
+      clampNotes = [];
       if (k === "incomeRet") clearRB();
       S[k] = v; syncControls(); schedule();
     }));
-    syncControls();
+    bindClamp(); syncControls();
+  }
+  function bindClamp() { // typed numbers are clamped when the box loses focus (not while typing, so a half-typed number is not rewritten)
+    document.querySelectorAll('#controls input[type="number"][data-k]').forEach(el => el.addEventListener("change", () => {
+      const k = el.dataset.k, v = +el.value; if (el.value === "" || !Number.isFinite(v)) return;
+      clampNotes = []; const c = clampVal(k, v);
+      if (c !== v) { S[k] = c; el.value = c; syncControls(); schedule(); }
+    }));
   }
   function syncControls() {
     document.querySelectorAll("[data-k]").forEach(el => { const v = S[el.dataset.k]; if (document.activeElement !== el || el.type === "range") el.value = v; });
