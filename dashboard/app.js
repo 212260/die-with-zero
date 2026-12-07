@@ -148,12 +148,13 @@
     return { ages: out.ages, W: sc(out.W), T: sc(out.T), S: sc(out.S), inc: out.inc.map(v => v * U), med: out.med.map(v => v * U), out };
   }
   function schedule() { runSeq++; rangeTok++; DWZ_POOL.cancel("range"); $("btnRange").disabled = false; $("rangeOut").innerHTML = ""; $("rangeMsg").textContent = ""; clearTimeout(timer); history.replaceState(null, "", "#" + hashOf(S)); timer = setTimeout(run, 180); $("busy").style.display = "block"; }
+  const STRESS = { years: 3, ret: -0.15 }; // illustrative, not a forecast and not calibrated: stocks fall 15% a year for the first 3 years of retirement (about -39% cumulative)
   function run() {
     const seq = ++runSeq, P = buildP(S), U = S.incomeWork, t0 = performance.now(), rule = { saveRate: S.ruleSave / 100, wd: S.ruleWd / 100, equity: S.ruleEq / 100 };
     const bAlt = S.b === 0 ? DEF.b : 0;
     // main run and the "other bequest motive" pass go to different workers at the same time; stale ones are dropped
     DWZ_POOL.cancel("main");
-    const pMain = DWZ_POOL.run({ P, N: 3000, seed: 7, rule }, "main");
+    const pMain = DWZ_POOL.run({ P, N: 3000, seed: 7, rule, stress: STRESS }, "main");
     const pAlt = DWZ_POOL.run({ P: buildP(Object.assign({}, S, { b: bAlt })), N: 1500, seed: 7 }, "main");
     const pNo = S.ltc ? DWZ_POOL.run({ P: buildP(Object.assign({}, S, { ltc: 0 })), N: 1500, seed: 7 }, "main") : null;
     pMain.then(out => {
@@ -226,6 +227,19 @@
     $("mFit").onclick = () => { S.b = DEF.b; syncControls(); schedule(); };
     $("mZero").onclick = () => { S.b = 0; syncControls(); schedule(); };
   }
+  function renderStress() {
+    const { P, U, out, c } = last, box = $("stressOut"), a0 = c.ages[0], sc = convert(out.stress, U), spec = out.stressSpec;
+    if (!spec || a0 >= P.retire + spec.years) { box.innerHTML = `<p class="note">起點年齡已晚於退休後前 ${spec ? spec.years : 3} 年，這個壓力測試不適用。</p>`; return; }
+    const at = (cc, a) => cc.T[2][a - a0] / 12, wat = (cc, a) => cc.W[2][a - a0], ages = [P.retire + 5, 80].filter((a, i, r) => a >= a0 && a <= 99 && r.indexOf(a) === i);
+    const rows = [];
+    ages.forEach(a => { rows.push([`${a} 歲每月消費（中位）`, fmt(at(c, a)) + " 元", fmt(at(sc, a)) + " 元", at(sc, a) / at(c, a) - 1]); rows.push([`${a} 歲資產（中位）`, wan(wat(c, a)) + " 萬", wan(wat(sc, a)) + " 萬", wat(sc, a) / Math.max(wat(c, a), 1e-9) - 1]); });
+    rows.push(["退休後資產用完、改靠最低生活保障的機率", pctf(out.exhaustRate), pctf(out.stress.exhaustRate), null, (out.stress.exhaustRate - out.exhaustRate) * 100]);
+    rows.push(["身後留下資產（中位）", wan(out.bqMedian * U) + " 萬", wan(out.stress.bqMedian * U) + " 萬", out.stress.bqMedian / Math.max(out.bqMedian, 1e-9) - 1]);
+    const d = (r) => r[3] === null ? `${r[4] >= 0 ? "+" : "−"}${Math.abs(r[4]).toFixed(1)} 個百分點` : `${r[3] >= 0 ? "+" : "−"}${Math.abs(r[3] * 100).toFixed(1)}%`;
+    box.innerHTML = `<p class="sub">情境：從 ${P.retire} 歲退休起<b>連續 ${spec.years} 年，股票每年實質 −${Math.round(-spec.ret * 100)}%</b>（累積約 −${Math.round((1 - Math.pow(1 + spec.ret, spec.years)) * 100)}%），債券與其他年份照常。這是<b>示意用的壞情境，不是預測，數字也沒有經過歷史資料校準</b>；決策規則沿用原本的解，沒有因為預期壞報酬而重算（等於「事前沒料到」）。</p>` +
+      `<div class="scroll"><table><tr><th>指標</th><th>原本</th><th>壞報酬情境</th><th>變化</th></tr>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td><b>${r[2]}</b></td><td>${d(r)}</td></tr>`).join("")}</table></div>` +
+      `<p class="note">用同一組隨機數比較，所以差距主要來自這段壞報酬。主要模型假設每年報酬彼此獨立；這個測試只是用強制的順序補看「退休初期運氣差」的影響。</p>`;
+  }
   function render() {
     const { P, U, out, c, rule } = last, ages = c.ages, a0 = ages[0];
     renderKpis();
@@ -258,6 +272,7 @@
     const mean = (arr, lo, hi) => { let s = 0, n = 0; for (let a = lo; a < hi; a++) { const v = arr[a - a0]; if (Number.isFinite(v)) { s += v; n++; } } return n ? s / n : NaN; };
     const sdesc = (a, b, name, col) => `<div style="background:${hexA(col, 0.1)}"><b>${name}　${a}–${b} 歲</b>月消費均 ${fmt(mean(c.T[2], a, b) / 12)} 元<br>年投資均 ${wan(mean(c.S[2], a, b))} 萬／年<br>期末資產 ${wan(c.W[2][Math.min(b, endA) - a0])} 萬</div>`;
     $("stages").innerHTML = st.map((s, i) => sdesc(s.a, s.b, s.label, [c1, c2, c3, c4][i % 4])).join("");
+    renderStress();
     // table
     const rows = []; for (let a = Math.ceil(a0 / 5) * 5; a <= 95; a += 5) {
       const i = a - a0, grp = Object.entries(D.groups).find(([g, v]) => (a < 30 ? v.age === 27 : a < 35 ? v.age === 32 : a < 40 ? v.age === 37 : a < 45 ? v.age === 42 : a < 55 ? v.age === 49.5 : a < 65 ? v.age === 59.5 : v.age === 72));

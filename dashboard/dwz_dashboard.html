@@ -95,6 +95,7 @@ th{color:var(--ink2);font-weight:600;background:var(--panel);position:sticky;top
   <div class="card"><h2>1. 每月消費（含自付醫療，單位：元／月）</h2><p class="sub"><b>怎麼看：</b>深色線是中間那一組每月能花多少；它不是你該花的金額，而是這組假設下的模擬結果。菱形＝主計總處 114 年同年齡層「每位成人等值」全國平均；你的所得若不同，請看所得五分位情境。灰色虛線＝安全網下限（最低生活消費＋醫療）；中位數貼在這條線上，代表自有資產已用完、由安全網補足，不是預測的消費水準。</p><div class="legend" id="lg2"></div><canvas id="c2" class="chart" role="img" aria-label="每月消費路徑圖"></canvas></div>
   <div class="card"><h2>2. 資產（期初，單位：萬元）</h2><p class="sub"><b>怎麼看：</b>深色線是「中間那一組」的資產，淺色帶是大多數情況的範圍；帶越寬，結果越不確定。深色線＝中位數；淺色帶＝P25–P75、P10–P90（僅存活者，長壽風險因此被低估）。背景色塊為人生階段。</p><canvas id="c1" class="chart" role="img" aria-label="資產路徑圖"></canvas></div>
   <div class="card"><h2>人生階段（以中位數判定）</h2><div class="stage" id="stages"></div></div>
+  <details class="fold" id="stressD"><summary>進階：退休初期遇到壞報酬會怎樣（壓力測試）</summary><div id="stressOut" style="margin-top:6px"></div></details>
   <details class="fold"><summary>年投資＝收入 − 消費（圖）</summary><p class="sub">單位：萬元／年，負值＝動用資產。</p><canvas id="c3" class="chart sm" role="img" aria-label="年投資路徑圖"></canvas></details>
   <details class="fold"><summary>分年齡明細（新台幣表）</summary><div class="scroll"><table id="tbl"></table></div></details>
   <details class="fold" id="sweepD"><summary>進階：單一變數掃描（把一個變數從 A 變到 B，一次看結果）</summary><div class="card" style="margin-top:8px">
@@ -315,7 +316,7 @@ function dwzEngineInit(root) { // self-contained: its source text is also run in
     return M;
   }
 
-  function simulateLTC(M, N, seed) {
+  function simulateLTC(M, N, seed, stress) {
     const P = M.P, n = M.n, rng = mulberry32(seed || 7), L = P.ltcCost, mort = P.ltcMort == null ? 2 : P.ltcMort, onset = M.ltcOnsetP;
     const mk = () => { const a = []; for (let i = 0; i < n; i++) { const r = new Float32Array(N); r.fill(NaN); a.push(r); } return a; };
     const W = mk(), C = mk(), MED = mk(), INC = mk(), LTC = mk(), CARE = mk();
@@ -334,7 +335,7 @@ function dwzEngineInit(root) { // self-contained: its source text is also run in
         let c = interp(M, M.cpolL[st][i], X); const e = interp(M, M.epolL[st][i], X);
         c = Math.min(Math.max(c, P.cmin), Math.max(X, P.cmin));
         const S = Math.max(X - c, 0);
-        const R = afterTax(e * lognormFactor(P.muE, P.sdE, z1) + (1 - e) * lognormFactor(P.muB, P.sdB, z2), P.taxGain);
+        const R = afterTax(e * eqFactor(stress, P, a, z1) + (1 - e) * lognormFactor(P.muB, P.sdB, z2), P.taxGain);
         const Wn = S * R;
         W[i][k] = wcur[k]; C[i][k] = c; MED[i][k] = m; INC[i][k] = M.inc[i]; LTC[i][k] = cost; CARE[i][k] = st;
         if (a >= P.retire && wcur[k] < 0.05) exhausted[k] = 1;
@@ -346,9 +347,12 @@ function dwzEngineInit(root) { // self-contained: its source text is also run in
     return { W, C, MED, INC, LTC, CARE, bq, dage, exhausted, gapY, ever, N, n };
   }
 
+  // Stress test: in the first `years` years after retirement the equity gross return is forced to 1+ret (same random numbers are still drawn, so the other paths stay comparable). Policies are NOT re-solved: it is the same decision rule meeting an unexpected bad sequence.
+  function eqFactor(stress, P, a, z1) { return stress && a >= P.retire && a < P.retire + stress.years ? 1 + stress.ret : lognormFactor(P.muE, P.sdE, z1); }
+
   // Monte-Carlo simulation. Returns per-age arrays [age][path] (NaN when dead).
   function simulate(M, N, seed, opts) {
-    opts = opts || {};
+    opts = opts || {}; const stress = opts.stress;
     const P = M.P, n = M.n, rng = mulberry32(seed || 7);
     const mk = () => { const a = []; for (let i = 0; i < n; i++) { const r = new Float32Array(N); r.fill(NaN); a.push(r); } return a; };
     const W = mk(), C = mk(), MED = mk(), INC = mk();
@@ -373,7 +377,7 @@ function dwzEngineInit(root) { // self-contained: its source text is also run in
         } else { c = interp(M, M.cpol[i], X); e = interp(M, M.epol[i], X); }
         c = Math.min(Math.max(c, P.cmin), Math.max(X, P.cmin));
         const S = Math.max(X - c, 0);
-        const R = afterTax(e * lognormFactor(P.muE, P.sdE, z1) + (1 - e) * lognormFactor(P.muB, P.sdB, z2), P.taxGain);
+        const R = afterTax(e * eqFactor(stress, P, a, z1) + (1 - e) * lognormFactor(P.muB, P.sdB, z2), P.taxGain);
         const Wn = S * R;
         W[i][k] = wcur[k]; C[i][k] = c; MED[i][k] = m; INC[i][k] = M.inc[i];
         if (a >= P.retire && wcur[k] < 0.05) exhausted[k] = 1;
@@ -438,10 +442,11 @@ function dwzEngineInit(root) { // self-contained: its source text is also run in
     };
   }
 
-  function run(P, N, seed, withRule) {
+  function run(P, N, seed, withRule, stress) {
     const M = P.ltc ? solveLTC(makeModel(P)) : solve(makeModel(P));
     const sim = P.ltc ? simulateLTC(M, N || 3000, seed || 7) : simulate(M, N || 3000, seed || 7);
     const out = summarize(M, sim);
+    if (stress) { const ss = P.ltc ? simulateLTC(M, N || 3000, seed || 7, stress) : simulate(M, N || 3000, seed || 7, { stress }); out.stress = summarize(M, ss); out.stressSpec = stress; }
     if (withRule) { const sr = simulate(M, N || 3000, seed || 7, { rule: withRule }); out.rule = summarize(M, sr); }
     return out;
   }
@@ -458,7 +463,7 @@ dwzEngineInit(typeof window !== "undefined" ? window : globalThis);
 (function (root) {
   "use strict";
   const src = "(" + root.dwzEngineInit.toString() + ")(self);\n" +
-    "self.onmessage=function(e){var m=e.data;try{var out=self.DWZ.run(m.P,m.N,m.seed,m.rule);self.postMessage({id:m.id,out:out});}catch(err){self.postMessage({id:m.id,error:String(err&&err.stack||err)});}};";
+    "self.onmessage=function(e){var m=e.data;try{var out=self.DWZ.run(m.P,m.N,m.seed,m.rule,m.stress);self.postMessage({id:m.id,out:out});}catch(err){self.postMessage({id:m.id,error:String(err&&err.stack||err)});}};";
   const n = Math.max(1, Math.min(4, (root.navigator && navigator.hardwareConcurrency || 2) - 1));
   let workers = [], idle = [], queue = [], busy = new Map(), nextId = 1, sync = false, url = null;
   function spawn() {
@@ -476,7 +481,7 @@ dwzEngineInit(typeof window !== "undefined" ? window : globalThis);
     while (idle.length && queue.length) {
       const job = queue.shift(), w = idle.pop();
       busy.set(w, job);
-      w.postMessage({ id: job.id, P: job.P, N: job.N, seed: job.seed, rule: job.rule });
+      w.postMessage({ id: job.id, P: job.P, N: job.N, seed: job.seed, rule: job.rule, stress: job.stress });
     }
   }
   function done(w, m) {
@@ -491,7 +496,7 @@ dwzEngineInit(typeof window !== "undefined" ? window : globalThis);
     pump();
   }
   function runSync(job) {
-    setTimeout(() => { try { job.resolve(root.DWZ.run(job.P, job.N, job.seed, job.rule)); } catch (e) { job.reject(e); } }, 0);
+    setTimeout(() => { try { job.resolve(root.DWZ.run(job.P, job.N, job.seed, job.rule, job.stress)); } catch (e) { job.reject(e); } }, 0);
   }
   spawn();
   root.DWZ_POOL = {
@@ -500,7 +505,7 @@ dwzEngineInit(typeof window !== "undefined" ? window : globalThis);
     // job = {P, N, seed, rule}; tag groups jobs so cancel(tag) can drop them. Resolves with the same object DWZ.run returns.
     run(job, tag) {
       return new Promise((resolve, reject) => {
-        const j = { id: nextId++, P: job.P, N: job.N, seed: job.seed, rule: job.rule || null, tag: tag || "", resolve, reject };
+        const j = { id: nextId++, P: job.P, N: job.N, seed: job.seed, rule: job.rule || null, stress: job.stress || null, tag: tag || "", resolve, reject };
         if (sync) return runSync(j);
         queue.push(j); pump();
       });
@@ -715,12 +720,13 @@ dwzEngineInit(typeof window !== "undefined" ? window : globalThis);
     return { ages: out.ages, W: sc(out.W), T: sc(out.T), S: sc(out.S), inc: out.inc.map(v => v * U), med: out.med.map(v => v * U), out };
   }
   function schedule() { runSeq++; rangeTok++; DWZ_POOL.cancel("range"); $("btnRange").disabled = false; $("rangeOut").innerHTML = ""; $("rangeMsg").textContent = ""; clearTimeout(timer); history.replaceState(null, "", "#" + hashOf(S)); timer = setTimeout(run, 180); $("busy").style.display = "block"; }
+  const STRESS = { years: 3, ret: -0.15 }; // illustrative, not a forecast and not calibrated: stocks fall 15% a year for the first 3 years of retirement (about -39% cumulative)
   function run() {
     const seq = ++runSeq, P = buildP(S), U = S.incomeWork, t0 = performance.now(), rule = { saveRate: S.ruleSave / 100, wd: S.ruleWd / 100, equity: S.ruleEq / 100 };
     const bAlt = S.b === 0 ? DEF.b : 0;
     // main run and the "other bequest motive" pass go to different workers at the same time; stale ones are dropped
     DWZ_POOL.cancel("main");
-    const pMain = DWZ_POOL.run({ P, N: 3000, seed: 7, rule }, "main");
+    const pMain = DWZ_POOL.run({ P, N: 3000, seed: 7, rule, stress: STRESS }, "main");
     const pAlt = DWZ_POOL.run({ P: buildP(Object.assign({}, S, { b: bAlt })), N: 1500, seed: 7 }, "main");
     const pNo = S.ltc ? DWZ_POOL.run({ P: buildP(Object.assign({}, S, { ltc: 0 })), N: 1500, seed: 7 }, "main") : null;
     pMain.then(out => {
@@ -793,6 +799,19 @@ dwzEngineInit(typeof window !== "undefined" ? window : globalThis);
     $("mFit").onclick = () => { S.b = DEF.b; syncControls(); schedule(); };
     $("mZero").onclick = () => { S.b = 0; syncControls(); schedule(); };
   }
+  function renderStress() {
+    const { P, U, out, c } = last, box = $("stressOut"), a0 = c.ages[0], sc = convert(out.stress, U), spec = out.stressSpec;
+    if (!spec || a0 >= P.retire + spec.years) { box.innerHTML = `<p class="note">起點年齡已晚於退休後前 ${spec ? spec.years : 3} 年，這個壓力測試不適用。</p>`; return; }
+    const at = (cc, a) => cc.T[2][a - a0] / 12, wat = (cc, a) => cc.W[2][a - a0], ages = [P.retire + 5, 80].filter((a, i, r) => a >= a0 && a <= 99 && r.indexOf(a) === i);
+    const rows = [];
+    ages.forEach(a => { rows.push([`${a} 歲每月消費（中位）`, fmt(at(c, a)) + " 元", fmt(at(sc, a)) + " 元", at(sc, a) / at(c, a) - 1]); rows.push([`${a} 歲資產（中位）`, wan(wat(c, a)) + " 萬", wan(wat(sc, a)) + " 萬", wat(sc, a) / Math.max(wat(c, a), 1e-9) - 1]); });
+    rows.push(["退休後資產用完、改靠最低生活保障的機率", pctf(out.exhaustRate), pctf(out.stress.exhaustRate), null, (out.stress.exhaustRate - out.exhaustRate) * 100]);
+    rows.push(["身後留下資產（中位）", wan(out.bqMedian * U) + " 萬", wan(out.stress.bqMedian * U) + " 萬", out.stress.bqMedian / Math.max(out.bqMedian, 1e-9) - 1]);
+    const d = (r) => r[3] === null ? `${r[4] >= 0 ? "+" : "−"}${Math.abs(r[4]).toFixed(1)} 個百分點` : `${r[3] >= 0 ? "+" : "−"}${Math.abs(r[3] * 100).toFixed(1)}%`;
+    box.innerHTML = `<p class="sub">情境：從 ${P.retire} 歲退休起<b>連續 ${spec.years} 年，股票每年實質 −${Math.round(-spec.ret * 100)}%</b>（累積約 −${Math.round((1 - Math.pow(1 + spec.ret, spec.years)) * 100)}%），債券與其他年份照常。這是<b>示意用的壞情境，不是預測，數字也沒有經過歷史資料校準</b>；決策規則沿用原本的解，沒有因為預期壞報酬而重算（等於「事前沒料到」）。</p>` +
+      `<div class="scroll"><table><tr><th>指標</th><th>原本</th><th>壞報酬情境</th><th>變化</th></tr>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td><b>${r[2]}</b></td><td>${d(r)}</td></tr>`).join("")}</table></div>` +
+      `<p class="note">用同一組隨機數比較，所以差距主要來自這段壞報酬。主要模型假設每年報酬彼此獨立；這個測試只是用強制的順序補看「退休初期運氣差」的影響。</p>`;
+  }
   function render() {
     const { P, U, out, c, rule } = last, ages = c.ages, a0 = ages[0];
     renderKpis();
@@ -825,6 +844,7 @@ dwzEngineInit(typeof window !== "undefined" ? window : globalThis);
     const mean = (arr, lo, hi) => { let s = 0, n = 0; for (let a = lo; a < hi; a++) { const v = arr[a - a0]; if (Number.isFinite(v)) { s += v; n++; } } return n ? s / n : NaN; };
     const sdesc = (a, b, name, col) => `<div style="background:${hexA(col, 0.1)}"><b>${name}　${a}–${b} 歲</b>月消費均 ${fmt(mean(c.T[2], a, b) / 12)} 元<br>年投資均 ${wan(mean(c.S[2], a, b))} 萬／年<br>期末資產 ${wan(c.W[2][Math.min(b, endA) - a0])} 萬</div>`;
     $("stages").innerHTML = st.map((s, i) => sdesc(s.a, s.b, s.label, [c1, c2, c3, c4][i % 4])).join("");
+    renderStress();
     // table
     const rows = []; for (let a = Math.ceil(a0 / 5) * 5; a <= 95; a += 5) {
       const i = a - a0, grp = Object.entries(D.groups).find(([g, v]) => (a < 30 ? v.age === 27 : a < 35 ? v.age === 32 : a < 40 ? v.age === 37 : a < 45 ? v.age === 42 : a < 55 ? v.age === 49.5 : a < 65 ? v.age === 59.5 : v.age === 72));

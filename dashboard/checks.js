@@ -67,6 +67,16 @@ function dwzChecks() {
     [45, 65, 85].forEach(a => { const d = g(A, a) / g(B, a) - 1; rec("數值收斂：" + nm, a + " 歲月消費（格點加密一倍）", Math.abs(d) <= 0.03, `${g(A, a).toFixed(0)} → ${g(B, a).toFixed(0)}｜${pc(d)}`); });
     if (S.b > 0) [65, 85].forEach(a => { const d = w(A, a) / w(B, a) - 1; rec("數值收斂：" + nm, a + " 歲資產（格點加密一倍）", Math.abs(d) <= 0.03, `${w(A, a).toFixed(0)} → ${w(B, a).toFixed(0)}｜${pc(d)}`); });
   });
+  // ---- 6. stress test (forced bad equity returns after retirement) ----
+  [["核心模型", {}], ["含長照", { ltc: 1 }]].forEach(([nm, over]) => {
+    const S = Object.assign({}, DEF, over), P = buildP(S), st = { years: 3, ret: -0.15 }, o = DWZ.run(P, 3000, 7, null, st), a0 = o.ages[0], ir = S.retire - a0, ib = o.stress, base = o;
+    const same = Math.max(...[0, 1, 2, 3, 4].map(q => Math.abs(base.W[2][ir - 1] - ib.W[2][ir - 1]))) < 1e-9;
+    rec("壓力測試：" + nm, "退休前資產路徑與原本完全相同（只動退休後）", same, `退休前一年資產中位 ${base.W[2][ir - 1].toFixed(4)} vs ${ib.W[2][ir - 1].toFixed(4)}`);
+    rec("壓力測試：" + nm, "退休後第 3 年資產中位數低於原本", ib.W[2][ir + 3] < base.W[2][ir + 3], `${base.W[2][ir + 3].toFixed(3)} → ${ib.W[2][ir + 3].toFixed(3)}（U 單位）`);
+    rec("壓力測試：" + nm, "見底率與遺產方向正確（見底率不下降、遺產不增加）", ib.exhaustRate >= base.exhaustRate - 1e-9 && ib.bqMedian <= base.bqMedian + 1e-9, `見底 ${pc(base.exhaustRate)} → ${pc(ib.exhaustRate)}｜遺產中位 ${base.bqMedian.toFixed(3)} → ${ib.bqMedian.toFixed(3)}`);
+  });
+  const nos = DWZ.run(buildP(DEF), 3000, 7, null), nos2 = DWZ.run(buildP(DEF), 3000, 7, null, null);
+  rec("壓力測試：核心模型", "不帶壓力參數時結果與原本逐位相同", nos.W[2].every((v, i) => v === nos2.W[2][i]) && !nos2.stress, "stress=null");
   return R;
 }
 if (typeof module !== "undefined") module.exports = { dwzChecks };

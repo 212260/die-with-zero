@@ -4,7 +4,7 @@
 (function (root) {
   "use strict";
   const src = "(" + root.dwzEngineInit.toString() + ")(self);\n" +
-    "self.onmessage=function(e){var m=e.data;try{var out=self.DWZ.run(m.P,m.N,m.seed,m.rule);self.postMessage({id:m.id,out:out});}catch(err){self.postMessage({id:m.id,error:String(err&&err.stack||err)});}};";
+    "self.onmessage=function(e){var m=e.data;try{var out=self.DWZ.run(m.P,m.N,m.seed,m.rule,m.stress);self.postMessage({id:m.id,out:out});}catch(err){self.postMessage({id:m.id,error:String(err&&err.stack||err)});}};";
   const n = Math.max(1, Math.min(4, (root.navigator && navigator.hardwareConcurrency || 2) - 1));
   let workers = [], idle = [], queue = [], busy = new Map(), nextId = 1, sync = false, url = null;
   function spawn() {
@@ -22,7 +22,7 @@
     while (idle.length && queue.length) {
       const job = queue.shift(), w = idle.pop();
       busy.set(w, job);
-      w.postMessage({ id: job.id, P: job.P, N: job.N, seed: job.seed, rule: job.rule });
+      w.postMessage({ id: job.id, P: job.P, N: job.N, seed: job.seed, rule: job.rule, stress: job.stress });
     }
   }
   function done(w, m) {
@@ -37,7 +37,7 @@
     pump();
   }
   function runSync(job) {
-    setTimeout(() => { try { job.resolve(root.DWZ.run(job.P, job.N, job.seed, job.rule)); } catch (e) { job.reject(e); } }, 0);
+    setTimeout(() => { try { job.resolve(root.DWZ.run(job.P, job.N, job.seed, job.rule, job.stress)); } catch (e) { job.reject(e); } }, 0);
   }
   spawn();
   root.DWZ_POOL = {
@@ -46,7 +46,7 @@
     // job = {P, N, seed, rule}; tag groups jobs so cancel(tag) can drop them. Resolves with the same object DWZ.run returns.
     run(job, tag) {
       return new Promise((resolve, reject) => {
-        const j = { id: nextId++, P: job.P, N: job.N, seed: job.seed, rule: job.rule || null, tag: tag || "", resolve, reject };
+        const j = { id: nextId++, P: job.P, N: job.N, seed: job.seed, rule: job.rule || null, stress: job.stress || null, tag: tag || "", resolve, reject };
         if (sync) return runSync(j);
         queue.push(j); pump();
       });

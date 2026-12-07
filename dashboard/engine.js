@@ -193,7 +193,7 @@ function dwzEngineInit(root) { // self-contained: its source text is also run in
     return M;
   }
 
-  function simulateLTC(M, N, seed) {
+  function simulateLTC(M, N, seed, stress) {
     const P = M.P, n = M.n, rng = mulberry32(seed || 7), L = P.ltcCost, mort = P.ltcMort == null ? 2 : P.ltcMort, onset = M.ltcOnsetP;
     const mk = () => { const a = []; for (let i = 0; i < n; i++) { const r = new Float32Array(N); r.fill(NaN); a.push(r); } return a; };
     const W = mk(), C = mk(), MED = mk(), INC = mk(), LTC = mk(), CARE = mk();
@@ -212,7 +212,7 @@ function dwzEngineInit(root) { // self-contained: its source text is also run in
         let c = interp(M, M.cpolL[st][i], X); const e = interp(M, M.epolL[st][i], X);
         c = Math.min(Math.max(c, P.cmin), Math.max(X, P.cmin));
         const S = Math.max(X - c, 0);
-        const R = afterTax(e * lognormFactor(P.muE, P.sdE, z1) + (1 - e) * lognormFactor(P.muB, P.sdB, z2), P.taxGain);
+        const R = afterTax(e * eqFactor(stress, P, a, z1) + (1 - e) * lognormFactor(P.muB, P.sdB, z2), P.taxGain);
         const Wn = S * R;
         W[i][k] = wcur[k]; C[i][k] = c; MED[i][k] = m; INC[i][k] = M.inc[i]; LTC[i][k] = cost; CARE[i][k] = st;
         if (a >= P.retire && wcur[k] < 0.05) exhausted[k] = 1;
@@ -224,9 +224,12 @@ function dwzEngineInit(root) { // self-contained: its source text is also run in
     return { W, C, MED, INC, LTC, CARE, bq, dage, exhausted, gapY, ever, N, n };
   }
 
+  // Stress test: in the first `years` years after retirement the equity gross return is forced to 1+ret (same random numbers are still drawn, so the other paths stay comparable). Policies are NOT re-solved: it is the same decision rule meeting an unexpected bad sequence.
+  function eqFactor(stress, P, a, z1) { return stress && a >= P.retire && a < P.retire + stress.years ? 1 + stress.ret : lognormFactor(P.muE, P.sdE, z1); }
+
   // Monte-Carlo simulation. Returns per-age arrays [age][path] (NaN when dead).
   function simulate(M, N, seed, opts) {
-    opts = opts || {};
+    opts = opts || {}; const stress = opts.stress;
     const P = M.P, n = M.n, rng = mulberry32(seed || 7);
     const mk = () => { const a = []; for (let i = 0; i < n; i++) { const r = new Float32Array(N); r.fill(NaN); a.push(r); } return a; };
     const W = mk(), C = mk(), MED = mk(), INC = mk();
@@ -251,7 +254,7 @@ function dwzEngineInit(root) { // self-contained: its source text is also run in
         } else { c = interp(M, M.cpol[i], X); e = interp(M, M.epol[i], X); }
         c = Math.min(Math.max(c, P.cmin), Math.max(X, P.cmin));
         const S = Math.max(X - c, 0);
-        const R = afterTax(e * lognormFactor(P.muE, P.sdE, z1) + (1 - e) * lognormFactor(P.muB, P.sdB, z2), P.taxGain);
+        const R = afterTax(e * eqFactor(stress, P, a, z1) + (1 - e) * lognormFactor(P.muB, P.sdB, z2), P.taxGain);
         const Wn = S * R;
         W[i][k] = wcur[k]; C[i][k] = c; MED[i][k] = m; INC[i][k] = M.inc[i];
         if (a >= P.retire && wcur[k] < 0.05) exhausted[k] = 1;
@@ -316,10 +319,11 @@ function dwzEngineInit(root) { // self-contained: its source text is also run in
     };
   }
 
-  function run(P, N, seed, withRule) {
+  function run(P, N, seed, withRule, stress) {
     const M = P.ltc ? solveLTC(makeModel(P)) : solve(makeModel(P));
     const sim = P.ltc ? simulateLTC(M, N || 3000, seed || 7) : simulate(M, N || 3000, seed || 7);
     const out = summarize(M, sim);
+    if (stress) { const ss = P.ltc ? simulateLTC(M, N || 3000, seed || 7, stress) : simulate(M, N || 3000, seed || 7, { stress }); out.stress = summarize(M, ss); out.stressSpec = stress; }
     if (withRule) { const sr = simulate(M, N || 3000, seed || 7, { rule: withRule }); out.rule = summarize(M, sr); }
     return out;
   }
