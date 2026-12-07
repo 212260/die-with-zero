@@ -116,6 +116,27 @@ function dwzChecks() {
       if (bad) nanFails.push(JSON.stringify(raw).slice(0, 120));
     }
     rec("輸入防呆", `fuzz：${ran} 組合法隨機設定跑完整引擎，輸出皆有限、機率介於 0–1`, nanFails.length === 0, nanFails[0] || "全部通過"); }
+  // ---- 8. random-settings anomaly audit: hard invariants over the whole output (seeded; browser audit ran 120 settings, 0 hard anomalies) ----
+  { const rng = DWZ.mulberry32(9051), Ur = (a, b) => a + (b - a) * rng(); let probs = [], ran = 0;
+    for (let t = 0; t < 10; t++) {
+      const raw = t % 2 ? {} : { incomeWork: Math.exp(Ur(Math.log(2e5), Math.log(3e6))), w0: Math.exp(Ur(Math.log(1e4), Math.log(1.5e7))), retire: Math.round(Ur(50, 75)), start: Math.round(Ur(25, 60)), medMult: Ur(0.5, 4), muE: Ur(-2, 10), ltc: rng() < 0.4 ? 1 : 0, b: rng() < 0.4 ? 0 : Ur(0, 40) };
+      if (t % 2) keys.forEach(k => { if (rng() < 0.5) { const sp = SPEC[k]; raw[k] = sp.opts ? sp.opts[Math.floor(rng() * sp.opts.length)] : Ur(sp.min, sp.max); } });
+      const S = normalize(raw).S, P = buildP(S), o = DWZ.run(P, 300, 5 + t, null); ran++;
+      const tol = v => 1e-6 * (1 + Math.abs(v)); let why = "";
+      for (let i = 0; i < o.ages.length && !why; i++) {
+        if (o.alive[i] < 1) continue;
+        for (const arr of [o.W, o.T, o.S]) for (let q = 0; q < 5; q++) if (!Number.isFinite(arr[q][i])) why = "非有限值@" + o.ages[i];
+        if (!why && o.alive[i] >= 50) {
+          for (const arr of [o.W, o.T]) for (let q = 0; q < 4; q++) if (arr[q][i] > arr[q + 1][i] + tol(arr[q + 1][i])) why = "分位數順序@" + o.ages[i];
+          if (!why && o.T[0][i] < P.cmin * (1 - 1e-6)) why = "消費低於安全網@" + o.ages[i];
+          if (!why && o.W[0][i] < -1e-9) why = "資產為負@" + o.ages[i];
+        }
+      }
+      if (!why && !(o.exhaustRate >= 0 && o.exhaustRate <= 1)) why = "機率超出 0–1";
+      if (!why && !(o.bqMedian >= 0)) why = "遺產為負";
+      if (why) probs.push(why + " " + JSON.stringify(raw).slice(0, 80));
+    }
+    rec("隨機設定異常審計", `${ran} 組隨機設定：數值有限、分位數遞增、消費不低於安全網、資產不為負、機率在 0–1、遺產不為負`, probs.length === 0, probs[0] || "全部通過"); }
   return R;
 }
 if (typeof module !== "undefined") module.exports = { dwzChecks };
