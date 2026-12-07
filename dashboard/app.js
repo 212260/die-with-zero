@@ -118,7 +118,7 @@
     });
     if (cfg.alive) { // late ages rest on few surviving paths: shade them and say so
       const ti = cfg.alive.findIndex((n, i) => i > 0 && n < MIN_PATHS);
-      if (ti > 0) { const xa = X(cfg.series[0].x[ti]); g.fillStyle = hexA(css("--panel"), 0.6); g.fillRect(xa, T, L + pw - xa, ph); g.fillStyle = css("--ink2"); g.textAlign = "right"; g.textBaseline = "top"; g.font = "11px sans-serif"; g.fillText("仍活著的路徑少於 " + MIN_PATHS + " 條，僅供參考", L + pw - 4, T + ph - 18); g.font = "11.5px sans-serif"; cfg._thin = ti; }
+      if (ti > 0) { const xa = X(cfg.series[0].x[ti]); g.fillStyle = hexA(css("--panel"), 0.6); g.fillRect(xa, T, L + pw - xa, ph); g.fillStyle = css("--ink2"); g.textAlign = "right"; g.textBaseline = "top"; g.font = "11px sans-serif"; g.fillText("仍活著的模擬人生少於 " + MIN_PATHS + " 個，僅供參考", L + pw - 4, T + ph - 18); g.font = "11.5px sans-serif"; cfg._thin = ti; }
     }
     (cfg.points || []).forEach(p => { g.fillStyle = css("--ink"); g.strokeStyle = css("--panel"); g.lineWidth = 2; g.beginPath(); const x = X(p.x), y = Y(p.y); g.moveTo(x, y - 6); g.lineTo(x + 6, y); g.lineTo(x, y + 6); g.lineTo(x - 6, y); g.closePath(); g.stroke(); g.fill(); });
     if (hover !== undefined && hover !== null) {
@@ -135,7 +135,7 @@
       const xs = cfg.series[0].x; let i = Math.round(a - xs[0]); if (i < 0 || i >= xs.length) { tip.style.display = "none"; return; }
       drawChart(id, cfg, i);
       const rows = cfg.series.filter(s => s.name).map(s => `<div><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${s.color};margin-right:6px"></span>${s.name}：<b>${s.lo ? cfg.yfmt(s.lo[i]) + " – " + cfg.yfmt(s.hi[i]) : cfg.yfmt(s.y[i])}</b></div>`).join("");
-      tip.innerHTML = `<div><b>${xs[i]} 歲</b>${cfg.alive ? `<span style="color:var(--ink2);font-size:11px">｜仍活著 ${cfg.alive[i]} 條路徑${cfg.alive[i] < MIN_PATHS ? "（太少，易跳動）" : ""}</span>` : ""}</div>${rows}`; tip.style.display = "block";
+      tip.innerHTML = `<div><b>${xs[i]} 歲</b>${cfg.alive ? `<span style="color:var(--ink2);font-size:11px">｜仍活著 ${cfg.alive[i]} 個模擬人生${cfg.alive[i] < MIN_PATHS ? "（太少，易跳動）" : ""}</span>` : ""}</div>${rows}`; tip.style.display = "block";
       tip.style.left = Math.min(ev.clientX + 14, window.innerWidth - 260) + "px"; tip.style.top = (ev.clientY + 14) + "px";
     });
     cv.addEventListener("mouseleave", () => { tip.style.display = "none"; if (charts[id]) drawChart(id, charts[id]); });
@@ -211,8 +211,8 @@
     // conclusion sentence
     const mode = MODE_ZERO() ? "死時剩零（b=0）" : MODE_FIT() ? "依國人消費回推（b=" + DEF.b + "）" : "自訂（b=" + S.b + "）";
     let tail;
-    if (S.b === 0) tail = out.floorAge ? `中位數路徑的資產約在 <b>${out.floorAge} 歲</b>用完，之後靠安全網補到最低生活水位；退休後有 <b>${pctf(out.exhaustRate)}</b> 的路徑需要安全網補足（不等於破產）。` : `退休後有 <b>${pctf(out.exhaustRate)}</b> 的路徑需要安全網補足（不等於破產）。`;
-    else tail = `中位數路徑到 99 歲仍留有約 <b>${wan(c.W[2][99 - a0])} 萬</b>，這是遺產動機 b=${S.b} 的結果，不是「剩零」；退休後需安全網的機率 ${pctf(out.exhaustRate)}${alt ? "，若改成死時剩零則為 <b>" + pctf(alt.exh) + "</b>" : ""}。`;
+    if (S.b === 0) tail = out.floorAge ? `中位數那一組的資產約在 <b>${out.floorAge} 歲</b>用完，之後靠安全網補到最低生活水位；退休後有 <b>${pctf(out.exhaustRate)}</b> 的模擬人生需要安全網補足（不等於破產）。` : `退休後有 <b>${pctf(out.exhaustRate)}</b> 的模擬人生需要安全網補足（不等於破產）。`;
+    else tail = `中位數那一組到 99 歲仍留有約 <b>${wan(c.W[2][99 - a0])} 萬</b>，這是遺產動機 b=${S.b} 的結果，不是「剩零」；退休後需安全網的機率 ${pctf(out.exhaustRate)}${alt ? "，若改成死時剩零則為 <b>" + pctf(alt.exh) + "</b>" : ""}。`;
     const ltcNote = out.ltc ? `<br>已納入<b>未驗證的示意</b>長照情境（費用與機率參數來源待查）：一生用到長照的比例約 ${pctf(out.ltc.everCare)}，年費用 ${wan(S.ltcCost)} 萬；「不納入」的對照見下方指標。` : "";
     $("concl").innerHTML = `${mode}：${kA} 歲每月約可花 <b>${fmt(c65)}</b> 元（中位，含自付醫療），${P.retire <= a0 ? "目前" : "退休時"}資產約 <b>${wan(c.W[2][ri])}</b> 萬（P10–P90：${wan(p10)}–${wan(p90)} 萬）。${tail}${ltcNote}`;
     const chips = [`工作期年所得 ${fmt(S.incomeWork)}`, `退休 ${S.retire} 歲`, `退休後年收入 ${fmt(S.incomeRet)}`, `${S.start > 25 ? "目前" : "起始"}資產 ${wan(S.w0)} 萬`];

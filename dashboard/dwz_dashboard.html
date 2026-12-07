@@ -73,6 +73,7 @@ th{color:var(--ink2);font-weight:600;background:var(--panel);position:sticky;top
 <div class="wrap">
 <aside id="panel" aria-label="參數">
   <div class="presets" id="presets"></div>
+  <p class="hint">上面的情境只是示範用的輸入組合，不是建議；套用後請改成你自己的數字。</p>
   <div id="controls"></div>
   <p class="hint">改任何數值會自動重算（約 1 秒）。「存為對照」會把目前結果以灰色虛線留在圖上。</p>
   <div class="presets"><button class="primary" id="btnSnap">存為對照</button><button id="btnClear">清除對照</button><button id="btnReset">全部重設</button></div>
@@ -82,7 +83,7 @@ th{color:var(--ink2);font-weight:600;background:var(--panel);position:sticky;top
     <div class="chips" id="chips"></div>
     <div id="concl" role="status" aria-live="polite">計算中…</div>
     <p class="disc"><b>這不是對你個人的預測，也不是投資建議</b>，是一個簡化的單人模型在假設下算出的中位數；偏好參數是配適值、未經獨立驗證，瀏覽器引擎與 Python 參考實作（已做報酬樣本均值校正）在基準情境的資產中位數相差約 1–2%。另一種遺產動機的對照值以 1,500 條模擬路徑估計，與主結果有小幅抽樣差。完整限制見頁底。</p>
-    <details class="how"><summary>怎麼讀這份結果</summary><div class="note"><p>① 金額是<b>實質</b>（今天的）新台幣、每位成人等值，模型是<b>單人</b>，沒有配偶子女。② 數字是<b>中位數</b>（一半的路徑比它好、一半比它差），帶是 P10–P90；只統計活著的人，長壽風險被低估。③ 「需靠安全網」是資產用完後由最低生活保障補足，不是破產。④ 預設偏好是用全國各年齡消費配適的，代表「一般人實際的花法」，不是你該怎麼花。</p></div></details>
+    <details class="how"><summary>怎麼讀這份結果</summary><div class="note"><p>① 金額是<b>實質</b>（今天的）新台幣、每位成人等值，模型是<b>單人</b>，沒有配偶子女。② 數字是<b>中位數</b>（一半的模擬人生比它好、一半比它差），帶是 P10–P90；只統計活著的人，長壽風險被低估。③ 「需靠安全網」是資產用完後由最低生活保障補足，不是破產。④ 預設偏好是用全國各年齡消費配適的，代表「一般人實際的花法」，不是你該怎麼花。⑤ 「模擬人生」＝程式隨機抽 4,000 組報酬與醫療支出、各自走完一生；圖上的線與帶是這些人生的統計，不是某個人的命運。</p></div></details>
   </section>
   <div class="card" id="rangeCard"><h2>與資料相容的參數區間（不是信賴區間）</h2><p class="sub">偏好參數（γ、b、β、股票報酬）由 7 個年齡層消費配適，彼此可以互換（尤其 γ 完全無法從資料識別），所以單一組數字不該被當成精確答案。注意：這個區間只反映「擬合平坦區」，不含模型設定錯誤（戶長年齡代理個人、橫斷面混入世代差異等），真正的不確定性更大。下面用「配適誤差與最佳解相差不到 0.02」的幾組參數各算一次，看結論會在多大範圍內變動。</p><button id="btnRange" class="primary">計算範圍</button> <span class="note" id="rangeMsg"></span><div id="rangeOut" class="note" style="margin-top:6px"></div></div>
   <div class="kpis" id="kpis"></div>
@@ -92,13 +93,13 @@ th{color:var(--ink2);font-weight:600;background:var(--panel);position:sticky;top
   <div class="card"><h2>人生階段（以中位數判定）</h2><div class="stage" id="stages"></div></div>
   <details class="fold"><summary>年投資＝收入 − 消費（圖）</summary><p class="sub">單位：萬元／年，負值＝動用資產。</p><canvas id="c3" class="chart sm" role="img" aria-label="年投資路徑圖"></canvas></details>
   <details class="fold"><summary>分年齡明細（新台幣表）</summary><div class="scroll"><table id="tbl"></table></div></details>
-  <div class="card"><h2>單一變數掃描：把一個變數從 A 變到 B，一次看結果</h2>
+  <details class="fold" id="sweepD"><summary>進階：單一變數掃描（把一個變數從 A 變到 B，一次看結果）</summary><div class="card" style="margin-top:8px">
     <div class="two"><div class="ctl"><label for="swVar">要掃描的變數</label><select id="swVar"></select></div>
     <div class="ctl"><label for="swMetric">顯示指標</label><select id="swMetric"></select></div></div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="note">從</span><input type="number" id="swFrom" aria-label="掃描起點" style="width:110px"><span class="note">到</span><input type="number" id="swTo" aria-label="掃描終點" style="width:110px"><span class="note">共</span><input type="number" id="swN" aria-label="點數" value="7" min="3" max="11" style="width:60px"><span class="note">點</span><button class="primary" id="btnSweep">執行掃描</button><span class="note" id="swMsg" aria-live="polite"></span></div>
     <p class="note" id="swHint" style="margin:6px 0 0"></p><p class="note warn" id="swWarn" role="status" aria-live="polite" style="margin:2px 0 0"></p>
     <canvas id="c4" class="chart sm" role="img" aria-label="掃描結果圖"></canvas>
-    <details style="margin-top:6px"><summary class="note">完整指標表</summary><div class="scroll"><table id="swTbl"></table></div></details></div>
+    <details style="margin-top:6px"><summary class="note">完整指標表</summary><div class="scroll"><table id="swTbl"></table></div></details></div></details>
   <details class="fold" id="aboutD"><summary>說明與限制</summary><div class="note" id="about" style="margin-top:6px"></div></details>
 </main>
 </div>
@@ -679,7 +680,7 @@ dwzEngineInit(typeof window !== "undefined" ? window : globalThis);
     });
     if (cfg.alive) { // late ages rest on few surviving paths: shade them and say so
       const ti = cfg.alive.findIndex((n, i) => i > 0 && n < MIN_PATHS);
-      if (ti > 0) { const xa = X(cfg.series[0].x[ti]); g.fillStyle = hexA(css("--panel"), 0.6); g.fillRect(xa, T, L + pw - xa, ph); g.fillStyle = css("--ink2"); g.textAlign = "right"; g.textBaseline = "top"; g.font = "11px sans-serif"; g.fillText("仍活著的路徑少於 " + MIN_PATHS + " 條，僅供參考", L + pw - 4, T + ph - 18); g.font = "11.5px sans-serif"; cfg._thin = ti; }
+      if (ti > 0) { const xa = X(cfg.series[0].x[ti]); g.fillStyle = hexA(css("--panel"), 0.6); g.fillRect(xa, T, L + pw - xa, ph); g.fillStyle = css("--ink2"); g.textAlign = "right"; g.textBaseline = "top"; g.font = "11px sans-serif"; g.fillText("仍活著的模擬人生少於 " + MIN_PATHS + " 個，僅供參考", L + pw - 4, T + ph - 18); g.font = "11.5px sans-serif"; cfg._thin = ti; }
     }
     (cfg.points || []).forEach(p => { g.fillStyle = css("--ink"); g.strokeStyle = css("--panel"); g.lineWidth = 2; g.beginPath(); const x = X(p.x), y = Y(p.y); g.moveTo(x, y - 6); g.lineTo(x + 6, y); g.lineTo(x, y + 6); g.lineTo(x - 6, y); g.closePath(); g.stroke(); g.fill(); });
     if (hover !== undefined && hover !== null) {
@@ -696,7 +697,7 @@ dwzEngineInit(typeof window !== "undefined" ? window : globalThis);
       const xs = cfg.series[0].x; let i = Math.round(a - xs[0]); if (i < 0 || i >= xs.length) { tip.style.display = "none"; return; }
       drawChart(id, cfg, i);
       const rows = cfg.series.filter(s => s.name).map(s => `<div><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${s.color};margin-right:6px"></span>${s.name}：<b>${s.lo ? cfg.yfmt(s.lo[i]) + " – " + cfg.yfmt(s.hi[i]) : cfg.yfmt(s.y[i])}</b></div>`).join("");
-      tip.innerHTML = `<div><b>${xs[i]} 歲</b>${cfg.alive ? `<span style="color:var(--ink2);font-size:11px">｜仍活著 ${cfg.alive[i]} 條路徑${cfg.alive[i] < MIN_PATHS ? "（太少，易跳動）" : ""}</span>` : ""}</div>${rows}`; tip.style.display = "block";
+      tip.innerHTML = `<div><b>${xs[i]} 歲</b>${cfg.alive ? `<span style="color:var(--ink2);font-size:11px">｜仍活著 ${cfg.alive[i]} 個模擬人生${cfg.alive[i] < MIN_PATHS ? "（太少，易跳動）" : ""}</span>` : ""}</div>${rows}`; tip.style.display = "block";
       tip.style.left = Math.min(ev.clientX + 14, window.innerWidth - 260) + "px"; tip.style.top = (ev.clientY + 14) + "px";
     });
     cv.addEventListener("mouseleave", () => { tip.style.display = "none"; if (charts[id]) drawChart(id, charts[id]); });
@@ -772,8 +773,8 @@ dwzEngineInit(typeof window !== "undefined" ? window : globalThis);
     // conclusion sentence
     const mode = MODE_ZERO() ? "死時剩零（b=0）" : MODE_FIT() ? "依國人消費回推（b=" + DEF.b + "）" : "自訂（b=" + S.b + "）";
     let tail;
-    if (S.b === 0) tail = out.floorAge ? `中位數路徑的資產約在 <b>${out.floorAge} 歲</b>用完，之後靠安全網補到最低生活水位；退休後有 <b>${pctf(out.exhaustRate)}</b> 的路徑需要安全網補足（不等於破產）。` : `退休後有 <b>${pctf(out.exhaustRate)}</b> 的路徑需要安全網補足（不等於破產）。`;
-    else tail = `中位數路徑到 99 歲仍留有約 <b>${wan(c.W[2][99 - a0])} 萬</b>，這是遺產動機 b=${S.b} 的結果，不是「剩零」；退休後需安全網的機率 ${pctf(out.exhaustRate)}${alt ? "，若改成死時剩零則為 <b>" + pctf(alt.exh) + "</b>" : ""}。`;
+    if (S.b === 0) tail = out.floorAge ? `中位數那一組的資產約在 <b>${out.floorAge} 歲</b>用完，之後靠安全網補到最低生活水位；退休後有 <b>${pctf(out.exhaustRate)}</b> 的模擬人生需要安全網補足（不等於破產）。` : `退休後有 <b>${pctf(out.exhaustRate)}</b> 的模擬人生需要安全網補足（不等於破產）。`;
+    else tail = `中位數那一組到 99 歲仍留有約 <b>${wan(c.W[2][99 - a0])} 萬</b>，這是遺產動機 b=${S.b} 的結果，不是「剩零」；退休後需安全網的機率 ${pctf(out.exhaustRate)}${alt ? "，若改成死時剩零則為 <b>" + pctf(alt.exh) + "</b>" : ""}。`;
     const ltcNote = out.ltc ? `<br>已納入<b>未驗證的示意</b>長照情境（費用與機率參數來源待查）：一生用到長照的比例約 ${pctf(out.ltc.everCare)}，年費用 ${wan(S.ltcCost)} 萬；「不納入」的對照見下方指標。` : "";
     $("concl").innerHTML = `${mode}：${kA} 歲每月約可花 <b>${fmt(c65)}</b> 元（中位，含自付醫療），${P.retire <= a0 ? "目前" : "退休時"}資產約 <b>${wan(c.W[2][ri])}</b> 萬（P10–P90：${wan(p10)}–${wan(p90)} 萬）。${tail}${ltcNote}`;
     const chips = [`工作期年所得 ${fmt(S.incomeWork)}`, `退休 ${S.retire} 歲`, `退休後年收入 ${fmt(S.incomeRet)}`, `${S.start > 25 ? "目前" : "起始"}資產 ${wan(S.w0)} 萬`];
