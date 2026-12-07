@@ -483,6 +483,21 @@
     }).catch(e => { console.error(e); $("btnRange").disabled = false; $("rangeMsg").textContent = "計算失敗"; });
   }
   $("btnRange").onclick = runRange;
+  // user manual (rendered into the page at build time from docs/ntd_dashboard_manual.md)
+  (function () {
+    const dlg = $("manualDlg"); if (!dlg) return;
+    const body = $("manualBody");
+    const open = anchor => {
+      if (!body.children.length) { body.innerHTML = "<p>這個版本沒有內嵌說明書。請開啟 <code>dwz_dashboard.html</code>（單檔版，內含說明書），或閱讀 <code>docs/ntd_dashboard_manual.md</code>。</p>"; }
+      if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", ""); }
+      if (anchor) { const t = document.getElementById(anchor); if (t) t.scrollIntoView(); } else body.scrollTop = 0;
+    };
+    const close = () => { if (dlg.close) dlg.close(); else dlg.removeAttribute("open"); };
+    $("btnManual").onclick = () => open(); $("btnManual2").onclick = () => open(); $("manualClose").onclick = close;
+    dlg.querySelectorAll(".mnav a").forEach(a => a.addEventListener("click", e => { e.preventDefault(); const t = document.getElementById(a.dataset.mn); if (t) t.scrollIntoView(); }));
+    dlg.addEventListener("click", e => { if (e.target === dlg) close(); });
+    document.addEventListener("keydown", e => { if ((e.key === "?" || e.key === "？") && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || ""))) { e.preventDefault(); dlg.open ? close() : open(); } });
+  })();
 
   // ---------- init ----------
   $("about").innerHTML = `<p><b>資料：</b>主計總處 114 年家庭收支調查（附表 3 依戶長年齡、統計表 6 依所得五分位）、內政部 113 年簡易生命表。戶的數字以 人數<sup>0.5</sup> 換算成「每位成人等值」。</p>

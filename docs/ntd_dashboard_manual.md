@@ -219,5 +219,6 @@
 ## 11. 重新建立與測試（給維護者）
 
 - 單檔由 `python build_dashboard.py` 重建（會把資料、預設值、引擎、Worker 池、參數與介面內嵌）。
+- 本說明書會在建置時轉成頁面內的彈出視窗（頂端「使用說明書」按鈕、頁底按鈕或按 `?` 開啟，`Esc` 關閉）。**改了這份 `.md` 後要重跑 `build_dashboard.py` 並提交 `dwz_dashboard.html`**，否則 CI 的重建比對會失敗。轉換器只支援本文用到的語法（標題、列表、表格、粗體、行內程式碼、引用）。開發用的 `index.html`（未建置）沒有內嵌說明書，按鈕會提示改用單檔版。
 - 回歸檢查：瀏覽器開 `dashboard/test.html`；或 `node dashboard/run_checks.js`（GitHub Actions 也會跑，但尚未有人確認結果；本機沒有 node 時 `run_checks.js` 未實際跑過）。
 - 修改引擎或預設值後，請重跑 golden 對照與收斂檢查，並更新 `docs/ntd_dashboard.md`。

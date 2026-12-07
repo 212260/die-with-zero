@@ -9,7 +9,7 @@
 @media (prefers-color-scheme:dark){:root{--bg:#14171b;--panel:#1c2026;--ink:#e8eaed;--ink2:#a1a8b3;--line:#2c323a;--grid:#262b32;--c1:#6ea4ff;--c2:#ff9b6a;--c3:#4fd1a0;--c4:#8d95a1;--warn:#ff8a7a;--chip:#222c3d}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif}
-header{padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+header{padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel);display:flex;gap:12px;align-items:flex-start;justify-content:space-between}header .ht{min-width:0}
 header h1{margin:0;font-size:18px}header p{margin:2px 0 0;color:var(--ink2);font-size:12.5px}
 .wrap{display:grid;grid-template-columns:340px 1fr;gap:16px;padding:16px 20px;max-width:1500px;margin:auto}
 @media(max-width:1000px){.wrap{grid-template-columns:1fr}}
@@ -66,12 +66,26 @@ th{color:var(--ink2);font-weight:600;background:var(--panel);position:sticky;top
 .warn{color:var(--warn)}.note{font-size:12px;color:var(--ink2)}
 #busy{position:fixed;right:14px;bottom:14px;background:var(--c1);color:#fff;padding:5px 12px;border-radius:999px;font-size:12px;display:none}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:1200px){.two{grid-template-columns:1fr}}
+footer.foot{padding:18px 20px 70px;text-align:center;color:var(--ink2);font-size:12px;border-top:1px solid var(--line);margin-top:8px}
+dialog#manualDlg{width:min(860px,94vw);max-height:90vh;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);overflow:hidden}
+dialog#manualDlg[open]{display:flex;flex-direction:column}
+dialog#manualDlg::backdrop{background:rgba(0,0,0,.45)}
+.mbar{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);font-size:15px}
+.mnav{display:flex;flex-wrap:wrap;gap:4px 12px;padding:8px 16px;border-bottom:1px solid var(--line);font-size:12px}.mnav a{color:var(--c1);text-decoration:none}.mnav a:hover{text-decoration:underline}
+.mbody{padding:6px 18px 24px;overflow:auto;line-height:1.65}
+.mbody h2{font-size:18px;margin:14px 0 6px}.mbody h3{font-size:15.5px;margin:20px 0 6px;padding-top:6px;border-top:1px solid var(--line)}.mbody h4{font-size:14px;margin:14px 0 4px}
+.mbody blockquote{margin:8px 0;padding:6px 12px;border-left:3px solid var(--warn);background:var(--chip);border-radius:4px}
+.mbody code{background:var(--chip);padding:0 4px;border-radius:4px;font-size:12.5px}
+.mbody .scroll{max-height:none;overflow-x:auto}.mbody ul,.mbody ol{padding-left:22px;margin:4px 0}.mbody p{margin:6px 0}.mbody table{margin:6px 0}.mbody td,.mbody th{white-space:normal;text-align:left}
 </style>
 </head>
 <body>
 <header>
+<div class="ht">
 <h1>剩零生命週期儀表板（新台幣版）</h1>
 <p>輸入你的條件，看「效用最大化、死時剩零」下的資產、消費、投資路徑；金額都是今天的新台幣（實質）。基準值由主計總處 114 年家庭收支調查回推。教育與研究用途，非投資建議。</p>
+</div>
+<button id="btnManual" class="primary" aria-haspopup="dialog" title="開啟使用說明書（快捷鍵 ?）">使用說明書</button>
 </header>
 <div class="wrap">
 <aside id="panel" aria-label="參數">
@@ -109,6 +123,8 @@ th{color:var(--ink2);font-weight:600;background:var(--panel);position:sticky;top
   <details class="fold" id="aboutD"><summary>說明與限制</summary><div class="note" id="about" style="margin-top:6px"></div></details>
 </main>
 </div>
+<footer class="foot"><button id="btnManual2" aria-haspopup="dialog">開啟使用說明書</button><p>教育與研究用途，不是對你個人的預測，也不是投資或理財建議。快捷鍵：按 ? 開啟說明書，Esc 關閉。</p></footer>
+<!--MANUAL-->
 <div class="tip" id="tip"></div><div id="busy" aria-live="polite">計算中…</div><button class="primary" id="fab">↓ 調整參數</button>
 <script src="data.js"></script>
 <script src="defaults.js"></script>
