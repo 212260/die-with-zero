@@ -43,6 +43,9 @@ canvas{width:100%;display:block}
 .mode button.on{background:var(--c1);color:#fff}
 #concl{font-size:15px;line-height:1.55;margin:2px 0 4px}#concl b{font-variant-numeric:tabular-nums}
 .disc{font-size:11.5px;color:var(--ink2);margin:0}
+#demo{display:none;background:#fff4d6;color:#5c4400;border:1px solid #e6c65c;border-radius:8px;padding:5px 10px;margin:4px 0;font-size:12.5px}
+@media(prefers-color-scheme:dark){#demo{background:#3a3114;color:#ffe9a8;border-color:#7a6521}}
+.evid{font-size:11.5px;color:var(--ink2);margin:4px 0 0}.evid span{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 8px;margin:1px 3px 1px 0}.evid .u{border-color:var(--warn);color:var(--warn)}
 .kpi .d.alt{color:var(--ink)}
 details.fold{margin-bottom:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:8px 14px}
 details.fold>summary{font-weight:600}
@@ -81,15 +84,16 @@ th{color:var(--ink2);font-weight:600;background:var(--panel);position:sticky;top
 <main>
   <section id="hero" aria-label="結論">
     <div class="chips" id="chips"></div>
+    <div id="demo" role="note"><b>這是示範資料（全國平均），不是你的狀況。</b>請先在左側改成你自己的條件，再讀下面的結論。</div>
     <div id="concl" role="status" aria-live="polite">計算中…</div>
+    <p class="evid" id="evid"><b>這些數字的依據：</b><span>資料：主計總處 114 年調查、內政部 113 年生命表</span><span>擬合值：γ、b、β、股票報酬 2%（由消費資料反推，非市場預期、γ 無法識別）</span><span>假設：醫療年增率、稅率、通膨侵蝕</span><span class="u">未驗證：長照（開啟時）</span></p>
     <p class="disc"><b>這不是對你個人的預測，也不是投資建議</b>，是一個簡化的單人模型在假設下算出的中位數；偏好參數是配適值、未經獨立驗證，瀏覽器引擎與 Python 參考實作（已做報酬樣本均值校正）在基準情境的資產中位數相差約 1–2%。另一種遺產動機的對照值以 1,500 條模擬路徑估計，與主結果有小幅抽樣差。完整限制見頁底。</p>
     <details class="how"><summary>怎麼讀這份結果</summary><div class="note"><p>① 金額是<b>實質</b>（今天的）新台幣、每位成人等值，模型是<b>單人</b>，沒有配偶子女。② 數字是<b>中位數</b>（一半的模擬人生比它好、一半比它差），帶是 P10–P90；只統計活著的人，長壽風險被低估。③ 「需靠安全網」是資產用完後由最低生活保障補足，不是破產。④ 預設偏好是用全國各年齡消費配適的，代表「一般人實際的花法」，不是你該怎麼花。⑤ 「模擬人生」＝程式隨機抽 4,000 組報酬與醫療支出、各自走完一生；圖上的線與帶是這些人生的統計，不是某個人的命運。</p></div></details>
   </section>
-  <div class="card" id="rangeCard"><h2>與資料相容的參數區間（不是信賴區間）</h2><p class="sub">偏好參數（γ、b、β、股票報酬）由 7 個年齡層消費配適，彼此可以互換（尤其 γ 完全無法從資料識別），所以單一組數字不該被當成精確答案。注意：這個區間只反映「擬合平坦區」，不含模型設定錯誤（戶長年齡代理個人、橫斷面混入世代差異等），真正的不確定性更大。下面用「配適誤差與最佳解相差不到 0.02」的幾組參數各算一次，看結論會在多大範圍內變動。</p><button id="btnRange" class="primary">計算範圍</button> <span class="note" id="rangeMsg"></span><div id="rangeOut" class="note" style="margin-top:6px"></div></div>
   <div class="kpis" id="kpis"></div>
   <details class="fold" id="moreKpi"><summary>更多指標</summary><div class="kpis" id="kpis2" style="margin:8px 0 0"></div></details>
-  <div class="card"><h2>1. 資產（期初，單位：萬元）</h2><p class="sub">深色線＝中位數；淺色帶＝P25–P75、P10–P90（僅存活者，長壽風險因此被低估）。背景色塊為人生階段。</p><canvas id="c1" class="chart" role="img" aria-label="資產路徑圖"></canvas></div>
-  <div class="card"><h2>2. 每月消費（含自付醫療，單位：元／月）</h2><p class="sub">菱形＝主計總處 114 年同年齡層「每位成人等值」全國平均；你的所得若不同，請看所得五分位情境。灰色虛線＝安全網下限（最低生活消費＋醫療）；中位數貼在這條線上，代表自有資產已用完、由安全網補足，不是預測的消費水準。</p><div class="legend" id="lg2"></div><canvas id="c2" class="chart" role="img" aria-label="每月消費路徑圖"></canvas></div>
+  <div class="card"><h2>1. 每月消費（含自付醫療，單位：元／月）</h2><p class="sub"><b>怎麼看：</b>深色線是中間那一組每月能花多少；它不是你該花的金額，而是這組假設下的模擬結果。菱形＝主計總處 114 年同年齡層「每位成人等值」全國平均；你的所得若不同，請看所得五分位情境。灰色虛線＝安全網下限（最低生活消費＋醫療）；中位數貼在這條線上，代表自有資產已用完、由安全網補足，不是預測的消費水準。</p><div class="legend" id="lg2"></div><canvas id="c2" class="chart" role="img" aria-label="每月消費路徑圖"></canvas></div>
+  <div class="card"><h2>2. 資產（期初，單位：萬元）</h2><p class="sub"><b>怎麼看：</b>深色線是「中間那一組」的資產，淺色帶是大多數情況的範圍；帶越寬，結果越不確定。深色線＝中位數；淺色帶＝P25–P75、P10–P90（僅存活者，長壽風險因此被低估）。背景色塊為人生階段。</p><canvas id="c1" class="chart" role="img" aria-label="資產路徑圖"></canvas></div>
   <div class="card"><h2>人生階段（以中位數判定）</h2><div class="stage" id="stages"></div></div>
   <details class="fold"><summary>年投資＝收入 − 消費（圖）</summary><p class="sub">單位：萬元／年，負值＝動用資產。</p><canvas id="c3" class="chart sm" role="img" aria-label="年投資路徑圖"></canvas></details>
   <details class="fold"><summary>分年齡明細（新台幣表）</summary><div class="scroll"><table id="tbl"></table></div></details>
@@ -100,6 +104,7 @@ th{color:var(--ink2);font-weight:600;background:var(--panel);position:sticky;top
     <p class="note" id="swHint" style="margin:6px 0 0"></p><p class="note warn" id="swWarn" role="status" aria-live="polite" style="margin:2px 0 0"></p>
     <canvas id="c4" class="chart sm" role="img" aria-label="掃描結果圖"></canvas>
     <details style="margin-top:6px"><summary class="note">完整指標表</summary><div class="scroll"><table id="swTbl"></table></div></details></div></details>
+  <details class="fold" id="rangeCard"><summary>進階：與資料相容的參數區間</summary><div style="margin-top:6px"><h2 style="font-size:14px;margin:0 0 4px">不是信賴區間</h2><p class="sub">偏好參數（γ、b、β、股票報酬）由 7 個年齡層消費配適，彼此可以互換（尤其 γ 完全無法從資料識別），所以單一組數字不該被當成精確答案。注意：這個區間只反映「擬合平坦區」，不含模型設定錯誤（戶長年齡代理個人、橫斷面混入世代差異等），真正的不確定性更大。下面用「配適誤差與最佳解相差不到 0.02」的幾組參數各算一次，看結論會在多大範圍內變動。</p><button id="btnRange" class="primary">計算範圍</button> <span class="note" id="rangeMsg"></span><div id="rangeOut" class="note" style="margin-top:6px"></div></div></details>
   <details class="fold" id="aboutD"><summary>說明與限制</summary><div class="note" id="about" style="margin-top:6px"></div></details>
 </main>
 </div>
