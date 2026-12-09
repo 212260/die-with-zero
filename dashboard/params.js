@@ -10,7 +10,7 @@
     cmin: Math.round(D.cmin_q1),
     medWork: Math.round(avg(D.profile.medical, 25, 64) / 100) * 100, med65: Math.round(D.profile.medical[D.profile.medical.length - 1] / 100) * 100,
     medMult: 1, medK: 3, medSigma: 0.5,
-    gamma: F.gamma, beta: F.beta, b: F.b, netPen: 0, memory: F.memory, hmid: F.hmid, hfloor: 0.3,
+    gamma: F.gamma, beta: F.beta, b: F.b, netPen: 3, memory: F.memory, hmid: F.hmid, hfloor: 0.3,
     muE: F.muE, sdE: 17, muB: 1, sdB: 5, corr: 0,
     house: 0, houseAge: 75,
     taxWork: 0, taxPension: 0, taxGain: 0, pensionInfl: 0,

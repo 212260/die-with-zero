@@ -6,7 +6,7 @@ function dwzChecks() {
   const pc = x => (x * 100).toFixed(1) + "%";
   // ---- 1. golden: core model vs Python ----
   G.cases.forEach(c => {
-    const S = Object.assign({}, DEF, c.over), P = buildP(S), U = S.incomeWork, o = DWZ.run(P, 4000, 7, null), a0 = o.ages[0];
+    const S = Object.assign({}, DEF, { netPen: 0 }, c.over), P = buildP(S), U = S.incomeWork, o = DWZ.run(P, 4000, 7, null), a0 = o.ages[0];
     G.ages.filter(a => a >= a0).forEach(a => {
       const py = c.py.map(r => r.ages[a]), mc = (py[0][0] + py[1][0]) / 2, mw = (py[0][1] + py[1][1]) / 2;
       const js = [o.T[2][a - a0] * U / 12, o.W[2][a - a0] * U / 1e4];
@@ -49,7 +49,7 @@ function dwzChecks() {
   // ---- 4. LTC golden: on/off pairs vs the independent Python implementation ----
   if (GL) GL.cases.forEach(c => {
     const over = c.over === "q1" ? (() => { const D = DWZ_DATA, q = D.quintile, k = Object.keys(q)[0]; let t = 0, n = 0; D.ages.forEach((ag, i) => { if (ag >= 30 && ag <= 64) { t += D.profile.disp_income[i]; n++; } }); const NA = D.income_mean / (t / n), inc = Math.round(q[k].disp * NA); return { incomeWork: inc, incomeRet: Math.round(inc * DWZ_DATA.ret_income / DWZ_DATA.income_mean), w0: Math.round(0.3 * inc) }; })() : c.over;
-    const S = Object.assign({}, DEF, over), U = S.incomeWork, a0 = S.start, i65 = Math.max(65, a0) - a0;
+    const S = Object.assign({}, DEF, { netPen: 0 }, over), U = S.incomeWork, a0 = S.start, i65 = Math.max(65, a0) - a0;
     const off = DWZ.run(buildP(S), 4000, 7, null), on = DWZ.run(buildP(Object.assign({}, S, { ltc: 1, ltcCost: c.cost })), 4000, 7, null);
     const js = { off: { retW: off.retW, c65: off.T[2][i65], bq: off.bqMedian, exh: off.exhaustRate }, on: { retW: on.retW, c65: on.T[2][i65], bq: on.bqMedian, exh: on.exhaustRate, ever: on.ltc.everCare, costMean: on.ltc.costMean } };
     const avg = (k, s) => (c.py[0][s][k] + c.py[1][s][k]) / 2, spread = (k, s) => Math.abs(c.py[0][s][k] - c.py[1][s][k]) / Math.max(Math.abs(avg(k, s)), 1e-9);
