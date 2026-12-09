@@ -103,11 +103,30 @@
     $("concl").innerHTML = `<span class="warn"><b>沒有算出結果：</b>${what}。圖表仍是上一次的結果，請改回合理的數字，或</span> <button id="btnErrReset" class="primary">還原為預設值</button>`;
     $("btnErrReset").onclick = () => { S = Object.assign({}, DEF); snap = null; clearRB(); clampNotes = []; showClamp(); syncControls(); schedule(); };
   }
+  const valStr = v => typeof v === "number" ? (Math.abs(v) >= 1000 ? fmt(v) : String(Math.round(v * 100) / 100)) : String(v);
+  const LABELS = {}; CTL.forEach(([t, items]) => items.forEach(it => LABELS[it[0]] = it[1]));
+  // Difference attribution: how much would the median monthly consumption move if each changed input went back to the national-average default?
+  // One DP run per changed input (same seed, 1,500 paths); effects are one-at-a-time and need not add up.
+  function runAttr(seq, out) {
+    const box = $("attr"); DWZ_POOL.cancel("attr");
+    const keys = Object.keys(DEF).filter(k => S[k] !== DEF[k]).sort((x, y) => BASIC.includes(y) - BASIC.includes(x)).slice(0, 8);
+    if (!keys.length) { box.style.display = "none"; return; }
+    box.style.display = "block"; box.textContent = "計算與全國平均的差異…";
+    const kA = Math.max(65, out.ages[0]), cur = Object.assign({}, S);
+    const job = s => { const U = s.incomeWork; return DWZ_POOL.run({ P: buildP(s), N: 1500, seed: 7 }, "attr").then(o => { const i = kA - o.ages[0]; return i >= 0 && i < o.ages.length ? o.T[2][i] * U / 12 : NaN; }); };
+    Promise.all([job(cur), job(DEF), ...keys.map(k => job(Object.assign({}, cur, { [k]: DEF[k] })))]).then(([ref, base, ...rs]) => {
+      if (seq !== runSeq) return;
+      const eff = keys.map((k, i) => ({ k, d: rs[i] - ref })).filter(e => Number.isFinite(e.d)).sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, 3);
+      const sg = v => (v >= 0 ? "+" : "−") + fmt(Math.abs(v));
+      const rows = eff.map(e => `<li><b>${LABELS[e.k] || e.k}</b>（你 ${valStr(cur[e.k])}／預設 ${valStr(DEF[e.k])}）：改回預設，每月會 ${sg(e.d)} 元</li>`).join("");
+      box.innerHTML = `<b>和全國平均相比：</b>你的 ${kA} 歲每月消費（中位）約 <b>${fmt(ref)}</b> 元，全國平均設定下約 ${fmt(base)} 元（差 ${sg(ref - base)} 元）。差距主要來自：<ul style="margin:4px 0 0 18px;padding:0">${rows}</ul><span class="hint">各項是「只把那一項改回預設」的效果，彼此互相影響，不一定相加；每項用 1,500 條模擬估計，小於約 2% 的差異可能只是雜訊。${Object.keys(DEF).filter(k => S[k] !== DEF[k]).length > 8 ? "已改動超過 8 項，只比較了前 8 項（基本條件優先）。" : ""}</span>`;
+    }).catch(e => { console.error(e); if (seq === runSeq) box.style.display = "none"; });
+  }
   function run() {
     const seq = ++runSeq, P = buildP(S), U = S.incomeWork, t0 = performance.now(), rule = { saveRate: S.ruleSave / 100, wd: S.ruleWd / 100, equity: S.ruleEq / 100 };
     const bAlt = S.b === 0 ? DEF.b : 0;
     // main run and the "other bequest motive" pass go to different workers at the same time; stale ones are dropped
-    DWZ_POOL.cancel("main");
+    DWZ_POOL.cancel("main"); DWZ_POOL.cancel("attr");
     const pMain = DWZ_POOL.run({ P, N: 3000, seed: 7, rule, stress: STRESS }, "main");
     const pAlt = DWZ_POOL.run({ P: buildP(Object.assign({}, S, { b: bAlt })), N: 1500, seed: 7 }, "main");
     const pNo = S.ltc ? DWZ_POOL.run({ P: buildP(Object.assign({}, S, { ltc: 0 })), N: 1500, seed: 7 }, "main") : null;
@@ -115,7 +134,7 @@
       if (seq !== runSeq) return;
       const prev = last;
       last = { P, U, out, c: convert(out, U), rule: convert(out.rule, U), ms: performance.now() - t0, alt: null, prev: prev ? { c65: prev.kp65, ret: prev.kpRet } : null };
-      render(); $("busy").style.display = "none";
+      render(); $("busy").style.display = "none"; runAttr(seq, out);
       if (pNo) pNo.then(o => { if (seq !== runSeq || !last || last.out !== out) return; last.noLtc = { ret: o.retW * U, bq: o.bqMedian * U, exh: o.exhaustRate, c65: o.T[2][Math.max(65, o.ages[0]) - o.ages[0]] * U / 12 }; renderKpis(); }).catch(console.error);
       pAlt.then(a => {
         if (seq !== runSeq || !last || last.out !== out) return;
@@ -291,9 +310,9 @@
     const w = document.createElement("div"); w.className = "ctl";
     if (type.startsWith("sel:")) {
       const opts = type.slice(4).split(",").map(o => o.split("="));
-      w.innerHTML = `<label for="i_${k}">${label}</label><select id="i_${k}" data-k="${k}">${opts.map(o => `<option value="${o[0]}">${o[1]}</option>`).join("")}</select>` + (help ? `<p class="hint">${help}</p>` : "");
+      w.innerHTML = `<label for="i_${k}"><span>${label}</span><span class="tag" data-tag="${k}"></span></label><select id="i_${k}" data-k="${k}">${opts.map(o => `<option value="${o[0]}">${o[1]}</option>`).join("")}</select>` + (help ? `<p class="hint">${help}</p>` : "");
     } else {
-      w.innerHTML = `<label for="i_${k}"><span>${label}</span></label><div class="row"><input type="range" min="${mn}" max="${mx}" step="${step}" data-k="${k}" aria-label="${label}（滑桿）"><input id="i_${k}" type="number" inputmode="decimal" min="${mn}" max="${mx}" step="${step}" data-k="${k}"></div>` + (help ? `<p class="hint">${help}</p>` : "");
+      w.innerHTML = `<label for="i_${k}"><span>${label}</span><span class="tag" data-tag="${k}"></span></label><div class="row"><input type="range" min="${mn}" max="${mx}" step="${step}" data-k="${k}" aria-label="${label}（滑桿）"><input id="i_${k}" type="number" inputmode="decimal" min="${mn}" max="${mx}" step="${step}" data-k="${k}"></div>` + (help ? `<p class="hint">${help}</p>` : "");
     }
     return w;
   }
@@ -369,6 +388,7 @@
   }
   function syncControls() {
     document.querySelectorAll("[data-k]").forEach(el => { const v = S[el.dataset.k]; if (document.activeElement !== el || el.type === "range") el.value = v; });
+    document.querySelectorAll("[data-tag]").forEach(t => { const k = t.dataset.tag, ch = S[k] !== DEF[k]; t.className = "tag" + (ch ? " chg" : ""); t.textContent = ch ? "已改（預設 " + valStr(DEF[k]) + "）" : "預設"; });
   }
   const MAIN_PRESETS = ["全國平均（基準）", "只領勞保年金", "55 歲退休", "醫療 ×2.5"];
   function clearRB() { document.querySelectorAll("#retBreak input").forEach(e => e.value = ""); for (const id of ["rbMsg", "rbInvMsg"]) { const m = $(id); if (m) m.textContent = ""; } }
