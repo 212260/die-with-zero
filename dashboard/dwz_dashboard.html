@@ -116,7 +116,7 @@ dialog#manualDlg::backdrop{background:rgba(0,0,0,.45)}
   <div class="card"><h2>人生階段（以中位數判定）</h2><div class="stage" id="stages"></div></div>
   <div class="card" id="planCard"><h2>你的行動計劃表（逐年檢查點）</h2><p class="sub"><b>怎麼用：</b>每年對照一次。「偏保守」＝這組假設下較差的四分之一情境（P25）還能做到的程度，建議以它規劃；「中位」＝中間情境。實際資產若低於「警戒線」（P10，約每十次有一次比它差），就該重新檢視：多存、晚退休或降低花費。這是模擬結果，不是保證，也不是建議你該花多少。</p><div class="scroll"><table id="planTbl"></table></div><p class="sub" id="planNote"></p><div class="row" style="gap:8px;margin-top:6px"><button id="btnPlanCsv" type="button">下載 CSV</button><button id="btnPlanPrint" type="button">列印計劃表</button></div></div>
   <details class="fold" id="grpMore"><summary>更多指標與明細（終身消費、年投資圖、分年齡表）</summary>
-  <details class="fold" id="moreKpi"><summary>更多指標</summary><div class="kpis" id="kpis2" style="margin:8px 0 0"></div></details>
+  <div id="moreKpi"><div class="kpis" id="kpis2" style="margin:8px 0 10px"></div></div>
   <details class="fold"><summary>年投資＝收入 − 消費（圖）</summary><p class="sub">單位：萬元／年，負值＝動用資產。</p><canvas id="c3" class="chart sm" role="img" aria-label="年投資路徑圖"></canvas></details>
   <details class="fold"><summary>分年齡明細（新台幣表）</summary><div class="scroll"><table id="tbl"></table></div></details>
   </details>
