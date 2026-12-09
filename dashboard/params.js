@@ -96,6 +96,19 @@
     ]],
   ];
 
+  // ---- field registry: unit / price basis / kind for every control (the single source for the unit tag next to inputs and the 欄位一覽 table in the manual) ----
+  // kind: 你的狀況＝你自己的數字；官方資料＝預設取自統計；假設值＝模型假設；配適值＝由消費資料配適；示意（未驗證）＝來源待查；對照組＝只用在傳統法則對照
+  const META = {
+    incomeWork: ["元／年", "實質", "你的狀況"], incomeRet: ["元／年", "實質", "你的狀況"], flat: ["", "", "假設值"], start: ["歲", "", "你的狀況"], retire: ["歲", "", "你的狀況"],
+    w0: ["元", "實質", "你的狀況"], sex: ["", "", "官方資料"], shift: ["年", "", "假設值"],
+    cmin: ["元／年", "實質", "官方資料"], medWork: ["元／年", "實質", "官方資料"], med65: ["元／年", "實質", "官方資料"], medMult: ["倍", "", "假設值"], medK: ["%／年", "實質", "假設值"], medSigma: ["對數標準差", "", "假設值"],
+    gamma: ["", "", "配適值"], beta: ["", "", "配適值"], b: ["", "", "配適值"], netPen: ["", "", "假設值"], memory: ["0–1", "", "配適值"], hmid: ["歲", "", "配適值"],
+    muE: ["%／年", "實質", "配適值"], sdE: ["%／年", "", "假設值"], muB: ["%／年", "實質", "假設值"], sdB: ["%／年", "", "假設值"], corr: ["相關係數", "", "假設值"],
+    house: ["元", "實質", "你的狀況"], houseAge: ["歲", "", "你的狀況"],
+    taxWork: ["%", "", "假設值"], taxPension: ["%", "", "假設值"], taxGain: ["%", "", "假設值"], pensionInfl: ["%／年", "", "假設值"],
+    ltc: ["", "", "示意（未驗證）"], ltcCost: ["元／年", "實質", "示意（未驗證）"], ltcTarget: ["%", "", "示意（未驗證）"], ltcMort: ["倍", "", "示意（未驗證）"],
+    ruleSave: ["%", "", "對照組"], ruleWd: ["%", "", "對照組"], ruleEq: ["%", "", "對照組"],
+  };
   // ---- input spec + normalizer (pure, no DOM): the single place that decides which setting values are acceptable ----
   const SPEC = {};
   CTL.forEach(([t, items]) => items.forEach(it => {
@@ -128,5 +141,5 @@
     });
     return { S, notes };
   }
-  root.DWZ_PARAMS = { DEF, buildP, CTL, SPEC, normalize };
+  root.DWZ_PARAMS = { DEF, buildP, CTL, SPEC, META, normalize };
 })(typeof window !== "undefined" ? window : globalThis);

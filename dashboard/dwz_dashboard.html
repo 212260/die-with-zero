@@ -23,6 +23,7 @@ summary{cursor:pointer;font-weight:600;padding:4px 0}
 .ctl input[type=number]{width:104px;padding:3px 5px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
 .ctl select{width:100%;padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
 .hint{font-size:11.5px;color:var(--ink2);margin:0}
+.unit{font-size:11.5px;color:var(--ink2);white-space:nowrap;min-width:3.2em}
 .tag{font-size:11px;color:var(--ink2);opacity:.75;white-space:nowrap}.tag.chg{opacity:1;color:var(--c4);font-weight:600}
 .presets{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
 button{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:3px 10px;cursor:pointer}
@@ -149,6 +150,7 @@ dialog#manualDlg::backdrop{background:rgba(0,0,0,.45)}
 <h4 id="mn4">3.1 我的基本條件（左側，預設展開）</h4>
 <div class="scroll"><table><tr><th>欄位</th><th>意思</th><th>注意</th></tr><tr><td>工作期平均年所得（元）</td><td>工作期間每年的平均所得</td><td>預設 737,979＝全國 30–64 歲每位成人等值，含薪資、經營所得、移轉、自用住宅設算租金，不含財產所得</td></tr><tr><td>退休後年收入（元）</td><td>退休後每年的固定收入</td><td>預設 494,749＝65 歲以上全國平均，<b>含年金、子女給付、設算租金</b>。只領勞保平均約 231,744</td></tr><tr><td>退休年齡</td><td>幾歲開始領退休收入</td><td>50–75 歲</td></tr><tr><td>目前年齡（模型起點）</td><td>從幾歲開始算</td><td>25–75 歲；搭配「目前持有資產」可問「我現在 X 歲、已存 Y 元，接下來怎麼花」。所得與醫療曲線仍取全國同年齡值</td></tr><tr><td>目前持有資產（元）</td><td>模型起點時的可動用資產</td><td><b>不含自住房</b>；房產另有「房產」欄</td></tr><tr><td>醫療倍率</td><td>同時放大工作期與 65 歲以上的自付醫療</td><td>國民醫療保健支出口徑較高，可試 2–3 倍</td></tr><tr><td>股票報酬 %</td><td>股票的長期實質報酬</td><td>預設 2% 是「配適消費資料的值」，<b>不是市場預期</b>；核心模型基準為 5%</td></tr><tr><td>納入長照情境</td><td>開啟長照狀態</td><td>見第 7 節，是<b>未驗證的示意情境</b></td></tr></table></div>
 <p><b>輸入範圍</b>：每個數字欄位都有可輸入範圍（與滑桿相同）。從網址帶入的值會立刻檢查：超出範圍的數字改回範圍內，不是數字或不在選項內的值改用預設，年齡必須是整數；手動輸入超出範圍的數字，離開欄位後才改回（打字途中不計算）。被修正的欄位會在結論上方列出。若計算真的失敗，結論位置會顯示「沒有算出結果」與「還原為預設值」按鈕，而不是一直停在「計算中…」。</p>
+<p><b>每個欄位的單位與口徑</b>：輸入框右側標有單位（元／年、歲、%／年…）。本說明書最後的「欄位一覽」列出每個欄位的單位、價格口徑（實質＝今天的新台幣）、性質（你的狀況／官方資料／假設值／配適值／示意（未驗證）／對照組）、預設值、範圍與說明；這張表由程式從控制項自動產生，不會與畫面不一致。</p>
 <p><b>退休收入分項填寫（選填）</b>：在「退休後年收入」下方可展開，填勞保老年年金、勞退、其他固定收入（元／年），合計會自動填入上面的欄位。勞保、勞退<b>不幫你試算</b>，數字請自己從勞保局、勞退個人專戶等查到的結果填入。<br>下方另有「小計算機」：填每月投入、投入年數、股票實質年報酬 %、退休後分幾年領完（後三項留空有預設值；只知道名目報酬可填名目報酬與通膨，換成實質）。它用年複利累積到退休，再以年金公式平均分給退休後每一年。<b>只是算術，不是預測，也不保證</b>；算完要按「帶入」才會寫進「自己投資換算」欄並加進合計。這是把本金領完的算法；金額與報酬請用實質值；須是「起始資產」以外的另外投資，否則會重複計算。</p>
 <h4 id="mn4">3.2 進階參數（研究者模式，預設收合）</h4>
 <div class="scroll"><table><tr><th>分組</th><th>內容</th></tr><tr><td>所得與年齡</td><td>工作期所得曲線（依全國年齡或整段持平）、死亡率表（全體／男／女）、多活幾年（壓力測試）</td></tr><tr><td>必要消費與醫療</td><td>最低生活消費、工作期與 65 歲以上自付醫療、醫療年增率、單年波動</td></tr><tr><td>偏好</td><td>風險趨避 γ、時間偏好 β、遺產動機 b、記憶紅利、享受能力下滑中點</td></tr><tr><td>市場報酬</td><td>股票與債券的報酬、波動、相關</td></tr><tr><td>房產</td><td>可變現房產淨值與變現年齡</td></tr><tr><td>稅與通膨</td><td>工作期／退休後稅負、投資利得稅、退休收入被通膨侵蝕</td></tr><tr><td>長照</td><td>年費用、一生機率、需長照後的死亡風險倍數</td></tr><tr><td>對照組：傳統法則</td><td>工作期儲蓄率、退休後提領率、股票比重</td></tr></table></div>
@@ -739,6 +741,19 @@ dwzEngineInit(typeof window !== "undefined" ? window : globalThis);
     ]],
   ];
 
+  // ---- field registry: unit / price basis / kind for every control (the single source for the unit tag next to inputs and the 欄位一覽 table in the manual) ----
+  // kind: 你的狀況＝你自己的數字；官方資料＝預設取自統計；假設值＝模型假設；配適值＝由消費資料配適；示意（未驗證）＝來源待查；對照組＝只用在傳統法則對照
+  const META = {
+    incomeWork: ["元／年", "實質", "你的狀況"], incomeRet: ["元／年", "實質", "你的狀況"], flat: ["", "", "假設值"], start: ["歲", "", "你的狀況"], retire: ["歲", "", "你的狀況"],
+    w0: ["元", "實質", "你的狀況"], sex: ["", "", "官方資料"], shift: ["年", "", "假設值"],
+    cmin: ["元／年", "實質", "官方資料"], medWork: ["元／年", "實質", "官方資料"], med65: ["元／年", "實質", "官方資料"], medMult: ["倍", "", "假設值"], medK: ["%／年", "實質", "假設值"], medSigma: ["對數標準差", "", "假設值"],
+    gamma: ["", "", "配適值"], beta: ["", "", "配適值"], b: ["", "", "配適值"], netPen: ["", "", "假設值"], memory: ["0–1", "", "配適值"], hmid: ["歲", "", "配適值"],
+    muE: ["%／年", "實質", "配適值"], sdE: ["%／年", "", "假設值"], muB: ["%／年", "實質", "假設值"], sdB: ["%／年", "", "假設值"], corr: ["相關係數", "", "假設值"],
+    house: ["元", "實質", "你的狀況"], houseAge: ["歲", "", "你的狀況"],
+    taxWork: ["%", "", "假設值"], taxPension: ["%", "", "假設值"], taxGain: ["%", "", "假設值"], pensionInfl: ["%／年", "", "假設值"],
+    ltc: ["", "", "示意（未驗證）"], ltcCost: ["元／年", "實質", "示意（未驗證）"], ltcTarget: ["%", "", "示意（未驗證）"], ltcMort: ["倍", "", "示意（未驗證）"],
+    ruleSave: ["%", "", "對照組"], ruleWd: ["%", "", "對照組"], ruleEq: ["%", "", "對照組"],
+  };
   // ---- input spec + normalizer (pure, no DOM): the single place that decides which setting values are acceptable ----
   const SPEC = {};
   CTL.forEach(([t, items]) => items.forEach(it => {
@@ -771,7 +786,7 @@ dwzEngineInit(typeof window !== "undefined" ? window : globalThis);
     });
     return { S, notes };
   }
-  root.DWZ_PARAMS = { DEF, buildP, CTL, SPEC, normalize };
+  root.DWZ_PARAMS = { DEF, buildP, CTL, SPEC, META, normalize };
 })(typeof window !== "undefined" ? window : globalThis);
 
 </script>
@@ -783,7 +798,7 @@ dwzEngineInit(typeof window !== "undefined" ? window : globalThis);
   const { DEF, buildP } = DWZ_PARAMS;
   const dispWork = (() => { let t = 0, c = 0; D.ages.forEach((a, i) => { if (a >= 30 && a <= 64) { t += D.profile.disp_income[i]; c++; } }); return t / c; })(), ratioNA = D.income_mean / dispWork;
 
-  const CTL = DWZ_PARAMS.CTL, normalize = DWZ_PARAMS.normalize;
+  const CTL = DWZ_PARAMS.CTL, normalize = DWZ_PARAMS.normalize, META = DWZ_PARAMS.META;
   let clampNotes = []; // corrections made by normalize (URL values, typed values); shown above the conclusion
   let importInfo = ""; // message about the last settings import; cleared by the next edit (see schedule)
   function showClamp() { const el = $("clampMsg"); if (!el) return; const parts = []; if (importInfo) parts.push(importInfo); if (clampNotes.length) parts.push(clampNotes.join("；") + "。超出範圍的輸入會讓結果失去意義。"); el.style.display = parts.length ? "block" : "none"; el.textContent = parts.join(" "); }
@@ -1115,7 +1130,7 @@ dwzEngineInit(typeof window !== "undefined" ? window : globalThis);
       const opts = type.slice(4).split(",").map(o => o.split("="));
       w.innerHTML = `<label for="i_${k}"><span>${label}</span><span class="tag" data-tag="${k}"></span></label><select id="i_${k}" data-k="${k}">${opts.map(o => `<option value="${o[0]}">${o[1]}</option>`).join("")}</select>` + (help ? `<p class="hint">${help}</p>` : "");
     } else {
-      w.innerHTML = `<label for="i_${k}"><span>${label}</span><span class="tag" data-tag="${k}"></span></label><div class="row"><input type="range" min="${mn}" max="${mx}" step="${step}" data-k="${k}" aria-label="${label}（滑桿）"><input id="i_${k}" type="number" inputmode="decimal" min="${mn}" max="${mx}" step="${step}" data-k="${k}"></div>` + (help ? `<p class="hint">${help}</p>` : "");
+      w.innerHTML = `<label for="i_${k}"><span>${label}</span><span class="tag" data-tag="${k}"></span></label><div class="row"><input type="range" min="${mn}" max="${mx}" step="${step}" data-k="${k}" aria-label="${label}（滑桿）"><input id="i_${k}" type="number" inputmode="decimal" min="${mn}" max="${mx}" step="${step}" data-k="${k}">${META[k] && META[k][0] ? `<span class="unit">${META[k][0]}</span>` : ""}</div>` + (help ? `<p class="hint">${help}</p>` : "");
     }
     return w;
   }
@@ -1347,7 +1362,18 @@ dwzEngineInit(typeof window !== "undefined" ? window : globalThis);
   (function () {
     const dlg = $("manualDlg"); if (!dlg) return;
     const body = $("manualBody");
+    // 欄位一覽: generated from CTL + DEF + META, so it cannot drift from the controls
+    const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    function fieldTable() {
+      const rows = []; CTL.forEach(([grp, items]) => items.forEach(([k, label, mn, mx, , type, help]) => {
+        const m = META[k] || ["", "", ""], isSel = String(type).startsWith("sel:"), sel = isSel ? String(type).slice(4).split(",").map(o => o.split("=")) : null;
+        const def = isSel ? (sel.find(o => o[0] === String(DEF[k])) || [0, DEF[k]])[1] : valStr(DEF[k]), rng = isSel ? sel.map(o => o[1]).join("／") : valStr(mn) + "–" + valStr(mx);
+        rows.push(`<tr><td>${esc(label)}<br><span class="note">${esc(grp)}</span></td><td>${esc(m[0] || "—")}</td><td>${esc(m[1] || "—")}</td><td>${esc(m[2] || "—")}</td><td>${esc(def)}</td><td>${esc(rng)}</td><td>${esc(help || "")}</td></tr>`);
+      }));
+      return `<h3 id="mn-fields">欄位一覽（由程式自動產生）</h3><p>每個輸入欄的單位、價格口徑、性質、預設值、可輸入範圍與說明。<b>口徑「實質」＝今天的新台幣（已扣通膨）</b>。性質：你的狀況＝你自己的數字；官方資料＝預設取自統計；假設值＝模型假設；配適值＝由消費資料配適、未必是你的偏好；示意（未驗證）＝來源待查；對照組＝只用在傳統法則對照。</p><div class="scroll"><table><tr><th>欄位</th><th>單位</th><th>口徑</th><th>性質</th><th>預設</th><th>範圍</th><th>說明</th></tr>${rows.join("")}</table></div>`;
+    }
     const open = anchor => {
+      if (body.children.length && !$("mn-fields")) body.insertAdjacentHTML("beforeend", fieldTable());
       if (!body.children.length) { body.innerHTML = "<p>這個版本沒有內嵌說明書。請開啟 <code>dwz_dashboard.html</code>（單檔版，內含說明書），或閱讀 <code>docs/ntd_dashboard_manual.md</code>。</p>"; }
       if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", ""); }
       if (anchor) { const t = document.getElementById(anchor); if (t) t.scrollIntoView(); } else body.scrollTop = 0;

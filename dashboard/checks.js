@@ -4,6 +4,15 @@ function dwzChecks() {
   const { DEF, buildP } = DWZ_PARAMS, G = DWZ_GOLDEN, GL = typeof DWZ_GOLDEN_LTC !== "undefined" ? DWZ_GOLDEN_LTC : null, R = [];
   const rec = (sec, name, ok, detail) => R.push({ sec, name, ok: !!ok, detail: detail || "" });
   const pc = x => (x * 100).toFixed(1) + "%";
+  // ---- 0. field registry: every control has unit / basis / kind, money and return fields say 實質, and no DEF key is left without a control ----
+  { const { CTL, META } = DWZ_PARAMS, ks = []; CTL.forEach(([t, its]) => its.forEach(x => ks.push(x[0])));
+    const noMeta = ks.filter(k => !META[k] || !META[k][2]), metaOnly = Object.keys(META).filter(k => !ks.includes(k));
+    rec("欄位登記表", "每個控制項都有登記（性質）；登記表沒有多餘的鍵", noMeta.length === 0 && metaOnly.length === 0, noMeta.concat(metaOnly).join(",") || ks.length + " 欄");
+    const bad = ks.filter(k => META[k] && /元|%／年/.test(META[k][0]) && ["muE", "muB", "incomeWork", "incomeRet", "w0", "house", "cmin", "medWork", "med65", "medK", "ltcCost"].includes(k) && META[k][1] !== "實質");
+    rec("欄位登記表", "金額與報酬欄（實質口徑）都標了「實質」", bad.length === 0, bad.join(","));
+    const noCtl = Object.keys(DEF).filter(k => !ks.includes(k));
+    rec("欄位登記表", "DEF 的鍵都有控制項（內部參數 hfloor 除外）", noCtl.every(k => k === "hfloor"), noCtl.join(","));
+  }
   // ---- 1. golden: core model vs Python ----
   G.cases.forEach(c => {
     const S = Object.assign({}, DEF, { netPen: 0 }, c.over), P = buildP(S), U = S.incomeWork, o = DWZ.run(P, 4000, 7, null), a0 = o.ages[0];

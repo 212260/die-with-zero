@@ -5,7 +5,7 @@
   const { DEF, buildP } = DWZ_PARAMS;
   const dispWork = (() => { let t = 0, c = 0; D.ages.forEach((a, i) => { if (a >= 30 && a <= 64) { t += D.profile.disp_income[i]; c++; } }); return t / c; })(), ratioNA = D.income_mean / dispWork;
 
-  const CTL = DWZ_PARAMS.CTL, normalize = DWZ_PARAMS.normalize;
+  const CTL = DWZ_PARAMS.CTL, normalize = DWZ_PARAMS.normalize, META = DWZ_PARAMS.META;
   let clampNotes = []; // corrections made by normalize (URL values, typed values); shown above the conclusion
   let importInfo = ""; // message about the last settings import; cleared by the next edit (see schedule)
   function showClamp() { const el = $("clampMsg"); if (!el) return; const parts = []; if (importInfo) parts.push(importInfo); if (clampNotes.length) parts.push(clampNotes.join("；") + "。超出範圍的輸入會讓結果失去意義。"); el.style.display = parts.length ? "block" : "none"; el.textContent = parts.join(" "); }
@@ -337,7 +337,7 @@
       const opts = type.slice(4).split(",").map(o => o.split("="));
       w.innerHTML = `<label for="i_${k}"><span>${label}</span><span class="tag" data-tag="${k}"></span></label><select id="i_${k}" data-k="${k}">${opts.map(o => `<option value="${o[0]}">${o[1]}</option>`).join("")}</select>` + (help ? `<p class="hint">${help}</p>` : "");
     } else {
-      w.innerHTML = `<label for="i_${k}"><span>${label}</span><span class="tag" data-tag="${k}"></span></label><div class="row"><input type="range" min="${mn}" max="${mx}" step="${step}" data-k="${k}" aria-label="${label}（滑桿）"><input id="i_${k}" type="number" inputmode="decimal" min="${mn}" max="${mx}" step="${step}" data-k="${k}"></div>` + (help ? `<p class="hint">${help}</p>` : "");
+      w.innerHTML = `<label for="i_${k}"><span>${label}</span><span class="tag" data-tag="${k}"></span></label><div class="row"><input type="range" min="${mn}" max="${mx}" step="${step}" data-k="${k}" aria-label="${label}（滑桿）"><input id="i_${k}" type="number" inputmode="decimal" min="${mn}" max="${mx}" step="${step}" data-k="${k}">${META[k] && META[k][0] ? `<span class="unit">${META[k][0]}</span>` : ""}</div>` + (help ? `<p class="hint">${help}</p>` : "");
     }
     return w;
   }
@@ -569,7 +569,18 @@
   (function () {
     const dlg = $("manualDlg"); if (!dlg) return;
     const body = $("manualBody");
+    // 欄位一覽: generated from CTL + DEF + META, so it cannot drift from the controls
+    const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    function fieldTable() {
+      const rows = []; CTL.forEach(([grp, items]) => items.forEach(([k, label, mn, mx, , type, help]) => {
+        const m = META[k] || ["", "", ""], isSel = String(type).startsWith("sel:"), sel = isSel ? String(type).slice(4).split(",").map(o => o.split("=")) : null;
+        const def = isSel ? (sel.find(o => o[0] === String(DEF[k])) || [0, DEF[k]])[1] : valStr(DEF[k]), rng = isSel ? sel.map(o => o[1]).join("／") : valStr(mn) + "–" + valStr(mx);
+        rows.push(`<tr><td>${esc(label)}<br><span class="note">${esc(grp)}</span></td><td>${esc(m[0] || "—")}</td><td>${esc(m[1] || "—")}</td><td>${esc(m[2] || "—")}</td><td>${esc(def)}</td><td>${esc(rng)}</td><td>${esc(help || "")}</td></tr>`);
+      }));
+      return `<h3 id="mn-fields">欄位一覽（由程式自動產生）</h3><p>每個輸入欄的單位、價格口徑、性質、預設值、可輸入範圍與說明。<b>口徑「實質」＝今天的新台幣（已扣通膨）</b>。性質：你的狀況＝你自己的數字；官方資料＝預設取自統計；假設值＝模型假設；配適值＝由消費資料配適、未必是你的偏好；示意（未驗證）＝來源待查；對照組＝只用在傳統法則對照。</p><div class="scroll"><table><tr><th>欄位</th><th>單位</th><th>口徑</th><th>性質</th><th>預設</th><th>範圍</th><th>說明</th></tr>${rows.join("")}</table></div>`;
+    }
     const open = anchor => {
+      if (body.children.length && !$("mn-fields")) body.insertAdjacentHTML("beforeend", fieldTable());
       if (!body.children.length) { body.innerHTML = "<p>這個版本沒有內嵌說明書。請開啟 <code>dwz_dashboard.html</code>（單檔版，內含說明書），或閱讀 <code>docs/ntd_dashboard_manual.md</code>。</p>"; }
       if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", ""); }
       if (anchor) { const t = document.getElementById(anchor); if (t) t.scrollIntoView(); } else body.scrollTop = 0;
