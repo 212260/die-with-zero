@@ -36,7 +36,7 @@ button:hover{border-color:var(--c1)}button.primary{background:var(--c1);color:#f
 canvas{width:100%;display:block}
 .chart{height:clamp(200px,26vw,300px)}.chart.sm{height:clamp(180px,20vw,230px)}
 :focus-visible{outline:2px solid var(--c1);outline-offset:2px}
-#hero{position:sticky;top:0;z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+#hero{position:static;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 @media(max-width:1000px){#hero{position:static}}
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
 .chip{background:var(--chip);border-radius:999px;padding:1px 9px;font-size:12px;color:var(--ink2)}
@@ -104,21 +104,24 @@ dialog#manualDlg::backdrop{background:rgba(0,0,0,.45)}
     <div id="demo" role="note"><b>這是示範資料（全國平均），不是你的狀況。</b>請先在左側改成你自己的條件，再讀下面的結論。</div>
     <input type="file" id="impFile" accept=".json,application/json" hidden aria-label="匯入設定檔">
     <div id="clampMsg" class="note warn" role="status" aria-live="polite" style="display:none"></div>
-    <div id="concl" role="status" aria-live="polite">計算中…</div>
+    <div class="kpis" id="kpis" style="margin:6px 0 8px"></div>
+    <details class="how" id="conclD" open><summary>完整結論說明（文字版）</summary><div id="concl" role="status" aria-live="polite">計算中…</div></details>
     <div id="attr" class="note" role="status" aria-live="polite" style="display:none"></div>
     <p class="evid" id="evid"><b>這些數字的依據：</b><span>資料：主計總處 114 年調查、內政部 113 年生命表</span><span>擬合值：γ、b、β、股票報酬 2%（由消費資料反推，非市場預期、γ 無法識別）</span><span>假設：醫療年增率、稅率、通膨侵蝕</span><span class="u">未驗證：長照（開啟時）</span></p>
     <p class="disc"><b>這不是對你個人的預測，也不是投資建議</b>，是一個簡化的單人模型在假設下算出的中位數；偏好參數是配適值、未經獨立驗證，瀏覽器引擎與 Python 參考實作（已做報酬樣本均值校正）在基準情境的資產中位數相差約 1–2%。另一種遺產動機的對照值以 1,500 條模擬路徑估計，與主結果有小幅抽樣差。完整限制見頁底。</p>
     <details class="how"><summary>怎麼讀這份結果</summary><div class="note"><p>① 金額是<b>實質</b>（今天的）新台幣、每位成人等值，模型是<b>單人</b>，沒有配偶子女。② 數字是<b>中位數</b>（一半的模擬人生比它好、一半比它差），帶是 P10–P90；只統計活著的人，長壽風險被低估。③ 「需靠安全網」是資產用完後由最低生活保障補足，不是破產。④ 預設偏好是用全國各年齡消費配適的，代表「一般人實際的花法」，不是你該怎麼花。⑤ 「模擬人生」＝程式隨機抽 4,000 組報酬與醫療支出、各自走完一生；圖上的線與帶是這些人生的統計，不是某個人的命運。</p></div></details>
   </section>
-  <div class="kpis" id="kpis"></div>
-  <details class="fold" id="moreKpi"><summary>更多指標</summary><div class="kpis" id="kpis2" style="margin:8px 0 0"></div></details>
   <div class="card"><h2>1. 每月消費（含自付醫療，單位：元／月）</h2><p class="sub"><b>怎麼看：</b>深色線是中間那一組每月能花多少；它不是你該花的金額，而是這組假設下的模擬結果。菱形＝主計總處 114 年同年齡層「每位成人等值」全國平均；你的所得若不同，請看所得五分位情境。灰色虛線＝安全網下限（最低生活消費＋醫療）；中位數貼在這條線上，代表自有資產已用完、由安全網補足，不是預測的消費水準。</p><div class="legend" id="lg2"></div><canvas id="c2" class="chart" role="img" aria-label="每月消費路徑圖"></canvas></div>
   <div class="card"><h2>2. 資產（期初，單位：萬元）</h2><p class="sub"><b>怎麼看：</b>深色線是「中間那一組」的資產，淺色帶是大多數情況的範圍；帶越寬，結果越不確定。深色線＝中位數；淺色帶＝P25–P75、P10–P90（僅存活者，長壽風險因此被低估）。背景色塊為人生階段。</p><canvas id="c1" class="chart" role="img" aria-label="資產路徑圖"></canvas></div>
   <div class="card"><h2>人生階段（以中位數判定）</h2><div class="stage" id="stages"></div></div>
   <div class="card" id="planCard"><h2>你的行動計劃表（逐年檢查點）</h2><p class="sub"><b>怎麼用：</b>每年對照一次。「偏保守」＝這組假設下較差的四分之一情境（P25）還能做到的程度，建議以它規劃；「中位」＝中間情境。實際資產若低於「警戒線」（P10，約每十次有一次比它差），就該重新檢視：多存、晚退休或降低花費。這是模擬結果，不是保證，也不是建議你該花多少。</p><div class="scroll"><table id="planTbl"></table></div><p class="sub" id="planNote"></p><div class="row" style="gap:8px;margin-top:6px"><button id="btnPlanCsv" type="button">下載 CSV</button><button id="btnPlanPrint" type="button">列印計劃表</button></div></div>
-  <details class="fold" id="stressD"><summary>進階：退休初期遇到壞報酬會怎樣（壓力測試）</summary><div id="stressOut" style="margin-top:6px"></div></details>
+  <details class="fold" id="grpMore"><summary>更多指標與明細（終身消費、年投資圖、分年齡表）</summary>
+  <details class="fold" id="moreKpi"><summary>更多指標</summary><div class="kpis" id="kpis2" style="margin:8px 0 0"></div></details>
   <details class="fold"><summary>年投資＝收入 − 消費（圖）</summary><p class="sub">單位：萬元／年，負值＝動用資產。</p><canvas id="c3" class="chart sm" role="img" aria-label="年投資路徑圖"></canvas></details>
   <details class="fold"><summary>分年齡明細（新台幣表）</summary><div class="scroll"><table id="tbl"></table></div></details>
+  </details>
+  <details class="fold" id="grpAdv"><summary>進階分析（壓力測試、單一變數掃描、參數區間）</summary>
+  <details class="fold" id="stressD"><summary>進階：退休初期遇到壞報酬會怎樣（壓力測試）</summary><div id="stressOut" style="margin-top:6px"></div></details>
   <details class="fold" id="sweepD"><summary>進階：單一變數掃描（把一個變數從 A 變到 B，一次看結果）</summary><div class="card" style="margin-top:8px">
     <div class="two"><div class="ctl"><label for="swVar">要掃描的變數</label><select id="swVar"></select></div>
     <div class="ctl"><label for="swMetric">顯示指標</label><select id="swMetric"></select></div></div>
@@ -127,7 +130,8 @@ dialog#manualDlg::backdrop{background:rgba(0,0,0,.45)}
     <canvas id="c4" class="chart sm" role="img" aria-label="掃描結果圖"></canvas>
     <details style="margin-top:6px"><summary class="note">完整指標表</summary><div class="scroll"><table id="swTbl"></table></div></details></div></details>
   <details class="fold" id="rangeCard"><summary>進階：與資料相容的參數區間</summary><div style="margin-top:6px"><h2 style="font-size:14px;margin:0 0 4px">不是信賴區間</h2><p class="sub">偏好參數（γ、b、β、股票報酬）由 7 個年齡層消費配適，彼此可以互換（尤其 γ 完全無法從資料識別），所以單一組數字不該被當成精確答案。注意：這個區間只反映「擬合平坦區」，不含模型設定錯誤（戶長年齡代理個人、橫斷面混入世代差異等），真正的不確定性更大。下面用「配適誤差與最佳解相差不到 0.02」的幾組參數各算一次，看結論會在多大範圍內變動。</p><button id="btnRange" class="primary">計算範圍</button> <span class="note" id="rangeMsg"></span><div id="rangeOut" class="note" style="margin-top:6px"></div></div></details>
-  <details class="fold" id="aboutD"><summary>說明與限制</summary><div class="note" id="about" style="margin-top:6px"></div></details>
+  </details>
+  <details class="fold" id="aboutD"><summary>說明與限制（假設、資料來源、不適用情形）</summary><div class="note" id="about" style="margin-top:6px"></div></details>
 </main>
 </div>
 <footer class="foot"><button id="btnManual2" aria-haspopup="dialog">開啟使用說明書</button><p>教育與研究用途，不是對你個人的預測，也不是投資或理財建議。快捷鍵：按 ? 開啟說明書，Esc 關閉。</p></footer>
@@ -901,6 +905,28 @@ dwzEngineInit(typeof window !== "undefined" ? window : globalThis);
   const LABELS = {}; CTL.forEach(([t, items]) => items.forEach(it => LABELS[it[0]] = it[1]));
   // Difference attribution: how much would the median monthly consumption move if each changed input went back to the national-average default?
   // One DP run per changed input (same seed, 1,500 paths); effects are one-at-a-time and need not add up.
+  let wfDraw = null; // redraws the attribution waterfall (on resize)
+  function drawWaterfall(id, rows, sg) { // horizontal waterfall: totals are bars, steps float from the running level
+    const cv = $(id); if (!cv) return;
+    const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
+    cv.width = W * dpr; cv.height = H * dpr;
+    const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    const L = Math.min(150, W * 0.34), R = 70, T = 6, rh = 28, pw = W - L - R;
+    let run = rows[0].total; const spans = rows.map(r => { if (r.total !== undefined) { run = r.total; return { a: null, b: r.total }; } const a = run; run += r.d; return { a, b: run }; });
+    let lo = Infinity, hi = -Infinity; spans.forEach(s => { [s.a, s.b].forEach(v => { if (v !== null) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }); });
+    const pad = (hi - lo) * 0.12 || 1; lo -= pad; hi += pad;
+    const X = v => L + (v - lo) / (hi - lo) * pw;
+    g.font = "12px sans-serif"; g.textBaseline = "middle";
+    rows.forEach((r, i) => {
+      const y = T + i * rh + 4, h = rh - 10, s = spans[i], tot = r.total !== undefined;
+      g.fillStyle = css("--ink"); g.textAlign = "right"; g.fillText(r.label.length > 11 ? r.label.slice(0, 10) + "…" : r.label, L - 8, y + h / 2);
+      const xa = tot ? X(lo) : X(Math.min(s.a, s.b)), xb = tot ? X(s.b) : X(Math.max(s.a, s.b));
+      g.fillStyle = tot ? (i ? css("--c1") : css("--c4")) : (r.d >= 0 ? css("--c3") : css("--c2"));
+      g.fillRect(xa, y, Math.max(xb - xa, 2), h);
+      g.fillStyle = css("--ink2"); g.textAlign = "left"; g.fillText(tot ? fmt(r.total) : sg(r.d), Math.max(xb, xa) + 6, y + h / 2);
+      if (i < rows.length - 1) { g.strokeStyle = css("--grid"); g.beginPath(); g.moveTo(X(s.b), y + h); g.lineTo(X(s.b), y + rh); g.stroke(); }
+    });
+  }
   function runAttr(seq, out) {
     const box = $("attr"); DWZ_POOL.cancel("attr");
     const keys = Object.keys(DEF).filter(k => S[k] !== DEF[k]).sort((x, y) => BASIC.includes(y) - BASIC.includes(x)).slice(0, 8);
@@ -913,7 +939,10 @@ dwzEngineInit(typeof window !== "undefined" ? window : globalThis);
       const eff = keys.map((k, i) => ({ k, d: rs[i] - ref })).filter(e => Number.isFinite(e.d)).sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, 3);
       const sg = v => (v >= 0 ? "+" : "−") + fmt(Math.abs(v));
       const rows = eff.map(e => `<li><b>${LABELS[e.k] || e.k}</b>（你 ${valStr(cur[e.k])}／預設 ${valStr(DEF[e.k])}）：改回預設，每月會 ${sg(e.d)} 元</li>`).join("");
-      box.innerHTML = `<b>和全國平均相比：</b>你的 ${kA} 歲每月消費（中位）約 <b>${fmt(ref)}</b> 元，全國平均設定下約 ${fmt(base)} 元（差 ${sg(ref - base)} 元）。差距主要來自：<ul style="margin:4px 0 0 18px;padding:0">${rows}</ul><span class="hint">各項是「只把那一項改回預設」的效果，彼此互相影響，不一定相加；每項用 1,500 條模擬估計，小於約 2% 的差異可能只是雜訊。${Object.keys(DEF).filter(k => S[k] !== DEF[k]).length > 8 ? "已改動超過 8 項，只比較了前 8 項（基本條件優先）。" : ""}</span>`;
+      const wf = [{ label: "全國平均設定", total: base }, ...eff.map(e => ({ label: LABELS[e.k] || e.k, d: -e.d })), { label: "其他／互相影響", d: (ref - base) - eff.reduce((s, e) => s - e.d, 0) }, { label: "你的設定", total: ref }];
+      const wfAria = `${kA} 歲每月消費（中位，元）：全國平均設定 ${fmt(base)}，你的設定 ${fmt(ref)}，差 ${sg(ref - base)}。` + wf.filter(r => r.d !== undefined).map(r => `${r.label} ${sg(r.d)}`).join("；");
+      box.innerHTML = `<b>和全國平均相比：</b>${kA} 歲每月消費（中位，單位：元／月，今天的新台幣）差 <b>${sg(ref - base)}</b> 元。<canvas id="c5" role="img" aria-label="${wfAria}" style="height:${wf.length * 28 + 34}px"></canvas><span class="hint">各項是「只把那一項改回預設」的估計，彼此互相影響，不一定相加，差額歸入「其他／互相影響」；橫軸不從 0 起算；每項用 1,500 條模擬估計，小於約 2% 的差異可能只是雜訊。${Object.keys(DEF).filter(k => S[k] !== DEF[k]).length > 8 ? "已改動超過 8 項，只比較了前 8 項（基本條件優先）。" : ""}</span><details style="margin-top:4px"><summary class="note">文字版與精確數字</summary>你的 ${kA} 歲每月消費約 <b>${fmt(ref)}</b> 元，全國平均設定下約 ${fmt(base)} 元。差距主要來自：<ul style="margin:4px 0 0 18px;padding:0">${rows}</ul></details>`;
+      wfDraw = () => drawWaterfall("c5", wf, sg); wfDraw();
     }).catch(e => { console.error(e); if (seq === runSeq) box.style.display = "none"; });
   }
   function run() {
@@ -1395,6 +1424,7 @@ dwzEngineInit(typeof window !== "undefined" ? window : globalThis);
   $("btnClear").onclick = () => { snap = null; render(); };
   $("btnReset").onclick = () => { S = Object.assign({}, DEF); snap = null; clearRB(); syncControls(); schedule(); };
   const redraw = (() => { let q = 0; return () => { if (q) return; q = requestAnimationFrame(() => { q = 0; if (last) { render(); if (swRes) drawSweep(); } }); }; })();
+  window.addEventListener("resize", () => { if (wfDraw && $("c5")) wfDraw(); });
   if (window.ResizeObserver) { const ro = new ResizeObserver(redraw); ["c1", "c2", "c3", "c4"].forEach(id => ro.observe($(id))); } else window.addEventListener("resize", redraw);
   document.querySelectorAll("details.fold").forEach(d => d.addEventListener("toggle", redraw));
   $("fab").onclick = () => { const up = $("fab").dataset.up === "1"; (up ? $("hero") : $("panel")).scrollIntoView({ behavior: "smooth", block: "start" }); };

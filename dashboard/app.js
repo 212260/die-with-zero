@@ -108,6 +108,28 @@
   const LABELS = {}; CTL.forEach(([t, items]) => items.forEach(it => LABELS[it[0]] = it[1]));
   // Difference attribution: how much would the median monthly consumption move if each changed input went back to the national-average default?
   // One DP run per changed input (same seed, 1,500 paths); effects are one-at-a-time and need not add up.
+  let wfDraw = null; // redraws the attribution waterfall (on resize)
+  function drawWaterfall(id, rows, sg) { // horizontal waterfall: totals are bars, steps float from the running level
+    const cv = $(id); if (!cv) return;
+    const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
+    cv.width = W * dpr; cv.height = H * dpr;
+    const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    const L = Math.min(150, W * 0.34), R = 70, T = 6, rh = 28, pw = W - L - R;
+    let run = rows[0].total; const spans = rows.map(r => { if (r.total !== undefined) { run = r.total; return { a: null, b: r.total }; } const a = run; run += r.d; return { a, b: run }; });
+    let lo = Infinity, hi = -Infinity; spans.forEach(s => { [s.a, s.b].forEach(v => { if (v !== null) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }); });
+    const pad = (hi - lo) * 0.12 || 1; lo -= pad; hi += pad;
+    const X = v => L + (v - lo) / (hi - lo) * pw;
+    g.font = "12px sans-serif"; g.textBaseline = "middle";
+    rows.forEach((r, i) => {
+      const y = T + i * rh + 4, h = rh - 10, s = spans[i], tot = r.total !== undefined;
+      g.fillStyle = css("--ink"); g.textAlign = "right"; g.fillText(r.label.length > 11 ? r.label.slice(0, 10) + "…" : r.label, L - 8, y + h / 2);
+      const xa = tot ? X(lo) : X(Math.min(s.a, s.b)), xb = tot ? X(s.b) : X(Math.max(s.a, s.b));
+      g.fillStyle = tot ? (i ? css("--c1") : css("--c4")) : (r.d >= 0 ? css("--c3") : css("--c2"));
+      g.fillRect(xa, y, Math.max(xb - xa, 2), h);
+      g.fillStyle = css("--ink2"); g.textAlign = "left"; g.fillText(tot ? fmt(r.total) : sg(r.d), Math.max(xb, xa) + 6, y + h / 2);
+      if (i < rows.length - 1) { g.strokeStyle = css("--grid"); g.beginPath(); g.moveTo(X(s.b), y + h); g.lineTo(X(s.b), y + rh); g.stroke(); }
+    });
+  }
   function runAttr(seq, out) {
     const box = $("attr"); DWZ_POOL.cancel("attr");
     const keys = Object.keys(DEF).filter(k => S[k] !== DEF[k]).sort((x, y) => BASIC.includes(y) - BASIC.includes(x)).slice(0, 8);
@@ -120,7 +142,10 @@
       const eff = keys.map((k, i) => ({ k, d: rs[i] - ref })).filter(e => Number.isFinite(e.d)).sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, 3);
       const sg = v => (v >= 0 ? "+" : "−") + fmt(Math.abs(v));
       const rows = eff.map(e => `<li><b>${LABELS[e.k] || e.k}</b>（你 ${valStr(cur[e.k])}／預設 ${valStr(DEF[e.k])}）：改回預設，每月會 ${sg(e.d)} 元</li>`).join("");
-      box.innerHTML = `<b>和全國平均相比：</b>你的 ${kA} 歲每月消費（中位）約 <b>${fmt(ref)}</b> 元，全國平均設定下約 ${fmt(base)} 元（差 ${sg(ref - base)} 元）。差距主要來自：<ul style="margin:4px 0 0 18px;padding:0">${rows}</ul><span class="hint">各項是「只把那一項改回預設」的效果，彼此互相影響，不一定相加；每項用 1,500 條模擬估計，小於約 2% 的差異可能只是雜訊。${Object.keys(DEF).filter(k => S[k] !== DEF[k]).length > 8 ? "已改動超過 8 項，只比較了前 8 項（基本條件優先）。" : ""}</span>`;
+      const wf = [{ label: "全國平均設定", total: base }, ...eff.map(e => ({ label: LABELS[e.k] || e.k, d: -e.d })), { label: "其他／互相影響", d: (ref - base) - eff.reduce((s, e) => s - e.d, 0) }, { label: "你的設定", total: ref }];
+      const wfAria = `${kA} 歲每月消費（中位，元）：全國平均設定 ${fmt(base)}，你的設定 ${fmt(ref)}，差 ${sg(ref - base)}。` + wf.filter(r => r.d !== undefined).map(r => `${r.label} ${sg(r.d)}`).join("；");
+      box.innerHTML = `<b>和全國平均相比：</b>${kA} 歲每月消費（中位，單位：元／月，今天的新台幣）差 <b>${sg(ref - base)}</b> 元。<canvas id="c5" role="img" aria-label="${wfAria}" style="height:${wf.length * 28 + 34}px"></canvas><span class="hint">各項是「只把那一項改回預設」的估計，彼此互相影響，不一定相加，差額歸入「其他／互相影響」；橫軸不從 0 起算；每項用 1,500 條模擬估計，小於約 2% 的差異可能只是雜訊。${Object.keys(DEF).filter(k => S[k] !== DEF[k]).length > 8 ? "已改動超過 8 項，只比較了前 8 項（基本條件優先）。" : ""}</span><details style="margin-top:4px"><summary class="note">文字版與精確數字</summary>你的 ${kA} 歲每月消費約 <b>${fmt(ref)}</b> 元，全國平均設定下約 ${fmt(base)} 元。差距主要來自：<ul style="margin:4px 0 0 18px;padding:0">${rows}</ul></details>`;
+      wfDraw = () => drawWaterfall("c5", wf, sg); wfDraw();
     }).catch(e => { console.error(e); if (seq === runSeq) box.style.display = "none"; });
   }
   function run() {
@@ -602,6 +627,7 @@
   $("btnClear").onclick = () => { snap = null; render(); };
   $("btnReset").onclick = () => { S = Object.assign({}, DEF); snap = null; clearRB(); syncControls(); schedule(); };
   const redraw = (() => { let q = 0; return () => { if (q) return; q = requestAnimationFrame(() => { q = 0; if (last) { render(); if (swRes) drawSweep(); } }); }; })();
+  window.addEventListener("resize", () => { if (wfDraw && $("c5")) wfDraw(); });
   if (window.ResizeObserver) { const ro = new ResizeObserver(redraw); ["c1", "c2", "c3", "c4"].forEach(id => ro.observe($(id))); } else window.addEventListener("resize", redraw);
   document.querySelectorAll("details.fold").forEach(d => d.addEventListener("toggle", redraw));
   $("fab").onclick = () => { const up = $("fab").dataset.up === "1"; (up ? $("hero") : $("panel")).scrollIntoView({ behavior: "smooth", block: "start" }); };
