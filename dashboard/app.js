@@ -302,16 +302,34 @@
   function retBreakdown() {
     const d = document.createElement("details"); d.className = "fold"; d.id = "retBreak";
     const items = [["rbLabor", "勞保老年年金（元／年）"], ["rbPension", "勞退（月領或年金化，元／年）"], ["rbOther", "其他固定收入（元／年）：租金、國民年金、公職年金等"]];
-    d.innerHTML = `<summary>用分項填寫退休收入（選填）</summary><p class="hint">自己填你查到的數字，會加總後填入上面的「退休後年收入」。這裡不幫你試算年金。</p>` +
+    // Stock-investment annuitization: monthly contribution (real NT$) compounded to retirement, then paid out as a level annuity over the payout years.
+    const inv = [["rbInvM", "自己投資股票：每月投入（元）", "1000", "未填則不計入"], ["rbInvN", "投入年數", "1", "未填＝退休年齡 − 起始年齡"], ["rbInvR", "股票實質年報酬 %", "0.5", "未填＝上方「股票報酬」"], ["rbInvP", "退休後分幾年領完", "1", "未填＝領到 99 歲"]];
+    d.innerHTML = `<summary>用分項填寫退休收入（選填）</summary><p class="hint">自己填你查到的數字，會加總後填入上面的「退休後年收入」。勞保、勞退不幫你試算，請填勞保局、個人專戶的結果。</p>` +
       items.map(([k, l]) => `<div class="ctl"><label for="${k}"><span>${l}</span></label><input id="${k}" type="number" inputmode="decimal" min="0" step="1000" placeholder="未填視為 0"></div>`).join("") +
-      `<p class="hint" id="rbMsg"></p>`;
+      `<h4 style="margin:8px 0 2px;font-size:13px">自己投資股票，換算成年金（選填）</h4><p class="hint">每月固定投入、年複利累積到退休，再以年金公式（期末給付）平均分給退休後每一年。這筆要是<b>另外的投資</b>，不在上方「起始資產」裡，否則會重複計算；金額與報酬請用「實質」（已扣通膨）。</p>` +
+      inv.map(([k, l, st, ph]) => `<div class="ctl"><label for="${k}"><span>${l}</span></label><input id="${k}" type="number" inputmode="decimal" min="0" step="${st}" placeholder="${ph}"></div>`).join("") +
+      `<p class="hint" id="rbInvMsg"></p><p class="hint" id="rbMsg"></p>`;
+    const val = k => d.querySelector("#" + k).value;
+    // Returns the annual annuity (NT$/yr) from the stock-investment fields; 0 if no monthly contribution.
+    const invAnnuity = () => {
+      const m = +val("rbInvM") || 0, msg = d.querySelector("#rbInvMsg");
+      if (m <= 0) { msg.textContent = ""; return 0; }
+      const N = Math.max(1, Math.round(val("rbInvN") !== "" ? +val("rbInvN") : S.retire - S.start));
+      const r = (val("rbInvR") !== "" ? +val("rbInvR") : S.muE) / 100;
+      const n = Math.max(1, Math.round(val("rbInvP") !== "" ? +val("rbInvP") : 99 - S.retire));
+      const A = m * 12, f = (g, t) => Math.abs(g) < 1e-9 ? t : ((Math.pow(1 + g, t) - 1) / g);
+      const FV = A * f(r, N);                                   // accumulated at retirement
+      const pay = Math.abs(r) < 1e-9 ? FV / n : FV * r / (1 - Math.pow(1 + r, -n)); // level annual payout
+      msg.innerHTML = `每月投入 ${fmt(m)} 元、${N} 年、實質年報酬 ${r * 100}% → 退休時約累積 ${fmt(Math.round(FV))} 元，分 ${n} 年領＝每年 <b>${fmt(Math.round(pay))}</b> 元（每月約 ${fmt(Math.round(pay / 12))}）。這是把本金一起領完的算法，領完就沒有了；報酬率只是假設，不是保證。`;
+      return pay;
+    };
     const upd = () => {
-      const v = items.map(([k]) => d.querySelector("#" + k).value), any = v.some(x => x !== ""), sum = v.reduce((a, x) => a + (+x || 0), 0);
+      const v = items.map(([k]) => val(k)), pay = invAnnuity(), any = v.some(x => x !== "") || pay > 0, sum = v.reduce((a, x) => a + (+x || 0), 0) + pay;
       if (!any) { d.querySelector("#rbMsg").textContent = ""; return; }
       S.incomeRet = Math.round(sum); syncControls(); schedule();
       d.querySelector("#rbMsg").innerHTML = `合計 ${fmt(S.incomeRet)} 元／年（每月約 ${fmt(Math.round(S.incomeRet / 12))}）。注意：預設值 ${fmt(DEF.incomeRet)} 含子女給付與自住房設算租金，所以只填年金時會比預設低很多，這是正常的；若你有自住房，可到進階參數的「房產」處理。`;
     };
-    items.forEach(([k]) => d.querySelector("#" + k).addEventListener("input", upd));
+    d.querySelectorAll("input").forEach(e => e.addEventListener("input", upd));
     return d;
   }
   function buildControls() {
@@ -353,7 +371,7 @@
     document.querySelectorAll("[data-k]").forEach(el => { const v = S[el.dataset.k]; if (document.activeElement !== el || el.type === "range") el.value = v; });
   }
   const MAIN_PRESETS = ["全國平均（基準）", "只領勞保年金", "55 歲退休", "醫療 ×2.5"];
-  function clearRB() { document.querySelectorAll("#retBreak input").forEach(e => e.value = ""); const m = $("rbMsg"); if (m) m.textContent = ""; }
+  function clearRB() { document.querySelectorAll("#retBreak input").forEach(e => e.value = ""); for (const id of ["rbMsg", "rbInvMsg"]) { const m = $(id); if (m) m.textContent = ""; } }
   function applyPreset(o) { S = normalize(o).S; clearRB(); syncControls(); schedule(); }
   function buildPresets() {
     const box = $("presets"); box.innerHTML = "";
