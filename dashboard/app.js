@@ -320,35 +320,43 @@
   // No pension formulas here on purpose: the numbers come from the user's own statements (勞保局、勞退個人專戶試算等).
   function retBreakdown() {
     const d = document.createElement("details"); d.className = "fold"; d.id = "retBreak";
-    const items = [["rbLabor", "勞保老年年金（元／年）"], ["rbPension", "勞退（月領或年金化，元／年）"], ["rbOther", "其他固定收入（元／年）：租金、國民年金、公職年金等"]];
-    // Stock-investment annuitization: monthly contribution (real NT$) compounded to retirement, then paid out as a level annuity over the payout years.
-    const inv = [["rbInvM", "自己投資股票：每月投入（元）", "1000", "未填則不計入"], ["rbInvN", "投入年數", "1", "未填＝退休年齡 − 起始年齡"], ["rbInvR", "股票實質年報酬 %", "0.5", "未填＝上方「股票報酬」"], ["rbInvP", "退休後分幾年領完", "1", "未填＝領到 99 歲"]];
+    const items = [["rbLabor", "勞保老年年金（元／年）"], ["rbPension", "勞退（月領或年金化，元／年）"], ["rbInvOut", "自己投資換算（元／年）：用下方小計算機帶入，或直接填"], ["rbOther", "其他固定收入（元／年）：租金、國民年金、公職年金等"]];
+    // Small calculator (arithmetic only): monthly contribution (real NT$) compounded to retirement, then paid out as a level annuity over the payout years.
+    // It never writes into the income by itself: the 帶入 button copies the result into the rbInvOut field.
+    const inv = [["rbInvM", "每月投入（元）", "1000", "必填"], ["rbInvN", "投入年數", "1", "未填＝退休年齡 − 起始年齡"], ["rbInvR", "股票實質年報酬 %", "0.5", "未填＝上方「股票報酬」"], ["rbInvNom", "只知道名目報酬？填名目年報酬 %", "0.5", "選填；實質欄有填時以實質為準"], ["rbInvInf", "預期通膨 %／年", "0.25", "未填＝2；只在填名目報酬時用"], ["rbInvP", "退休後分幾年領完", "1", "未填＝領到 99 歲"]];
+    const ctl = (k, l, st, ph, min) => `<div class="ctl"><label for="${k}"><span>${l}</span></label><input id="${k}" type="number" inputmode="decimal" min="${min}" step="${st}" placeholder="${ph}"></div>`;
     d.innerHTML = `<summary>用分項填寫退休收入（選填）</summary><p class="hint">自己填你查到的數字，會加總後填入上面的「退休後年收入」。勞保、勞退不幫你試算，請填勞保局、個人專戶的結果。</p>` +
-      items.map(([k, l]) => `<div class="ctl"><label for="${k}"><span>${l}</span></label><input id="${k}" type="number" inputmode="decimal" min="0" step="1000" placeholder="未填視為 0"></div>`).join("") +
-      `<h4 style="margin:8px 0 2px;font-size:13px">自己投資股票，換算成年金（選填）</h4><p class="hint">每月固定投入、年複利累積到退休，再以年金公式（期末給付）平均分給退休後每一年。這筆要是<b>另外的投資</b>，不在上方「起始資產」裡，否則會重複計算；金額與報酬請用「實質」（已扣通膨）。</p>` +
-      inv.map(([k, l, st, ph]) => `<div class="ctl"><label for="${k}"><span>${l}</span></label><input id="${k}" type="number" inputmode="decimal" min="0" step="${st}" placeholder="${ph}"></div>`).join("") +
-      `<p class="hint" id="rbInvMsg"></p><p class="hint" id="rbMsg"></p>`;
+      items.map(([k, l]) => ctl(k, l, 1000, "未填視為 0", 0)).join("") +
+      `<div id="rbCalc" style="margin-top:8px;padding:6px 8px;border:1px dashed var(--grid);border-radius:6px"><h4 style="margin:0 0 2px;font-size:13px">小計算機：自己投資股票，換算成每年可領</h4><p class="hint"><b>只是算術，不是預測，也不保證。</b>每月固定投入、年複利累積到退休，再以年金公式（期末給付）把本金連本帶利平均領完。這筆要是<b>另外的投資</b>，不在上方「起始資產」裡，否則會重複計算；金額與報酬請用「實質」（已扣通膨），只知道名目報酬可填在下方。算完請按「帶入」，才會寫進上面的欄位。</p>` +
+      inv.map(([k, l, st, ph]) => ctl(k, l, st, ph, k === "rbInvNom" ? -50 : 0)).join("") +
+      `<p class="hint" id="rbInvMsg"></p><button type="button" id="rbInvGo" class="primary" disabled>帶入「自己投資換算」</button></div><p class="hint" id="rbMsg"></p>`;
     const val = k => d.querySelector("#" + k).value;
-    // Returns the annual annuity (NT$/yr) from the stock-investment fields; 0 if no monthly contribution.
-    const invAnnuity = () => {
-      const m = +val("rbInvM") || 0, msg = d.querySelector("#rbInvMsg");
-      if (m <= 0) { msg.textContent = ""; return 0; }
+    let calc = null; // {pay} of the last valid calculator result
+    const runCalc = () => {
+      const m = +val("rbInvM") || 0, msg = d.querySelector("#rbInvMsg"), go = d.querySelector("#rbInvGo");
+      calc = null; go.disabled = true;
+      if (m <= 0) { msg.textContent = ""; return; }
       const N = Math.max(1, Math.round(val("rbInvN") !== "" ? +val("rbInvN") : S.retire - S.start));
-      const r = (val("rbInvR") !== "" ? +val("rbInvR") : S.muE) / 100;
       const n = Math.max(1, Math.round(val("rbInvP") !== "" ? +val("rbInvP") : 99 - S.retire));
+      let r, rNote;
+      if (val("rbInvR") !== "") { r = +val("rbInvR") / 100; rNote = `實質年報酬 ${r * 100}%`; }
+      else if (val("rbInvNom") !== "") { const nom = +val("rbInvNom") / 100, inf = (val("rbInvInf") !== "" ? +val("rbInvInf") : 2) / 100; r = (1 + nom) / (1 + inf) - 1; rNote = `名目 ${(nom * 100)}% 扣通膨 ${(inf * 100)}% ＝實質 ${(r * 100).toFixed(2)}%`; }
+      else { r = S.muE / 100; rNote = `實質年報酬 ${r * 100}%（沿用上方股票報酬）`; }
+      if (!Number.isFinite(r) || r <= -0.99) { msg.textContent = "報酬率不合理，請重填。"; return; }
       const A = m * 12, f = (g, t) => Math.abs(g) < 1e-9 ? t : ((Math.pow(1 + g, t) - 1) / g);
       const FV = A * f(r, N);                                   // accumulated at retirement
       const pay = Math.abs(r) < 1e-9 ? FV / n : FV * r / (1 - Math.pow(1 + r, -n)); // level annual payout
-      msg.innerHTML = `每月投入 ${fmt(m)} 元、${N} 年、實質年報酬 ${r * 100}% → 退休時約累積 ${fmt(Math.round(FV))} 元，分 ${n} 年領＝每年 <b>${fmt(Math.round(pay))}</b> 元（每月約 ${fmt(Math.round(pay / 12))}）。這是把本金一起領完的算法，領完就沒有了；報酬率只是假設，不是保證。`;
-      return pay;
+      calc = { pay: Math.round(pay) }; go.disabled = false;
+      msg.innerHTML = `每月投入 ${fmt(m)} 元、${N} 年、${rNote} → 退休時約累積 ${fmt(Math.round(FV))} 元，分 ${n} 年領＝每年 <b>${fmt(calc.pay)}</b> 元（每月約 ${fmt(Math.round(pay / 12))}）。本金領完就沒有了；報酬率只是假設，不是保證。`;
     };
     const upd = () => {
-      const v = items.map(([k]) => val(k)), pay = invAnnuity(), any = v.some(x => x !== "") || pay > 0, sum = v.reduce((a, x) => a + (+x || 0), 0) + pay;
-      if (!any) { d.querySelector("#rbMsg").textContent = ""; return; }
-      S.incomeRet = Math.round(sum); syncControls(); schedule();
+      const v = items.map(([k]) => val(k)); if (!v.some(x => x !== "")) { d.querySelector("#rbMsg").textContent = ""; return; }
+      S.incomeRet = Math.round(v.reduce((a, x) => a + (+x || 0), 0)); syncControls(); schedule();
       d.querySelector("#rbMsg").innerHTML = `合計 ${fmt(S.incomeRet)} 元／年（每月約 ${fmt(Math.round(S.incomeRet / 12))}）。注意：預設值 ${fmt(DEF.incomeRet)} 含子女給付與自住房設算租金，所以只填年金時會比預設低很多，這是正常的；若你有自住房，可到進階參數的「房產」處理。`;
     };
-    d.querySelectorAll("input").forEach(e => e.addEventListener("input", upd));
+    items.forEach(([k]) => d.querySelector("#" + k).addEventListener("input", upd));
+    inv.forEach(([k]) => d.querySelector("#" + k).addEventListener("input", runCalc));
+    d.querySelector("#rbInvGo").addEventListener("click", () => { if (!calc) return; d.querySelector("#rbInvOut").value = calc.pay; upd(); });
     return d;
   }
   function buildControls() {
@@ -391,7 +399,7 @@
     document.querySelectorAll("[data-tag]").forEach(t => { const k = t.dataset.tag, ch = S[k] !== DEF[k]; t.className = "tag" + (ch ? " chg" : ""); t.textContent = ch ? "已改（預設 " + valStr(DEF[k]) + "）" : "預設"; });
   }
   const MAIN_PRESETS = ["全國平均（基準）", "只領勞保年金", "55 歲退休", "醫療 ×2.5"];
-  function clearRB() { document.querySelectorAll("#retBreak input").forEach(e => e.value = ""); for (const id of ["rbMsg", "rbInvMsg"]) { const m = $(id); if (m) m.textContent = ""; } }
+  function clearRB() { document.querySelectorAll("#retBreak input").forEach(e => e.value = ""); for (const id of ["rbMsg", "rbInvMsg"]) { const m = $(id); if (m) m.textContent = ""; } const g = $("rbInvGo"); if (g) g.disabled = true; }
   function applyPreset(o) { S = normalize(o).S; clearRB(); syncControls(); schedule(); }
   function buildPresets() {
     const box = $("presets"); box.innerHTML = "";
