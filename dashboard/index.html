@@ -101,6 +101,7 @@ dialog#manualDlg::backdrop{background:rgba(0,0,0,.45)}
   <section id="hero" aria-label="結論">
     <div class="chips" id="chips"></div>
     <div id="demo" role="note"><b>這是示範資料（全國平均），不是你的狀況。</b>請先在左側改成你自己的條件，再讀下面的結論。</div>
+    <input type="file" id="impFile" accept=".json,application/json" hidden aria-label="匯入設定檔">
     <div id="clampMsg" class="note warn" role="status" aria-live="polite" style="display:none"></div>
     <div id="concl" role="status" aria-live="polite">計算中…</div>
     <div id="attr" class="note" role="status" aria-live="polite" style="display:none"></div>

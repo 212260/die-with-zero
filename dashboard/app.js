@@ -7,7 +7,8 @@
 
   const CTL = DWZ_PARAMS.CTL, normalize = DWZ_PARAMS.normalize;
   let clampNotes = []; // corrections made by normalize (URL values, typed values); shown above the conclusion
-  function showClamp() { const el = $("clampMsg"); if (!el) return; el.style.display = clampNotes.length ? "block" : "none"; el.textContent = clampNotes.join("；") + (clampNotes.length ? "。超出範圍的輸入會讓結果失去意義。" : ""); }
+  let importInfo = ""; // message about the last settings import; cleared by the next edit (see schedule)
+  function showClamp() { const el = $("clampMsg"); if (!el) return; const parts = []; if (importInfo) parts.push(importInfo); if (clampNotes.length) parts.push(clampNotes.join("；") + "。超出範圍的輸入會讓結果失去意義。"); el.style.display = parts.length ? "block" : "none"; el.textContent = parts.join(" "); }
   let S; { const init = normalize(readHash()); S = init.S; clampNotes = init.notes; if (clampNotes.length) history.replaceState(null, "", "#" + hashOf(S)); } // keep the address bar in step with the corrected values
   const q = k => D.quintile[k];
   const QK = Object.keys(D.quintile);
@@ -95,7 +96,7 @@
     const sc = b => b.map(r => r.map(v => v * U));
     return { ages: out.ages, W: sc(out.W), T: sc(out.T), S: sc(out.S), inc: out.inc.map(v => v * U), med: out.med.map(v => v * U), out };
   }
-  function schedule() { runSeq++; rangeTok++; DWZ_POOL.cancel("range"); $("btnRange").disabled = false; $("rangeOut").innerHTML = ""; $("rangeMsg").textContent = ""; clearTimeout(timer); history.replaceState(null, "", "#" + hashOf(S)); timer = setTimeout(run, 180); $("busy").style.display = "block"; }
+  function schedule() { importInfo = ""; runSeq++; rangeTok++; DWZ_POOL.cancel("range"); $("btnRange").disabled = false; $("rangeOut").innerHTML = ""; $("rangeMsg").textContent = ""; clearTimeout(timer); history.replaceState(null, "", "#" + hashOf(S)); timer = setTimeout(run, 180); $("busy").style.display = "block"; }
   const STRESS = { years: 3, ret: -0.15 }; // illustrative, not a forecast and not calibrated: stocks fall 15% a year for the first 3 years of retirement (about -39% cumulative)
   const FIELD_NAMES = { start: "目前年齡", retire: "退休年齡", w0: "目前持有資產", cmin: "最低生活消費", inc: "所得（可能是工作期年所得 ≤ 0）", qx: "死亡率表", gamma: "風險趨避 γ", beta: "時間偏好 β", b: "遺產動機 b", sdE: "股票波動", sdB: "債券波動", corr: "股債相關", muE: "股票報酬", muB: "債券報酬", houseH: "房產", houseAge: "房產變現年齡", medWork: "工作期自付醫療", medScale: "65 歲以上自付醫療", ltcCost: "長照年費用", ltcTarget: "一生長照機率", ltcMort: "長照死亡風險倍數" };
   function showRunError(e) { // calculation failed: say so instead of leaving "計算中…" on screen
@@ -151,6 +152,30 @@
     rows.push("", "# 實質（今天）新台幣；存活者的分位數；模型估計，非預測、非投資建議；設定：" + (hashOf(S) || "基準"));
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + rows.join("\n")], { type: "text/csv;charset=utf-8" })); a.download = "dwz_ntd.csv"; document.body.appendChild(a); a.click(); a.remove();
   }
+  // ---------- settings export / import (JSON, versioned) ----------
+  const SETTINGS_FORMAT = "dwz-ntd-settings", SETTINGS_VERSION = 1;
+  function exportSettings() {
+    const doc = { format: SETTINGS_FORMAT, version: SETTINGS_VERSION, exported: new Date().toISOString().slice(0, 10), note: "剩零儀表板（新台幣版）的完整輸入設定；金額為實質新台幣。教育與研究用途，非投資建議。", params: Object.assign({}, S) };
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(doc, null, 2)], { type: "application/json" })); a.download = "dwz_settings.json"; document.body.appendChild(a); a.click(); a.remove();
+  }
+  function importSettings(file) {
+    const fail = m => { importInfo = "匯入失敗：" + m + "（設定沒有改變）"; showClamp(); };
+    if (!file) return;
+    if (file.size > 200000) return fail("檔案太大，不像設定檔");
+    const fr = new FileReader();
+    fr.onerror = () => fail("讀不到檔案");
+    fr.onload = () => {
+      let doc; try { doc = JSON.parse(String(fr.result)); } catch (e) { return fail("不是有效的 JSON"); }
+      if (!doc || doc.format !== SETTINGS_FORMAT || !doc.params || typeof doc.params !== "object") return fail("這不是本儀表板匯出的設定檔");
+      if (!Number.isInteger(doc.version) || doc.version < 1) return fail("檔案版本不明");
+      if (doc.version > SETTINGS_VERSION) return fail("檔案版本 " + doc.version + " 比這個儀表板（版本 " + SETTINGS_VERSION + "）新，請改用較新的儀表板");
+      const keys = Object.keys(DEF), unknown = Object.keys(doc.params).filter(k => !keys.includes(k)).length, missing = keys.filter(k => !Object.prototype.hasOwnProperty.call(doc.params, k)).length;
+      const n = normalize(doc.params); S = n.S; clampNotes = n.notes; clearRB(); syncControls(); schedule();
+      importInfo = "已匯入設定（檔案版本 " + doc.version + (doc.exported ? "，匯出於 " + String(doc.exported).slice(0, 10) : "") + "）" + (unknown ? "；忽略 " + unknown + " 個不認得的欄位" : "") + (missing ? "；缺少 " + missing + " 個欄位，已用預設值" : "") + "。";
+      showClamp();
+    };
+    fr.readAsText(file);
+  }
   const MODE_FIT = () => S.b === DEF.b, MODE_ZERO = () => S.b === 0;
   function renderKpis() {
     const { P, U, out, c, rule, alt, prev } = last, a0 = c.ages[0], at = (arr, a) => arr[2][a - a0];
@@ -200,9 +225,9 @@
     const chips = [`工作期年所得 ${fmt(S.incomeWork)}`, `退休 ${S.retire} 歲`, `退休後年收入 ${fmt(S.incomeRet)}`, `${S.start > 25 ? "目前" : "起始"}資產 ${wan(S.w0)} 萬`];
     const changed = Object.keys(DEF).filter(k => S[k] !== DEF[k]).length;
     $("chips").innerHTML = chips.map(t => `<span class="chip">${t}</span>`).join("") + `<span class="chip">${changed ? "已改動 " + changed + " 項（相對基準）" : "全國平均基準"}</span>` +
-      `<button id="btnLink" title="把目前設定編進網址">複製連結</button><button id="btnCsv" title="逐年資產、消費、收入、投資（新台幣）">下載 CSV</button><span class="mode" role="group" aria-label="遺產動機"><button id="mFit" class="${MODE_FIT() ? "on" : ""}" aria-pressed="${MODE_FIT()}" title="b=${DEF.b}：由各年齡消費回推">依國人消費回推</button><button id="mZero" class="${MODE_ZERO() ? "on" : ""}" aria-pressed="${MODE_ZERO()}" title="b=0：效用最大化、死時剩零">死時剩零</button></span>`;
+      `<button id="btnLink" title="把目前設定編進網址">複製連結</button><button id="btnCsv" title="逐年資產、消費、收入、投資（新台幣）">下載 CSV</button><button id="btnExp" title="把全部輸入存成可重現的 JSON 檔（含版本號）">匯出設定</button><button id="btnImp" title="讀回之前匯出的設定檔，會取代目前所有輸入">匯入設定</button><span class="mode" role="group" aria-label="遺產動機"><button id="mFit" class="${MODE_FIT() ? "on" : ""}" aria-pressed="${MODE_FIT()}" title="b=${DEF.b}：由各年齡消費回推">依國人消費回推</button><button id="mZero" class="${MODE_ZERO() ? "on" : ""}" aria-pressed="${MODE_ZERO()}" title="b=0：效用最大化、死時剩零">死時剩零</button></span>`;
     $("btnLink").onclick = () => { const u = location.href; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { $("btnLink").textContent = "已複製"; setTimeout(() => $("btnLink").textContent = "複製連結", 1500); }, () => { prompt("複製這個連結：", u); }); };
-    $("btnCsv").onclick = downloadCsv;
+    $("btnCsv").onclick = downloadCsv; $("btnExp").onclick = exportSettings; $("btnImp").onclick = () => $("impFile").click();
     $("mFit").onclick = () => { S.b = DEF.b; syncControls(); schedule(); };
     $("mZero").onclick = () => { S.b = 0; syncControls(); schedule(); };
   }
@@ -398,6 +423,7 @@
     document.querySelectorAll("[data-k]").forEach(el => { const v = S[el.dataset.k]; if (document.activeElement !== el || el.type === "range") el.value = v; });
     document.querySelectorAll("[data-tag]").forEach(t => { const k = t.dataset.tag, ch = S[k] !== DEF[k]; t.className = "tag" + (ch ? " chg" : ""); t.textContent = ch ? "已改（預設 " + valStr(DEF[k]) + "）" : "預設"; });
   }
+  $("impFile").addEventListener("change", e => { importSettings(e.target.files[0]); e.target.value = ""; });
   const MAIN_PRESETS = ["全國平均（基準）", "只領勞保年金", "55 歲退休", "醫療 ×2.5"];
   function clearRB() { document.querySelectorAll("#retBreak input").forEach(e => e.value = ""); for (const id of ["rbMsg", "rbInvMsg"]) { const m = $(id); if (m) m.textContent = ""; } const g = $("rbInvGo"); if (g) g.disabled = true; }
   function applyPreset(o) { S = normalize(o).S; clearRB(); syncControls(); schedule(); }
