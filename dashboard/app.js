@@ -169,6 +169,7 @@
     if (S.b === 0) tail = out.floorAge ? `中位數那一組的資產約在 <b>${out.floorAge} 歲</b>用完，之後靠安全網補到最低生活水位；退休後有 <b>${pctf(out.exhaustRate)}</b> 的模擬人生需要安全網補足（不等於破產）。` : `退休後有 <b>${pctf(out.exhaustRate)}</b> 的模擬人生需要安全網補足（不等於破產）。`;
     else tail = `中位數那一組到 99 歲仍留有約 <b>${wan(c.W[2][99 - a0])} 萬</b>，這是遺產動機 b=${S.b} 的結果，不是「剩零」；退休後需安全網的機率 ${pctf(out.exhaustRate)}${alt ? "，若改成死時剩零則為 <b>" + pctf(alt.exh) + "</b>" : ""}。`;
     const avg = arr => arr.reduce((x, y) => x + y, 0) / arr.length;
+    if (!S.netPen && out.exhaustRate >= 0.2) tail += `<br><span class="warn"><b>想避免動用安全網？</b>目前「避免動用安全網的強度」是 0，模型把安全網當免費保險，會刻意把自有資產花到見底。到左側「偏好」把它調到 3–10，模型會多存、少花，讓資產撐得更久。</span>`;
     let floorNote = ""; { // working years pinned to the safety-net floor: the optimizer has no choice there
       let n = 0, bind = 0, gap = 0; for (let i = 0; i < Math.min(P.retire - a0, c.ages.length); i++) { n++; if (c.T[2][i] <= (cm + c.med[i]) * 1.02) bind++; gap += Math.max(c.T[2][i] - c.inc[i], 0); }
       if (n >= 5 && bind / n >= 0.9) floorNote = `<br><span class="warn"><b>注意：</b>工作期的稅後所得（約每月 ${fmt(avg(c.inc.slice(0, n)) / 12)} 元）低於最低生活消費加醫療（約每月 ${fmt(avg(c.med.slice(0, n).map(m => cm + m)) / 12)} 元），每年約 ${wan(gap / n)} 萬的缺口由安全網補足，不是動用資產。這段年齡模型沒有可選擇的空間，所以「模型」「傳統法則」「安全網下限」三條線會重疊，資產也是 0。</span>`; }

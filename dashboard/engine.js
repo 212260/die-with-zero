@@ -63,7 +63,7 @@ function dwzEngineInit(root) { // self-contained: its source text is also run in
     let me = 0, mb = 0; for (let s = 0; s < nS; s++) { me += Re[s]; mb += Rb[s]; } me /= nS; mb /= nS;
     for (let s = 0; s < nS; s++) { Re[s] *= (1 + P.muE) / me; Rb[s] *= (1 + P.muB) / mb; }
     const Rm = E.map(e => { const r = new Float64Array(nS); for (let s = 0; s < nS; s++) r[s] = afterTax(e * Re[s] + (1 - e) * Rb[s], P.taxGain); return r; });
-    const useB = P.b > 0;
+    const useB = P.b > 0, netPen = P.netPen || 0;
     const cpol = [], epol = [];
     let V = new Float64Array(nW); // value at the end age: bequest utility
     const Bg = new Float64Array(nW); for (let i = 0; i < nW; i++) Bg[i] = P.b * Math.log1p(Wg[i]);
@@ -107,8 +107,8 @@ function dwzEngineInit(root) { // self-contained: its source text is also run in
         for (let k = 0; k < nodes; k++) {
           const mult = P.medSigma > 0 ? Math.exp(P.medSigma * GH_Z[k] - P.medSigma * P.medSigma / 2) : 1;
           const w = P.medSigma > 0 ? GH_W[k] : 1;
-          const Xn = Math.max(Wg[i] + M.inc[ia] - M.med[ia] * mult, 0);
-          v += w * interp(M, Vc, Xn); wsum += w;
+          const rawN = Wg[i] + M.inc[ia] - M.med[ia] * mult, Xn = Math.max(rawN, 0);
+          v += w * (interp(M, Vc, Xn) - (rawN < P.cmin ? netPen : 0)); wsum += w; // netPen: utility cost of needing the safety net this year (0 = free insurance, the default)
         }
         Vn[i] = v / wsum;
       }
@@ -143,7 +143,7 @@ function dwzEngineInit(root) { // self-contained: its source text is also run in
     let me = 0, mb = 0; for (let s = 0; s < nS; s++) { me += Re[s]; mb += Rb[s]; } me /= nS; mb /= nS;
     for (let s = 0; s < nS; s++) { Re[s] *= (1 + P.muE) / me; Rb[s] *= (1 + P.muB) / mb; }
     const Rm = E.map(e => { const r = new Float64Array(nS); for (let s = 0; s < nS; s++) r[s] = afterTax(e * Re[s] + (1 - e) * Rb[s], P.taxGain); return r; });
-    const useB = P.b > 0;
+    const useB = P.b > 0, netPen = P.netPen || 0;
     const cpol = [[], []], epol = [[], []];
     let V = [new Float64Array(nW), new Float64Array(nW)];
     if (useB) for (let i = 0; i < nW; i++) { V[0][i] = P.b * Math.log1p(Wg[i]); V[1][i] = V[0][i]; }
@@ -182,7 +182,8 @@ function dwzEngineInit(root) { // self-contained: its source text is also run in
         let v = 0, wsum = 0;
         for (let k = 0; k < nodes; k++) {
           const mult = P.medSigma > 0 ? Math.exp(P.medSigma * GH_Z[k] - P.medSigma * P.medSigma / 2) : 1, w = P.medSigma > 0 ? GH_W[k] : 1;
-          v += w * interp(M, Vc[st], Math.max(Wg[i] + M.inc[ia] - M.med[ia] * mult - (st ? L : 0), 0)); wsum += w;
+          const rawN = Wg[i] + M.inc[ia] - M.med[ia] * mult - (st ? L : 0);
+          v += w * (interp(M, Vc[st], Math.max(rawN, 0)) - (rawN < P.cmin ? netPen : 0)); wsum += w;
         }
         Vn[st][i] = v / wsum;
       }
@@ -325,7 +326,7 @@ function dwzEngineInit(root) { // self-contained: its source text is also run in
     const fin = (f, lo, hi) => { const v = P[f]; if (typeof v !== "number" || !Number.isFinite(v) || (lo !== undefined && v < lo) || (hi !== undefined && v > hi)) bad(f); };
     ["start", "end", "retire", "houseAge", "medAge"].forEach(f => fin(f));
     fin("w0", 0); fin("cmin", 0); fin("medWork", 0); fin("medScale", 0); fin("medK"); fin("medSigma", 0); fin("houseH", 0);
-    fin("gamma", 1e-6); fin("beta", 1e-6, 1.0000001); fin("b", 0); fin("memory"); fin("hmid"); fin("hscale", 1e-6); fin("hfloor");
+    fin("netPen", 0); fin("gamma", 1e-6); fin("beta", 1e-6, 1.0000001); fin("b", 0); fin("memory"); fin("hmid"); fin("hscale", 1e-6); fin("hfloor");
     fin("muE", -0.99); fin("muB", -0.99); fin("sdE", 0); fin("sdB", 0); fin("corr", -1, 1);
     fin("taxWork", 0, 1); fin("taxPension", 0, 1); fin("taxGain", 0, 1); fin("pensionInfl", -0.5);
     if (!(P.start < P.end)) bad("start");
